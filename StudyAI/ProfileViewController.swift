@@ -63,6 +63,7 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     }
     
     override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         refreshPlanSummary()
         tableView.reloadData()
     }
@@ -75,6 +76,8 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         cell.contentView.layer.borderWidth = 2
         cell.contentView.layer.borderColor = AIcademyTheme.border.cgColor
         cell.contentView.layer.masksToBounds = true
+        cell.isUserInteractionEnabled = true
+        cell.accessoryType = .none
         
         if indexPath.row == 6 {
             let setting = planSummary
@@ -218,6 +221,7 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
         if indexPath.section == 0 {
             switch indexPath.row{
             case 0:
@@ -232,13 +236,11 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
 
 
             case 3:
-
-                
-                promptForAnswerWithPassword(fieldUpdating: "Verify", field: "email", type: "verify", title: "Send Verification Email")
+                sendVerificationEmail()
 
             
             case 4:
-                promptForAnswerWithPassword(fieldUpdating: "Password", field: "password", type: "password", title: "Reset Password")
+                sendPasswordReset()
 
             case 5:
                 
@@ -249,23 +251,90 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             }
         }
     }
-    
-    func deleteAccount() {
+
+    private func sendPasswordReset() {
+        guard let user = Auth.auth().currentUser, let address = user.email, !address.isEmpty else {
+            displayAlertviewController(title: "Unable to Reset Password", msg: "Sign in with an email account to request a password reset.")
+            return
+        }
+
         let indicator = Indicator()
+        indicator.alert.title = "Sending reset email..."
         indicator.showIndicator()
-        Auth.auth().currentUser?.delete { err in
-            if let err = err {
-                self.displayAlertviewController(title: "Error", msg: "Was unable to delete your account.  Please check your internet connection and try again")
+        Auth.auth().sendPasswordReset(withEmail: address) { [weak self] error in
+            indicator.hideIndicator {
+                guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
+                if let error {
+                    self.displayAlertviewController(title: "Unable to Send Email", msg: error.localizedDescription)
+                } else {
+                    self.displayAlertviewController(title: "Password Reset Sent", msg: "Check \(address) for a link to reset your password.")
+                }
             }
-            else {
-                let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
-                    if AIcademyRuntime.usesSwiftUIRoot {
-                        AIcademyAppSession.shared.signOut()
+        }
+    }
+
+    private func sendVerificationEmail() {
+        guard let user = Auth.auth().currentUser else {
+            displayAlertviewController(title: "Sign In Required", msg: "Sign in again to verify your email address.")
+            return
+        }
+
+        let indicator = Indicator()
+        indicator.alert.title = "Checking email verification..."
+        indicator.showIndicator()
+        user.reload { [weak self] error in
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                indicator.hideIndicator(completion: nil)
+                return
+            }
+            if let error {
+                indicator.hideIndicator {
+                    self?.displayAlertviewController(title: "Unable to Verify Email", msg: error.localizedDescription)
+                }
+                return
+            }
+            if user.isEmailVerified {
+                indicator.hideIndicator {
+                    self?.tableView.reloadData()
+                    self?.displayAlertviewController(title: "Email Verified", msg: "Your email address is already verified.")
+                }
+                return
+            }
+            user.sendEmailVerification { error in
+                indicator.hideIndicator {
+                    guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
+                    if let error {
+                        self.displayAlertviewController(title: "Unable to Send Email", msg: error.localizedDescription)
+                    } else {
+                        self.displayAlertviewController(title: "Verification Email Sent", msg: "Check your inbox and spam folder for the verification link.")
                     }
                 }
-                let ac1 = UIAlertController(title: "Success", message: "Your account was successfully deleted.", preferredStyle: .alert)
-                ac1.addAction(cancel)
-                self.present(ac1, animated: true)
+            }
+        }
+    }
+
+    func deleteAccount() {
+        guard let user = Auth.auth().currentUser else {
+            displayAlertviewController(title: "Sign In Required", msg: "Sign in again before deleting your account.")
+            return
+        }
+        let indicator = Indicator()
+        indicator.alert.title = "Deleting account..."
+        indicator.showIndicator()
+        // Release follow-up: Auth deletion does not remove Firestore profile or
+        // study history. Remote data cleanup needs a verified backend workflow.
+        user.delete { [weak self] error in
+            indicator.hideIndicator {
+                guard let self else { return }
+                if let error {
+                    self.displayAlertviewController(title: "Unable to Delete Account", msg: error.localizedDescription)
+                    return
+                }
+                if AIcademyRuntime.usesSwiftUIRoot {
+                    AIcademyAppSession.shared.signOut()
+                } else {
+                    self.logOutUser()
+                }
             }
         }
     }
@@ -348,173 +417,100 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     }
     
     
-    func promptForAnswerWithPassword(fieldUpdating:String, field:String, type:String, title:String) {
-        let ac = UIAlertController(title: "Enter New \(fieldUpdating)", message: nil, preferredStyle: .alert)
-
-        ac.addTextField(configurationHandler: { textField in
-
-            if type.elementsEqual("password") {
-                textField.placeholder = "Enter Password"
-                textField.textContentType = .password
-                textField.isSecureTextEntry = true
-
-            }
-            else if type.elementsEqual("email"){
-                textField.placeholder = "Enter New Email"
-            }
-            else {
-                textField.placeholder = "Enter Email"
-            }
-            
-        })
-                        
-        if !type.elementsEqual("password") {
-            
-            ac.addTextField(configurationHandler: { textField in
-                    textField.placeholder = "Enter Password"
-                    textField.textContentType = .password
-                    textField.isSecureTextEntry = true
-            })
+    func promptForAnswerWithPassword(fieldUpdating: String, field: String, type: String, title: String) {
+        if type == "password" {
+            sendPasswordReset()
+            return
+        }
+        if type == "verify" {
+            sendVerificationEmail()
+            return
         }
 
-
-        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
-        let submitAction = UIAlertAction(title: "Submit", style: .default) { [unowned ac] _ in
-            
-            var trimmedAnswer:String?
-            var trimmedAnswerPassword:String?
-
-            if ac.textFields?.count ?? 0 > 1 {
-                let answer = ac.textFields?[0]
-                let answer1 = ac.textFields?[1]
-                trimmedAnswer = answer?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-                trimmedAnswerPassword = answer1?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-            else {
-                let answer = ac.textFields?[0]
-                trimmedAnswerPassword = answer?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-
-
-            
-            guard let userAuth = Auth.auth().currentUser else {
-                self.displayAlertviewController(title: "Error", msg: "Unable to update your email. Check your internet connection and try again.")
-
+        let isDeleting = type == "delete"
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+        alert.addTextField { textField in
+            textField.placeholder = isDeleting ? "Your email address" : "New email address"
+            textField.keyboardType = .emailAddress
+            textField.textContentType = .emailAddress
+            textField.autocapitalizationType = .none
+            textField.autocorrectionType = .no
+        }
+        alert.addTextField { textField in
+            textField.placeholder = "Current password"
+            textField.textContentType = .password
+            textField.isSecureTextEntry = true
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: isDeleting ? "Delete Account" : "Update Email", style: isDeleting ? .destructive : .default) { [weak self, weak alert] _ in
+            guard let self, let alert else { return }
+            let address = alert.textFields?[0].text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            // Spaces can be part of an existing password; do not trim them.
+            let password = alert.textFields?[1].text ?? ""
+            guard !address.isEmpty, !password.isEmpty else {
+                DispatchQueue.main.async {
+                    self.displayAlertviewController(title: "Missing Information", msg: "Enter your email address and current password.")
+                }
                 return
             }
-            let credential = EmailAuthProvider.credential(withEmail: userAuth.email ?? "", password: trimmedAnswerPassword ?? "")
-            
-            if trimmedAnswer != nil && trimmedAnswer != ""{
-                
-                let indicator = Indicator()
-                indicator.showIndicator()
-                userAuth.reauthenticate(with: credential) { result, err in
-                    if let err = err {
+            guard let user = Auth.auth().currentUser, let currentEmail = user.email else {
+                DispatchQueue.main.async {
+                    self.displayAlertviewController(title: "Sign In Required", msg: "Sign in again before changing your account.")
+                }
+                return
+            }
+            guard !isDeleting || address.caseInsensitiveCompare(currentEmail) == .orderedSame else {
+                DispatchQueue.main.async {
+                    self.displayAlertviewController(title: "Email Does Not Match", msg: "Enter the email address for the account you are signed in to.")
+                }
+                return
+            }
+
+            let indicator = Indicator()
+            indicator.alert.title = "Confirming your account..."
+            indicator.showIndicator()
+            let credential = EmailAuthProvider.credential(withEmail: currentEmail, password: password)
+            user.reauthenticate(with: credential) { [weak self] _, error in
+                guard Auth.auth().currentUser?.uid == user.uid else {
+                    indicator.hideIndicator(completion: nil)
+                    return
+                }
+                if let error {
+                    indicator.hideIndicator {
+                        self?.displayAlertviewController(title: "Unable to Confirm Account", msg: error.localizedDescription)
+                    }
+                    return
+                }
+                if isDeleting {
+                    indicator.hideIndicator {
+                        self?.deleteAccount()
+                    }
+                    return
+                }
+                user.updateEmail(to: address) { error in
+                    if let error {
                         indicator.hideIndicator {
-                            self.displayAlertviewController(title: "Error", msg: "Unable to update your email. Make sure your password was input correctly.")
+                            self?.displayAlertviewController(title: "Unable to Update Email", msg: error.localizedDescription)
                         }
+                        return
                     }
-                    else {
-                        if type.elementsEqual("email") {
-                            
-                            Auth.auth().currentUser?.updateEmail(to: trimmedAnswer!) { (error) in
-                                if let error = error {
-
-                                    indicator.hideIndicator {
-                                        self.displayAlertviewController(title: "Error", msg: error.localizedDescription)
-                                    }
-                                }
-                                else {
-                                    let db = Firestore.firestore()
-                                    
-                                    let UserRef =  db.collection("users").document(UserService.user.id)
-                                    UserRef.updateData([field:trimmedAnswer!,"isVerifiable":false]) { (error) in
-                                        if error != nil {
-                                            //show error message
-                                            indicator.hideIndicator {
-                                                self.displayAlertviewController(title: "Error", msg: error!.localizedDescription)
-                                            }
-                                        }
-                                        else {
-                                            indicator.hideIndicator {
-                                            //settings = ["User Settings":["Change First Name: \(UserService.user.firstName)","Change Last Name: \(UserService.user.lastName)","Update Email Address: \(UserService.user.email)","Verify Email Address","Change Password", "Delete Account", "Number of Tokens: \(UserService.user.tokensRemaining)"]]
-                                                self.displayAlertviewController(title: "Success!", msg: "Successfully updated your information.")
-
-                                                //print(settings)
-        
-                                                //self.tableView.reloadData()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        else if type.elementsEqual("verify") {
-                            
+                    Firestore.firestore().collection("users").document(user.uid)
+                        .updateData([field: address, "isVerifiable": false]) { error in
                             indicator.hideIndicator {
-                                self.displayAlertviewController(title: "Success", msg: "Please check your email for the link to update your password.  It will be from a firebase.com link.")
-                            }
-                            
-                            if !userAuth.isEmailVerified {
-                                
-                                userAuth.sendEmailVerification { err in
-                                    if let err = err {
-                                        indicator.hideIndicator {
-                                            self.displayAlertviewController(title: "Err", msg: "Could not send your verification email as this time. Please check your internet connection and try again.")
-                                        }
-                                    }
-                                    else {
-                                        indicator.hideIndicator {
-                                            self.displayAlertviewController(title: "Link Sent!", msg: "Your verification email was been successfully sent!")
-                                        }
-                                    }
-                                }
-                            }
-                            else {
-                                let cancel = UIAlertAction(title: "Cancel", style: .cancel){ (action) in
-                                    
-                                }
-                                let ac1 = UIAlertController(title: "Verified", message: "Your Email is already verified ", preferredStyle: .alert)
-                                ac1.addAction(cancel)
-                                self.present(ac1, animated: true)
-                            }
-                        }
-                        else if type.elementsEqual("password"){
-                            Auth.auth().sendPasswordReset(withEmail: UserService.user.email) { error in
-                                if let error = error {
-                                    indicator.hideIndicator {
-                                        self.displayAlertviewController(title: "Error", msg: error.localizedDescription)
-                                    }
-                                }
-                                else {
-
-                                    indicator.hideIndicator {
-                                        self.displayAlertviewController(title: "Success", msg: "Please check your email for the link to update your password.  It will be from a firebase.com link.")
-                                    }
+                                guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
+                                if let error {
+                                    self.displayAlertviewController(title: "Profile Update Failed", msg: "Your sign-in email changed, but your profile could not be updated. " + error.localizedDescription)
+                                } else {
+                                    self.displayAlertviewController(title: "Email Updated", msg: "Your email address was successfully updated.")
                                 }
                             }
                         }
-                        
-                        else {
-                            self.deleteAccount()
-                        }
-                        
-                        
-                    }
                 }
             }
-        }
-
-        ac.addAction(submitAction)
-        ac.addAction(cancelAction)
-        present(ac, animated: true)
+        })
+        present(alert, animated: true)
     }
-    
-    
-    
 
-    
-    
     func displayAlertviewController(title:String,msg:String){
         let alert = UIAlertController(title:title, message: msg, preferredStyle: UIAlertController.Style.alert)
         alert.addAction(UIAlertAction(title: "ok", style: .default, handler: { UIAlertAction in

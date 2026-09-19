@@ -1,94 +1,60 @@
-
-
 import Foundation
 import UIKit
 
 public class Indicator {
-
     public static let sharedInstance = Indicator()
-    let blurEffect = UIBlurEffect(style: .dark)
-    var indicator = UIActivityIndicatorView()
-    var viewLoading = UIView()
-    //var alert = UIAlertController(title: "", message: "", preferredStyle: .alert)
     var label = UILabel()
-    var alert = UIAlertController(title: "", message: nil, preferredStyle: .alert)
-    var blurEffectView = UIVisualEffectView(effect: .none)
+    // Preserve the title API used by the existing generation screens.
+    var alert = UIAlertController(title: "Loading...", message: nil, preferredStyle: .alert)
+    private var loadingView: UIView?
 
-    var indicatorImage = UIImageView()
+    func showIndicator() {
+        DispatchQueue.main.async {
+            guard self.loadingView == nil, let window = UIWindow.key else { return }
+            let overlay = UIView(frame: window.bounds)
+            overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            overlay.backgroundColor = UIColor.black.withAlphaComponent(0.28)
+            overlay.accessibilityViewIsModal = true
 
-    init()
-    {
-        alert.title = "Loading..."
-        blurEffectView = UIVisualEffectView(effect: blurEffect)
-        //alert.title = "Loading..."
-        label.font = label.font.withSize(17)
-        indicatorImage.loadGif(name: "loadingCir")
-        viewLoading.layer.cornerRadius = 10
-        //indicator.center = alert.view.center
-        //UIImageView(frame: CGRectMake(, 10, 100, 100))
-        //indicatorImage.center = blurImg.center
-        let height:NSLayoutConstraint = NSLayoutConstraint(item: alert.view!, attribute: NSLayoutConstraint.Attribute.height, relatedBy: NSLayoutConstraint.Relation.equal, toItem: nil, attribute: NSLayoutConstraint.Attribute.notAnAttribute, multiplier: 1, constant: 250)
-        alert.view.addConstraint(height)
-        indicatorImage.frame =  CGRect(x: alert.view.left + 45, y: alert.view.top+60, width: 175, height: 175)
+            let card = UIView()
+            card.translatesAutoresizingMaskIntoConstraints = false
+            card.backgroundColor = .secondarySystemBackground
+            card.layer.cornerRadius = 22
+            let spinner = UIActivityIndicatorView(style: .large)
+            spinner.translatesAutoresizingMaskIntoConstraints = false
+            spinner.startAnimating()
+            self.label.translatesAutoresizingMaskIntoConstraints = false
+            self.label.text = self.alert.title ?? "Loading..."
+            self.label.font = .preferredFont(forTextStyle: .headline)
+            self.label.adjustsFontForContentSizeCategory = true
+            self.label.textAlignment = .center
+            self.label.numberOfLines = 0
+            card.addSubview(spinner)
+            card.addSubview(self.label)
+            overlay.addSubview(card)
+            window.addSubview(overlay)
+            NSLayoutConstraint.activate([
+                card.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+                card.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+                card.widthAnchor.constraint(equalToConstant: 270),
+                spinner.topAnchor.constraint(equalTo: card.topAnchor, constant: 28),
+                spinner.centerXAnchor.constraint(equalTo: card.centerXAnchor),
+                self.label.topAnchor.constraint(equalTo: spinner.bottomAnchor, constant: 18),
+                self.label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+                self.label.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+                self.label.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -28)
+            ])
+            self.loadingView = overlay
+        }
     }
 
-    func showIndicator(){
-        DispatchQueue.main.async( execute: {
-            
-            if let keyWindow = UIWindow.key  {
-                
-                
-                /*
-                var topViewController = keyWindow.rootViewController
-                
-                 
-                if let presented = topViewController?.presentedViewController {
-                    topViewController = presented
-                    
-                } else if let navController = topViewController as? UINavigationController {
-                    topViewController = navController.topViewController
-                } else if let tabBarController = topViewController as? UITabBarController {
-                    topViewController = tabBarController.selectedViewController
-                }
-                */
-                keyWindow.rootViewController?.present(self.alert, animated: true)
-                
-                self.alert.view.addSubview(self.indicatorImage)
-                
-                self.indicator.center = self.alert.view.center
-                //self.viewLoading.center = topViewController?.view.center ?? CGPoint(x: 0.0, y: 0.0)
-                
-               // self.viewLoading.backgroundColor = UIColor(hue: 0/360, saturation: 0/100, brightness: 98/100, alpha: 1.0)
-
-                //self.indicatorImage.center = viewController.view.center
-
-                //self.label.frame = CGRect(x: self.viewLoading.center.x/2, y: 10, width: self.viewLoading.width-10, height: 40)
-                
-                //self.label.numberOfLines = 0
-                self.blurEffectView = UIVisualEffectView(effect: self.blurEffect)
-                //viewController.present(self.alert, animated: true)
-                //viewController.view.addSubview(self.blurEffectView)
-                //viewController.view.addSubview(self.viewLoading)
-                //viewController.view.addSubview(self.indicatorImage)
-                //viewController.view.addSubview(self.label)
-                
-            }
-        })
-    }
-    func hideIndicator(completion: (() -> Void)?){
-
-        DispatchQueue.main.async( execute:
-                                    {
-            self.alert.dismiss(animated: true) {
-                self.blurEffectView.removeFromSuperview()
-                completion?()
-            }
-            
-            //self.indicatorImage.stopAnimating()
-            //self.indicator.removeFromSuperview()
-            //self.viewLoading.removeFromSuperview()
-
-        })
+    func hideIndicator(completion: (() -> Void)?) {
+        DispatchQueue.main.async {
+            self.loadingView?.removeFromSuperview()
+            self.loadingView = nil
+            // Always complete, including when loading was hidden before a window
+            // existed. Presenting/dismissing an unattached alert could drop this callback.
+            completion?()
+        }
     }
 }
-

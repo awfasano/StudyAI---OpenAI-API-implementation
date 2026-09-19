@@ -1,0 +1,50 @@
+# StudyAI recovery record
+
+Inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
+
+## Best available source
+
+Repository: [awfasano/StudyAI---OpenAI-API-implementation](https://github.com/awfasano/StudyAI---OpenAI-API-implementation).
+
+The remote `codex/recovery-reapply` branch ends at `730935cf469996ca54fcfbb558d690097247ea2b` (March 14, 2026, 04:17 UTC). It is three commits ahead of `main`, with no divergence:
+
+| Commit | Change |
+| --- | --- |
+| `f8bb4256` | Reapply redesign, Swift Package Manager migration, and premium model |
+| `ab79415b` | Restore SwiftUI root shell architecture |
+| `730935cf` | Convert signed-in shell roots to SwiftUI hubs |
+
+`main` ends at `aa0723e0` (March 8, 2026), following safety fixes, chat support, and a UX overhaul. Earlier history includes `c5076485` (January 19, 2025) and the initial commit (March 14, 2023).
+
+## Other local copies
+
+- `/Users/awfasano/Documents/GitHub/StudyAI-recovered`: its local branch also points to `730935cf` on `codex/recovery-reapply`. Cloud-backed file access was slow, so this inspection did not establish whether it contains additional uncommitted changes.
+- `/Users/awfasano/Desktop/Desktop - Anthony’s MacBook Pro (2)/Stuff/StudyAI`: older project with its Git `main` reference at `c5076485`. Its source tree was not exhaustively compared because of slow cloud hydration.
+- `/Users/awfasano/Documents/GitHub/studyAI`: empty Git repository; `main` has no commits.
+- `/Users/awfasano/Documents/StudyAI`: only dependency remnants (`node_modules`) were present.
+- Backend source and backups are separately present at `/Users/awfasano/Documents/studyaifunctions` and `/Users/awfasano/Documents/studyaifunctions-backups`.
+
+The available backend functions source, tests, package manifests, and Firebase configuration/rules were copied into `/Users/awfasano/StudyAI/Backend` for preservation alongside the iOS app. Environment files containing secrets were excluded. This source copy does not establish which functions or rules are deployed to production.
+
+## Archived release evidence
+
+Two archives exist under `/Users/awfasano/Library/Developer/Xcode/Archives/2026-03-13`:
+
+- `StudyAI 3-13-26, 3.43 AM.xcarchive`
+- `StudyAI 3-13-26, 3.51 AM.xcarchive`
+
+Both archive metadata files identify version **2.1.0**, local build **2**, and bundle identifier **com.waitedco.StudyAI**. The second archive records successful uploads to Apple on March 13, 2026 at 07:52 and 07:54 UTC, with uploaded build numbers **2** and **3**, for App Store app **6447424277**.
+
+These records establish an uploaded build, not approval or the currently distributed version. The recovery branch is newer than the archives, and has not been proven to reproduce the exact released binary. Xcode archives can preserve binaries, resources, and debug symbols but generally do not contain the complete original Swift source. No existing copy or archive was deleted or overwritten during recovery.
+
+## Practical preservation
+
+Use the recovered remote branch as the baseline for development. Preserve the original local copies and archives until any uncommitted work can be compared. Keep future validated changes in Git and back up the repository remotely; retain release tags and archives so source commits can be matched to subsequent releases.
+
+## Public listing check
+
+Apple's public lookup API on September 19, 2026 identifies app 6447424277 as **AIcademy**, version **2.1**, released March 14, 2026. The current refresh keeps that public name. Source: https://apps.apple.com/us/app/aicademy/id6447424277 . This confirms listing metadata, not exact source parity.
+
+## Scoped cloud-source comparison
+
+A later read-only comparison of the original `StudyAI-recovered` working tree and Git index found exact matches to commit `730935cf` for `StudyAI/Sign In/ViewController.swift`, `StudyAI/Main Functionality/MainViewController.swift`, and `StudyAI.xcodeproj/project.pbxproj`. These key files contain no newer uncommitted source. The remaining cloud files were not exhaustively compared.

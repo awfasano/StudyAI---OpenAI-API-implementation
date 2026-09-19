@@ -1,0 +1,485 @@
+import SwiftUI
+
+struct StudyPracticeCard: Identifiable, Equatable {
+    let id: String
+    let question: String
+    let answer: String
+
+    static let biologySample: [StudyPracticeCard] = [
+        StudyPracticeCard(
+            id: "cell-unit",
+            question: "What is the basic unit of life?",
+            answer: "The cell. A cell is the smallest unit that can carry out the processes necessary for life."
+        ),
+        StudyPracticeCard(
+            id: "cell-membrane",
+            question: "What does the cell membrane do?",
+            answer: "It separates the cell from its surroundings and selectively controls which substances enter and leave."
+        ),
+        StudyPracticeCard(
+            id: "nucleus",
+            question: "What is the role of the nucleus in a eukaryotic cell?",
+            answer: "It contains most of the cell’s DNA. That DNA holds instructions used to build proteins and regulate cell activities."
+        ),
+        StudyPracticeCard(
+            id: "ribosomes",
+            question: "Which structures build proteins?",
+            answer: "Ribosomes. They read instructions carried by messenger RNA and join amino acids into proteins."
+        ),
+        StudyPracticeCard(
+            id: "mitochondria",
+            question: "How do mitochondria help a cell use energy?",
+            answer: "They produce most of the ATP during aerobic cellular respiration. ATP supplies energy for many cell processes."
+        ),
+        StudyPracticeCard(
+            id: "chloroplasts",
+            question: "Where does photosynthesis happen in plant cells?",
+            answer: "In chloroplasts. They capture light energy to help make sugars from carbon dioxide and water, releasing oxygen."
+        ),
+        StudyPracticeCard(
+            id: "cell-wall",
+            question: "Which outer structure supports plant cells but is absent from animal cells?",
+            answer: "The cell wall. In plants, it is made mainly of cellulose and sits outside the cell membrane."
+        ),
+        StudyPracticeCard(
+            id: "prokaryotes",
+            question: "How does the location of DNA differ in prokaryotic and eukaryotic cells?",
+            answer: "Prokaryotic cells have no membrane-bound nucleus; their DNA is in the cytoplasm. Eukaryotic cells keep most of their DNA inside a nucleus."
+        )
+    ]
+}
+
+/// One self-rated practice round. Retrying starts a new round containing only
+/// that round's missed cards, so the count and progress always share a denominator.
+struct StudyPracticeSession {
+    enum Rating {
+        case reviewAgain
+        case gotIt
+    }
+
+    private let originalCards: [StudyPracticeCard]
+    private(set) var cards: [StudyPracticeCard]
+    private(set) var currentIndex = 0
+    private(set) var rememberedCount = 0
+    private(set) var missedCards: [StudyPracticeCard] = []
+    private(set) var isAnswerRevealed = false
+    private(set) var roundNumber = 1
+
+    init(cards: [StudyPracticeCard] = StudyPracticeCard.biologySample) {
+        originalCards = cards
+        self.cards = cards
+    }
+
+    var currentCard: StudyPracticeCard? {
+        cards.indices.contains(currentIndex) ? cards[currentIndex] : nil
+    }
+
+    var isComplete: Bool { currentIndex >= cards.count }
+    var reviewedCount: Int { currentIndex }
+    var progress: Double {
+        cards.isEmpty ? 1 : Double(reviewedCount) / Double(cards.count)
+    }
+
+    mutating func revealAnswer() {
+        guard currentCard != nil else { return }
+        isAnswerRevealed = true
+    }
+
+    /// The card ID also prevents a queued double tap from rating the next card.
+    mutating func rate(_ rating: Rating, for cardID: String) {
+        guard isAnswerRevealed, let card = currentCard, card.id == cardID else { return }
+        switch rating {
+        case .reviewAgain:
+            missedCards.append(card)
+        case .gotIt:
+            rememberedCount += 1
+        }
+        currentIndex += 1
+        isAnswerRevealed = false
+    }
+
+    mutating func retryMissedCards() {
+        guard isComplete, !missedCards.isEmpty else { return }
+        cards = missedCards
+        roundNumber += 1
+        resetRound()
+    }
+
+    mutating func restart() {
+        cards = originalCards
+        roundNumber = 1
+        resetRound()
+    }
+
+    private mutating func resetRound() {
+        currentIndex = 0
+        rememberedCount = 0
+        missedCards = []
+        isAnswerRevealed = false
+    }
+}
+
+/// Present as a sheet or fullScreenCover; this view owns its navigation and close control.
+struct StudyPracticeSessionView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var session = StudyPracticeSession()
+    @AccessibilityFocusState private var accessibilityFocus: FocusTarget?
+
+    private enum FocusTarget: Hashable { case card, summary }
+    private let ink = Color(red: 20 / 255, green: 45 / 255, blue: 54 / 255)
+    private let teal = Color(red: 18 / 255, green: 104 / 255, blue: 101 / 255)
+    private let violet = Color(red: 90 / 255, green: 66 / 255, blue: 151 / 255)
+    private let lavender = Color(red: 237 / 255, green: 230 / 255, blue: 255 / 255)
+    private let mint = Color(red: 217 / 255, green: 244 / 255, blue: 233 / 255)
+    private let coral = Color(red: 255 / 255, green: 221 / 255, blue: 208 / 255)
+    private let paper = Color(red: 251 / 255, green: 249 / 255, blue: 255 / 255)
+
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    if session.isComplete {
+                        completionContent
+                    } else if let card = session.currentCard {
+                        roundHeader
+                        practiceCard(card)
+                        practiceControls(card)
+                        HStack(spacing: 6) {
+                            Image(systemName: "wifi.slash")
+                            Text("Sample deck · available offline")
+                        }
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundColor(ink.opacity(0.7))
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: 620)
+                .frame(maxWidth: .infinity)
+            }
+            .background(paper.ignoresSafeArea())
+            .foregroundColor(ink)
+            .navigationTitle("Biology sample")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(.body, design: .rounded).weight(.bold))
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Close practice session")
+                    .accessibilityIdentifier("practice.close")
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
+        .tint(teal)
+        .onChange(of: session.currentIndex) { _ in
+            accessibilityFocus = session.isComplete ? .summary : .card
+        }
+        .onChange(of: session.roundNumber) { _ in
+            accessibilityFocus = .card
+        }
+    }
+
+    private var roundHeader: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(session.roundNumber == 1 ? "CELL BIOLOGY" : "REVIEW ROUND \(session.roundNumber)")
+                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .tracking(0.8)
+                    .foregroundColor(violet)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(lavender, in: Capsule())
+                Spacer(minLength: 12)
+                Text("\(session.currentIndex + 1) of \(session.cards.count)")
+                    .font(.system(.subheadline, design: .rounded).monospacedDigit().weight(.bold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(coral, in: Capsule())
+                    .accessibilityLabel("Card \(session.currentIndex + 1) of \(session.cards.count)")
+            }
+
+            Text(session.roundNumber == 1 ? "Small steps.\nStronger recall." : "Give these\nanother look.")
+                .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(lavender)
+                    Capsule()
+                        .fill(LinearGradient(colors: [violet, teal], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: geometry.size.width * session.progress)
+                }
+            }
+            .frame(height: 12)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Round progress")
+            .accessibilityValue("\(session.reviewedCount) of \(session.cards.count) cards reviewed")
+
+            Text("Try answering from memory before you reveal the answer.")
+                .font(.system(.subheadline, design: .rounded))
+                .foregroundColor(ink.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func practiceCard(_ card: StudyPracticeCard) -> some View {
+        Button {
+            revealAnswer()
+        } label: {
+            VStack(alignment: .leading, spacing: 24) {
+                HStack {
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        studyBuddy(celebrating: session.isAnswerRevealed)
+                    }
+                    Spacer(minLength: 0)
+                    Text(session.isAnswerRevealed ? "Answer" : "Question")
+                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .tracking(0.8)
+                        .foregroundColor(session.isAnswerRevealed ? teal : violet)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(Color.white.opacity(0.85), in: Capsule())
+                }
+
+                Text(session.isAnswerRevealed ? card.answer : card.question)
+                    .font(.system(session.isAnswerRevealed ? .title2 : .title, design: .rounded).weight(session.isAnswerRevealed ? .semibold : .bold))
+                    .lineSpacing(5)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Spacer(minLength: 0)
+
+                Text(session.isAnswerRevealed ? "How did you do? Choose below." : "Think it through, then tap to reveal.")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundColor(ink.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, minHeight: 310, alignment: .topLeading)
+            .background(session.isAnswerRevealed ? mint : lavender, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .stroke(Color.white, lineWidth: 2)
+            }
+            .shadow(color: violet.opacity(0.08), radius: 18, x: 0, y: 8)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(session.isAnswerRevealed ? "Answer. \(card.answer)" : "Question. \(card.question)")
+        .accessibilityHint(session.isAnswerRevealed ? "Choose Review again or Got it below." : "Double tap to reveal the answer.")
+        .accessibilityFocused($accessibilityFocus, equals: .card)
+        .accessibilityIdentifier("practice.card")
+    }
+
+    private func practiceControls(_ card: StudyPracticeCard) -> some View {
+        VStack(spacing: 12) {
+            if session.isAnswerRevealed {
+                Button {
+                    session.rate(.gotIt, for: card.id)
+                } label: {
+                    actionLabel("Got it", icon: "checkmark", prominent: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Mark this card as recalled and move to the next card.")
+                .accessibilityIdentifier("practice.gotIt")
+
+                Button {
+                    session.rate(.reviewAgain, for: card.id)
+                } label: {
+                    actionLabel("Review again", icon: "arrow.counterclockwise", prominent: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Save this card for another round and move to the next card.")
+                .accessibilityIdentifier("practice.reviewAgain")
+            } else {
+                Button { revealAnswer() } label: {
+                    actionLabel("Reveal answer", icon: "arrow.turn.down.right", prominent: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("practice.reveal")
+            }
+        }
+    }
+
+    private var completionContent: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            HStack(spacing: 14) {
+                studyBuddy(celebrating: true)
+                Image(systemName: "sparkles")
+                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                    .foregroundColor(violet)
+                    .accessibilityHidden(true)
+                Spacer()
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text("A little more\nconfident.")
+                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($accessibilityFocus, equals: .summary)
+                Text("You finished \(session.roundNumber == 1 ? "the sample deck" : "this review round"). Taking time to recall is part of learning.")
+                    .font(.system(.body, design: .rounded))
+                    .foregroundColor(ink.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(alignment: .leading, spacing: 18) {
+                Text(session.roundNumber == 1 ? "YOUR SESSION" : "THIS ROUND")
+                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .tracking(0.8)
+                    .foregroundColor(violet)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(lavender, in: Capsule())
+
+                Label("\(session.rememberedCount) of \(session.cards.count)", systemImage: "star.fill")
+                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                    .foregroundColor(teal)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(mint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .accessibilityLabel("You marked \(session.rememberedCount) of \(session.cards.count) cards as Got it")
+
+                Text("cards you marked “Got it”")
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundColor(ink.opacity(0.75))
+
+                Divider()
+
+                Label(
+                    session.missedCards.isEmpty
+                        ? "You recalled every card in this round."
+                        : "\(session.missedCards.count) \(session.missedCards.count == 1 ? "card is" : "cards are") ready for another look.",
+                    systemImage: session.missedCards.isEmpty ? "checkmark.circle" : "arrow.counterclockwise"
+                )
+                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(session.missedCards.isEmpty ? mint : coral, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .stroke(lavender, lineWidth: 2)
+            }
+            .accessibilityIdentifier("practice.summary")
+
+            VStack(spacing: 12) {
+                if !session.missedCards.isEmpty {
+                    Button {
+                        session.retryMissedCards()
+                    } label: {
+                        actionLabel("Practice \(session.missedCards.count) again", icon: "arrow.counterclockwise", prominent: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("practice.retryMissed")
+                }
+
+                Button {
+                    session.restart()
+                } label: {
+                    actionLabel("Restart sample deck", icon: "rectangle.stack", prominent: session.missedCards.isEmpty)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("practice.restart")
+
+                Button("Done") { dismiss() }
+                    .font(.system(.body, design: .rounded).weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .accessibilityIdentifier("practice.done")
+            }
+
+            Text("This is a built-in Biology sample. Your ratings reflect your own recall in this session.")
+                .font(.system(.footnote, design: .rounded))
+                .foregroundColor(ink.opacity(0.65))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 12)
+    }
+
+    private func actionLabel(_ title: String, icon: String, prominent: Bool) -> some View {
+        Label(title, systemImage: icon)
+            .font(.system(.body, design: .rounded).weight(.bold))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 24)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .foregroundColor(prominent ? .white : ink)
+            .background(prominent ? teal : coral, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(prominent ? teal : Color.white, lineWidth: 2)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// A tiny cell companion, drawn natively so it stays crisp at every scale.
+    private func studyBuddy(celebrating: Bool) -> some View {
+        ZStack {
+            Circle()
+                .fill(coral)
+                .frame(width: 13, height: 13)
+                .offset(x: 41, y: -29)
+            Circle()
+                .fill(violet.opacity(0.30))
+                .frame(width: 8, height: 8)
+                .offset(x: -43, y: 25)
+            Capsule()
+                .fill(mint)
+                .frame(width: 84, height: 65)
+                .overlay {
+                    Capsule().stroke(teal.opacity(0.55), lineWidth: 2)
+                }
+                .rotationEffect(.degrees(-12))
+            Circle()
+                .fill(lavender)
+                .frame(width: 48, height: 48)
+                .overlay {
+                    Circle().stroke(violet.opacity(0.22), lineWidth: 1.5)
+                }
+            HStack(spacing: 13) {
+                Capsule().fill(ink).frame(width: 4, height: 6)
+                Capsule().fill(ink).frame(width: 4, height: 6)
+            }
+            .offset(y: -4)
+            Path { path in
+                path.move(to: CGPoint(x: 43, y: 45))
+                path.addQuadCurve(to: CGPoint(x: 57, y: 45), control: CGPoint(x: 50, y: 56))
+            }
+            .stroke(ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            if celebrating {
+                Image(systemName: "sparkle")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(violet)
+                    .offset(x: -35, y: -28)
+            }
+        }
+        .frame(width: 100, height: 82)
+        .accessibilityHidden(true)
+    }
+
+    private func revealAnswer() {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
+            session.revealAnswer()
+        }
+        accessibilityFocus = .card
+    }
+}
+
+struct StudyPracticeSessionView_Previews: PreviewProvider {
+    static var previews: some View {
+        StudyPracticeSessionView()
+    }
+}

@@ -1,36 +1,59 @@
-//
-//  StudyAITests.swift
-//  StudyAITests
-//
-//  Created by Anthony Fasano on 3/14/23.
-//
-
 import XCTest
 @testable import StudyAI
 
 final class StudyAITests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    func testStudyResponseAcceptsContentWithoutOptionalTokenMetadata() throws {
+        let content = try StudyAIResponse.content(from: ["info": ["content": "  A useful explanation.\n\nAn example.  "]])
+        XCTAssertEqual(content, "A useful explanation.\n\nAn example.")
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
-    }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
+    func testStudyResponseRejectsMalformedAndEmptyPayloads() {
+        let invalidPayloads: [Any?] = [
+            nil, "unexpected response", [:], ["info": "wrong type"],
+            ["info": ["content": 42]], ["info": ["content": " \n\t"]]
+        ]
+        for payload in invalidPayloads {
+            XCTAssertThrowsError(try StudyAIResponse.content(from: payload)) { error in
+                XCTAssertTrue(error is StudyAIRequestError)
+            }
         }
     }
 
+    func testUserProfileRoundTripPreservesIdentityAndAccountFields() {
+        var user = User(id: "test-user", firstName: "Ada", lastName: "Lovelace", email: "ada@example.com", isVerified: true, receivedTokens: true)
+        user.isVerifiable = true
+        user.tokensRemaining = 123
+        let restored = User(data: User.modelToData(user: user))
+        XCTAssertEqual(restored.id, user.id)
+        XCTAssertEqual(restored.email, user.email)
+        XCTAssertEqual(restored.firstName, user.firstName)
+        XCTAssertEqual(restored.lastName, user.lastName)
+        XCTAssertEqual(restored.isVerified, user.isVerified)
+        XCTAssertEqual(restored.isVerifiable, user.isVerifiable)
+        XCTAssertEqual(restored.receivedTokens, user.receivedTokens)
+        XCTAssertEqual(restored.tokensRemaining, user.tokensRemaining)
+    }
+
+    func testLegacyUserIDIsStillReadable() {
+        XCTAssertEqual(User(data: ["id": "legacy-user"]).id, "legacy-user")
+        XCTAssertEqual(User(data: ["uid": "current-user", "id": "old-user"]).id, "current-user")
+    }
+
+    func testHistoryTimestampTakesPrecedenceOverDisplayDate() {
+        let record = docInfo(data: ["createdAt": 1_700_000_000.0, "date": "unparseable display value"], key: "saved", subjecID: "Math")
+        XCTAssertEqual(record.date, Date(timeIntervalSince1970: 1_700_000_000))
+        XCTAssertEqual(record.subject, "Math")
+    }
+
+    func testLegacyHistoryDatesRemainReadable() {
+        let legacy = docInfo(data: ["date": "2023-04-14 09:30 AM"], key: "legacy", subjecID: "Science")
+        XCTAssertNotEqual(legacy.date, .distantPast)
+        let iso = docInfo(data: ["date": "2023-04-14T09:30:00Z"], key: "iso", subjecID: "Science")
+        XCTAssertEqual(iso.date, ISO8601DateFormatter().date(from: "2023-04-14T09:30:00Z"))
+    }
+
+    func testBrokenHistoryDatesDoNotAppearAsNewDocuments() {
+        let record = docInfo(data: ["date": "broken"], key: "saved", subjecID: "Math")
+        XCTAssertEqual(record.date, .distantPast)
+    }
 }

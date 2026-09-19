@@ -1,10 +1,15 @@
 import Foundation
+import UIKit
 import FirebaseAuth
 import FirebaseFirestore
 
 let UserService = _UserService()
 
-protocol reloadUserDelegate {
+extension Notification.Name {
+    static let studyAIUserDidChange = Notification.Name("StudyAIUserDidChange")
+}
+
+protocol reloadUserDelegate: AnyObject {
     func reload()
 }
 
@@ -12,105 +17,70 @@ final class _UserService {
     var user = User()
     let auth = Auth.auth()
     let db = Firestore.firestore()
-    var userListener: ListenerRegistration? = nil
-    let myGroup = DispatchGroup()
+    var userListener: ListenerRegistration?
     var currentUser = Auth.auth().currentUser
+    weak var delegate: reloadUserDelegate?
+    private var loadID = UUID()
 
-    var delegate: reloadUserDelegate?
-
-    func getCurrentUser() {
-        guard let authUser = auth.currentUser else { return }
-
-        let userRef = db.collection("users").document(authUser.uid)
-        let indicator = Indicator()
-        indicator.showIndicator()
-        userListener = userRef.addSnapshotListener({ (snap, error) in
-            if let _ = error {
-                indicator.hideIndicator(completion: nil)
-                return
-            }
-            indicator.hideIndicator(completion: nil)
-            guard let data = snap?.data() else { return }
-            self.user = User.init(data: data)
-            self.currentUser = authUser
-
-            if !self.user.isVerifiable {
-                authUser.reload { _ in
-                    self.delegate?.reload()
-                }
-            } else {
-                self.delegate?.reload()
-            }
-        })
+    func reset() {
+        loadID = UUID()
+        userListener?.remove()
+        userListener = nil
+        currentUser = nil
+        user = User()
+        DocumentService.reset()
+        publishChange()
     }
 
-    func showImageView() {}
+    func getCurrentUser() {
+        guard let authUser = auth.currentUser else {
+            reset()
+            return
+        }
+        if user.id != authUser.uid {
+            reset()
+            // The authenticated UID remains authoritative even if the profile is
+            // still being created, offline, or missing the legacy uid field.
+            user = User(id: authUser.uid, email: authUser.email ?? "")
+            publishChange()
+        }
+        currentUser = authUser
+        userListener?.remove()
+        loadID = UUID()
+        let requestID = loadID
+        userListener = db.collection("users").document(authUser.uid).addSnapshotListener { [weak self] snapshot, error in
+            guard let self, self.loadID == requestID,
+                  self.auth.currentUser?.uid == authUser.uid,
+                  error == nil, let data = snapshot?.data() else { return }
+            self.user = User(data: data)
+            self.user.id = authUser.uid
+            self.currentUser = authUser
+            self.publishChange()
+        }
+    }
+
+    private func publishChange() {
+        delegate?.reload()
+        NotificationCenter.default.post(name: .studyAIUserDidChange, object: nil)
+    }
 
     func getCurrentUserSetRoot(x: CGFloat, y: CGFloat) {
-        if AIcademyRuntime.usesSwiftUIRoot {
-            getCurrentUser()
-            return
-        }
-
-        let image = UIImageView(frame: CGRect(x: x, y: y, width: 250, height: 250))
-        let blurEffect = UIBlurEffect(style: UIBlurEffect.Style.systemChromeMaterialDark)
-        let blurEffectView = UIVisualEffectView(effect: blurEffect)
-        image.image = UIImage(named: "appicon")
-        if let keyWindow = UIWindow.key {
-            blurEffectView.frame = keyWindow.bounds
-            blurEffectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            keyWindow.addSubview(blurEffectView)
-            keyWindow.addSubview(image)
-        }
-
-        let group = DispatchGroup()
+        getCurrentUser()
+        guard !AIcademyRuntime.usesSwiftUIRoot, let authUser = auth.currentUser else { return }
         let indicator = Indicator()
-        group.enter()
         indicator.showIndicator()
-
-        guard let authUser = auth.currentUser else {
+        // A one-time read cannot over-release the dispatch group on profile changes,
+        // which the former snapshot listener used to do during sign-in.
+        db.collection("users").document(authUser.uid).getDocument { [weak self] snapshot, _ in
             indicator.hideIndicator {
-                blurEffectView.removeFromSuperview()
-                group.leave()
-            }
-            return
-        }
-        let userRef = db.collection("users").document(authUser.uid)
-
-        showImageView()
-
-        userListener = userRef.addSnapshotListener({ (snap, error) in
-            if let _ = error {
-                return
-            }
-            guard let data = snap?.data() else {
-                group.leave()
-                return
-            }
-            self.user = User.init(data: data)
-            if !self.user.isVerifiable {
-                authUser.reload { _ in
-                    group.leave()
-                }
-            } else {
-                group.leave()
-            }
-        })
-
-        group.notify(queue: .main) {
-            self.userListener?.remove()
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                blurEffectView.removeFromSuperview()
-                if self.user.id != "" {
-                    let story = UIStoryboard(name: "Main", bundle: nil)
-                    let vc = story.instantiateViewController(withIdentifier: "MainVC")
-                    indicator.hideIndicator(completion: nil)
-                    UIApplication.shared.windows.first?.rootViewController = vc
-                    UIApplication.shared.windows.first?.makeKeyAndVisible()
-                } else {
-                    indicator.hideIndicator(completion: nil)
-                }
+                guard let self, self.auth.currentUser?.uid == authUser.uid,
+                      let data = snapshot?.data() else { return }
+                self.user = User(data: data)
+                self.user.id = authUser.uid
+                self.publishChange()
+                let controller = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "MainVC")
+                UIWindow.key?.rootViewController = controller
+                UIWindow.key?.makeKeyAndVisible()
             }
         }
     }

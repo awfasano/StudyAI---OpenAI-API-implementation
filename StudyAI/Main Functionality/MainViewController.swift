@@ -14,6 +14,10 @@ import FirebaseFunctions
 class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDelegate, reloadDelegate, UICollectionViewDelegate,UICollectionViewDataSource, WKNavigationDelegate,reloadUserDelegate {
     private let heroTag = 9_201
     private let resultsCardTag = 9_202
+    var initialTopic = ""
+    private var isGenerating = false
+    private var generatedContent = ""
+    private let topicCharacterLimit = 200
 
     func reload() {
         refreshAccessButton()
@@ -22,9 +26,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     func reload(success: Bool) {
         if !success {
             let alertController = UIAlertController(title: "Error", message: "Unable to save your information to your Past Questions.", preferredStyle: .alert)
-            let action = UIAlertAction(title: "Ok", style: .default) { UIAlertAction in
-                self.navigationController?.popViewController(animated: true)
-            }
+            let action = UIAlertAction(title: "OK", style: .default)
             alertController.addAction(action)
             self.present(alertController, animated: true, completion: nil)
         }
@@ -179,7 +181,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         else if subject == "Social Sciences"{
             useDictionary = socialScienceDitionary
         }
-        else if subject == "English"{
+        else if subject == "English" || subject == "Foreign Languages" {
             useDictionary = englishDitionary
         }
         else {
@@ -193,11 +195,21 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             return
         }
         
+        let preferredOrder = ["Explain Concept", "5 Flashcards", "5 Multiple Choice", "10 Multiple Choice", "Practice Problems", "Step-by-Step Guide", "Detailed Solution", "Vocab List (20 Words)", "Essay Topics", "Essay Outline", "Free Response + Essay", "Short Essay Examples"]
+        keys = preferredOrder.filter { useDictionary[$0] != nil }
+        keys += useDictionary.keys.filter { !keys.contains($0) }.sorted()
         collectionView.dataSource = self
         collectionView.delegate = self
         
         UserService.delegate = self
         self.setupInterface()
+        textField.text = initialTopic
+        textFieldDidChange(textField)
+        if let first = keys.first {
+            typeOfQuestion = useDictionary[first]
+            questionTypesForDatabse = first
+            collectionView.selectItem(at: IndexPath(item: 0, section: 0), animated: false, scrollPosition: [])
+        }
         refreshAccessButton()
     }
     
@@ -245,10 +257,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             return UICollectionViewCell()
         }
 
-        let dicKeys = Array(useDictionary.keys)
-        keys = dicKeys
-        cell.label.text = dicKeys[indexPath.row]
-        cell.label.textColor = uiColor
+        cell.label.text = keys[indexPath.row]
+        cell.label.textColor = AIcademyTheme.ink
         cell.label.font = .systemFont(ofSize: 16, weight: .heavy)
         cell.info.text = field
         cell.info.textColor = AIcademyTheme.ink.withAlphaComponent(0.62)
@@ -260,7 +270,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         cell.backgroundColor = AIcademyTheme.surface
         
         cell.layer.borderColor = uiColor?.cgColor
-        cell.layer.borderWidth = 2.5
+        cell.layer.borderWidth = 1
         cell.layer.shadowColor = AIcademyTheme.ink.cgColor
         cell.layer.shadowOpacity = 0.08
         cell.layer.shadowRadius = 12
@@ -307,7 +317,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return useDictionary.keys.count
+        return keys.count
     }
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         typeOfQuestion = useDictionary[keys[indexPath.row]]
@@ -352,114 +362,99 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         gptType == "gpt-4o-mini" ? 4000 : 8000
     }
 
-    func makeCallToOpenAI(str:String, system:String){
+    func makeCallToOpenAI(str: String, system: String) {
+        guard !isGenerating else { return }
+        setGenerating(true)
         StudyAccessManager.shared.accessSnapshot(for: .generator) { snapshot in
             DispatchQueue.main.async {
                 guard snapshot.canUseFeature else {
+                    self.setGenerating(false)
                     self.presentUsageLimitAlert(
                         title: "Free Plan Limit Reached",
                         message: "Free users get \(StudyAccessFeature.generator.dailyFreeLimit) study generations per day. Upgrade to Premium for fuller access."
                     )
                     return
                 }
-
                 let maxTokens = self.generationBudget()
-                let modelName = (self.gptType == "gpt-4o-mini") ? "GPT-4o mini" : "GPT-4o"
-
-                let confirmAlert = UIAlertController(
-                    title: "Confirm Generation",
-                    message: snapshot.confirmMessage(for: modelName),
-                    preferredStyle: .alert
-                )
-                confirmAlert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-                confirmAlert.addAction(UIAlertAction(title: "Generate", style: .default) { _ in
+                let modelName = self.gptType == "gpt-4o-mini" ? "GPT-4o mini" : "GPT-4o"
+                let alert = UIAlertController(title: "Create Study Material", message: snapshot.confirmMessage(for: modelName), preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in self.setGenerating(false) })
+                alert.addAction(UIAlertAction(title: "Generate", style: .default) { _ in
                     self.executeOpenAICall(str: str, system: system, maxTokens: maxTokens)
                 })
-                self.present(confirmAlert, animated: true)
+                self.present(alert, animated: true)
             }
         }
+    }
+
+    private func setGenerating(_ generating: Bool) {
+        isGenerating = generating
+        button.isEnabled = !generating
+        collectionView.isUserInteractionEnabled = !generating
+        textField.isEnabled = !generating
+        toggleGPTType.isEnabled = !generating
     }
 
     func executeOpenAICall(str: String, system: String, maxTokens: Int) {
-        let data : [String: Any] = [
-            "message" : str, "model":gptType, "max_tokens":maxTokens, "system":system]
-
+        let userID = Auth.auth().currentUser?.uid
+        let topic = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let questionType = questionTypesForDatabse ?? ""
+        let data: [String: Any] = ["message": str, "model": gptType, "max_tokens": maxTokens, "system": system]
         let indicator = Indicator()
-        indicator.alert.title = "Generating your content..."
+        indicator.alert.title = "Creating your study material..."
         indicator.showIndicator()
-        
-        let funcGetData = Functions.functions().httpsCallable("getData")
-        funcGetData.timeoutInterval = 300000
-                
-        funcGetData.call(data) { (result, error) in
-            if let error = error {
-                indicator.hideIndicator {
-                    let cancel = UIAlertAction(title: "cancel", style: .cancel){ (action) in
-                    }
-                    
-                    let ac1 = UIAlertController(title: "Error", message: "Your request could not be processed.  Please try again.", preferredStyle: .alert)
-                    ac1.addAction(cancel)
-                    self.present(ac1, animated: true)
-                }
-
+        MessageService.requestContent(endpoint: "getData", data: data) { [weak self] result in
+            guard let self, Auth.auth().currentUser?.uid == userID else {
+                indicator.hideIndicator(completion: nil)
                 return
             }
-            
-            else {
-                
-                //print(result?.data)
-                
-                if let dict = result?.data as? [String:Any] {
-                    //print(dict)
-                    
-                    
-                    
-                    guard let exists = dict["info"] as? [String:Any], let max_tokens = dict["max_tokens"] as? Int else{
-                        return
-                    }
-                    
-                    guard let content = exists["content"] as? String else {
-                        let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
-                        }
-                        
-                        let ac1 = UIAlertController(title: "Error", message: "Your request could not be processed.  Please try again.", preferredStyle: .alert)
-                        ac1.addAction(cancel)
-                        self.present(ac1, animated: true)
-                        
-                        return
-                    }
-                    
-                    if self.textStackView.subviews.count != 0 {
-                        self.textStackView.subviews.forEach({ $0.removeFromSuperview() })
-                        self.stackViewHgt.constant = 0
-                        // this gets things done
-                    }
-                    
-                    if str.contains("Write five multiple choice questions about") || str.contains("flashcards"){
-                        self.createHTML(content:content)
-                        DocumentService.putDocument(subject: self.subject ?? "", field: self.field ?? "", text: content, question: str, docType: "html",questionType: self.questionTypesForDatabse ?? "", questionTopic: self.textField.text ?? "", indicator: indicator)
-                    }
-                    else if str.contains("MathJax") {
-                        self.createRichTextView(content:content)
-                        DocumentService.putDocument(subject: self.subject ?? "", field: self.field ?? "", text: content, question: str, docType: "Latex",questionType: self.questionTypesForDatabse ?? "", questionTopic: self.textField.text ?? "", indicator: indicator)
-                        
-                    }
-                    else {
-                        self.createTextField(content: content)
-                        DocumentService.putDocument(subject: self.subject ?? "", field: self.field ?? "", text: content, question: str, docType: "txt",questionType: self.questionTypesForDatabse ?? "", questionTopic: self.textField.text ?? "", indicator: indicator)
-                        
-                    }
-                    StudyAccessManager.shared.recordSuccessfulUse(for: .generator) {
-                        DispatchQueue.main.async {
-                            self.refreshAccessButton()
-                        }
-                    }
+            self.setGenerating(false)
+            switch result {
+            case .failure(let error):
+                indicator.hideIndicator { self.presentGenerationError(error) }
+            case .success(let content):
+                self.generatedContent = content
+                self.textStackView.arrangedSubviews.forEach { view in
+                    self.textStackView.removeArrangedSubview(view)
+                    view.removeFromSuperview()
+                }
+                self.textStackView.isHidden = false
+                self.stackViewHgt.constant = 350
+                let documentType: String
+                if str.contains("Write five multiple choice questions about") || str.contains("flashcards") {
+                    documentType = "html"
+                    self.createHTML(content: content)
+                } else if str.contains("MathJax") {
+                    documentType = "Latex"
+                    self.createRichTextView(content: content)
+                } else {
+                    documentType = "txt"
+                    self.createTextField(content: content)
+                }
+                DocumentService.putDocument(subject: self.subject ?? "", field: self.field ?? "", text: content, question: str, docType: documentType, questionType: questionType, questionTopic: topic, indicator: indicator) { [weak self] saved in
+                    guard !saved else { return }
+                    self?.showSaveError()
+                }
+                StudyAccessManager.shared.recordSuccessfulUse(for: .generator) {
+                    DispatchQueue.main.async { self.refreshAccessButton() }
                 }
             }
         }
     }
-            
-    
+
+    private func presentGenerationError(_ error: Error) {
+        let message = error is StudyAIRequestError ? error.localizedDescription : "We couldn't create your study material. Check your connection and try again. Your topic is still here."
+        let alert = UIAlertController(title: "Couldn't Generate", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
+    private func showSaveError() {
+        let alert = UIAlertController(title: "Couldn't Save to History", message: "Your study material is still on this screen. Copy any text you want to keep before leaving, and check your connection.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     func createRichTextView(content:String){
         let webView1 = WKWebView()
         webView1.navigationDelegate = self
@@ -482,7 +477,6 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
           }
         };
         </script>
-        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
         <script type="text/javascript" id="MathJax-script" async
           src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
         </script>
@@ -519,27 +513,9 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         return true;
     }
     func textFieldDidEndEditing(_ textField: UITextField) {
-        let numberremaining = 50 - (textField.text?.count ?? 0)
-        
-        if textField.text == nil || textField.text == "" {
-            canSubmit = false
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .label
-
-        }
-        else if textField.text!.count > 50 {
-            canSubmit = false
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .red
-        }
-        else {
-            canSubmit = true
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .label
-
-        }
+        textFieldDidChange(textField)
     }
-    
+
     func textFieldDidBeginEditing(_ textField: UITextField) {
         activeTextField = textField
     }
@@ -549,26 +525,12 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
     
     @objc private func textFieldDidChange(_ textField: UITextField) {
-        let numberremaining = 50 - (textField.text?.count ?? 0)
-
-        if textField.text == nil {
-            canSubmit = false
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .label
-
-        }
-        else if textField.text!.count > 50 {
-            canSubmit = false
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .red
-        }
-        else {
-            canSubmit = true
-            numberOfCharacters.text = "Characters Remaining: \(numberremaining)"
-            numberOfCharacters.textColor = .label
-        }
+        let topic = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        canSubmit = !topic.isEmpty && topic.count <= topicCharacterLimit
+        numberOfCharacters.text = "\(topic.count) / \(topicCharacterLimit) characters"
+        numberOfCharacters.textColor = topic.count > topicCharacterLimit ? .systemRed : AIcademyTheme.ink.withAlphaComponent(0.7)
     }
-    
+
     @IBAction func toggleGPTLevel(_ sender: Any) {
         
         if gptType == "gpt-4o-mini" {
@@ -586,6 +548,9 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     
     
     @IBAction func buttonOnTap(_ sender: Any) {
+        guard !isGenerating else { return }
+        view.endEditing(true)
+        textFieldDidChange(textField)
 
         if typeOfQuestion != nil {
             if canSubmit {
@@ -639,7 +604,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                 let cancel = UIAlertAction(title: "cancel", style: .cancel){ (action) in
                 }
                 
-                let ac1 = UIAlertController(title: "Error", message: "You cannot have over 50 Characters for your topic or 0.", preferredStyle: .alert)
+                let ac1 = UIAlertController(title: "Error", message: "Enter a topic between 1 and \(topicCharacterLimit) characters.", preferredStyle: .alert)
                 ac1.addAction(cancel)
                 self.present(ac1, animated: true)
                 return
@@ -658,6 +623,11 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        let destination = (segue.destination as? UINavigationController)?.topViewController ?? segue.destination
+        if let chat = destination as? AskQuestionsViewController {
+            chat.studyMaterial = generatedContent
+            chat.studyTopic = textField.text ?? field ?? ""
+        }
         if segue.identifier == "toPaywallVC" {
             guard let viewcontroller = segue.destination as? PayWallViewController else { return }
             viewcontroller.segueID = "unwindToMain"
@@ -689,43 +659,157 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         }
     
     func setupInterface() {
-        Utilities.styleFillButton2(button, color: uiColor ?? .blue)
-        textField.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
-        textField.delegate = self
-        AIcademyTheme.styleSurface(stackView, tint: uiColor)
-        stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.layoutMargins = UIEdgeInsets(top: 22, left: 18, bottom: 26, right: 18)
-        collectionView.backgroundColor = .clear
-        collectionView.layer.cornerRadius = 22
+        // Reuse storyboard controls/actions, but replace its fixed frames and
+        // floating controls with one readable, self-sizing scroll layout.
+        let formatPicker = collectionView!
+        let topicInput = textField!
+        let counter = numberOfCharacters!
+        let results = textStackView!
+        let createButton = button!
+        let planButton = tokensButton!
+        let followUpButton = chatButton!
+        let infoButton = helpButton!
+        let controls: [UIView] = [formatPicker, topicInput, counter, results, createButton, planButton, followUpButton, infoButton]
+        controls.forEach { control in
+            control.removeFromSuperview()
+            control.constraints.filter { $0.firstAttribute == .height || $0.firstAttribute == .width }
+                .forEach { $0.isActive = false }
+            control.translatesAutoresizingMaskIntoConstraints = false
+        }
+        view.subviews.forEach { $0.removeFromSuperview() }
+        view.backgroundColor = AIcademyTheme.softSurface
 
-        Utilities.styleHollowButton(tokensButton)
-        Utilities.styleHollowButton(chatButton)
-        Utilities.styleHollowButton(helpButton)
-        tokensButton.titleLabel?.numberOfLines = 2
-        tokensButton.titleLabel?.textAlignment = .center
-        chatButton.setTitle(" Carlisle", for: .normal)
-        chatButton.setTitleColor(AIcademyTheme.ink, for: .normal)
-        helpButton.setTitle(" Help", for: .normal)
-        helpButton.setTitleColor(AIcademyTheme.ink, for: .normal)
-        tokensButton.setTitleColor(AIcademyTheme.ink, for: .normal)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name:UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name:UIResponder.keyboardWillHideNotification, object: nil)
-        
-        let image = UIImage(named: "transparentIcon.png")
-        chatButton.backgroundColor = .clear
-        chatButton.setImage(image?.withRenderingMode(UIImage.RenderingMode.alwaysOriginal), for: .normal)
-        
-        chatButton.imageView?.contentMode = .scaleAspectFit
-        //addViewsHeight.constant = 800
-        Utilities.styleTextField(textField, color: uiColor)
-        numberOfCharacters.textColor = AIcademyTheme.ink.withAlphaComponent(0.7)
-        textField.attributedPlaceholder = NSAttributedString(
-            string: "Enter a focused topic or concept",
-            attributes: [.foregroundColor: AIcademyTheme.ink.withAlphaComponent(0.45)]
-        )
+        let scroll = UIScrollView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.keyboardDismissMode = .interactive
+        let stack = UIStackView()
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.spacing = 20
+        view.addSubview(scroll)
+        scroll.addSubview(stack)
+        NSLayoutConstraint.activate([
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 20),
+            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -28),
+            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -40)
+        ])
+        scrollView = scroll
+        contentView = stack
+        stackView = stack
         installHeroIfNeeded()
-        installResultsCardIfNeeded()
+
+        let formatTitle = UILabel()
+        formatTitle.text = "Choose your format"
+        formatTitle.font = .preferredFont(forTextStyle: .headline)
+        formatTitle.textColor = AIcademyTheme.ink
+        formatTitle.adjustsFontForContentSizeCategory = true
+        var planStyle = UIButton.Configuration.tinted()
+        planStyle.baseForegroundColor = AIcademyTheme.cyan
+        planStyle.baseBackgroundColor = AIcademyTheme.cyan
+        planStyle.cornerStyle = .capsule
+        planStyle.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .preferredFont(forTextStyle: .caption1)
+            return outgoing
+        }
+        planButton.configuration = planStyle
+        let formatHeader = UIStackView(arrangedSubviews: [formatTitle, planButton])
+        formatHeader.spacing = 12
+        formatHeader.alignment = .center
+        formatTitle.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        planButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        stack.addArrangedSubview(formatHeader)
+        let layout = UICollectionViewFlowLayout()
+        layout.scrollDirection = .horizontal
+        layout.itemSize = CGSize(width: 170, height: 82)
+        layout.minimumLineSpacing = 12
+        formatPicker.setCollectionViewLayout(layout, animated: false)
+        formatPicker.backgroundColor = .clear
+        formatPicker.showsHorizontalScrollIndicator = true
+        formatPicker.heightAnchor.constraint(equalToConstant: 94).isActive = true
+        stack.addArrangedSubview(formatPicker)
+
+        let topicTitle = UILabel()
+        topicTitle.text = "What are we exploring?"
+        topicTitle.font = .preferredFont(forTextStyle: .headline)
+        topicTitle.adjustsFontForContentSizeCategory = true
+        topicTitle.textColor = AIcademyTheme.ink
+        stack.addArrangedSubview(topicTitle)
+        topicInput.addTarget(self, action: #selector(textFieldDidChange(_:)), for: .editingChanged)
+        topicInput.delegate = self
+        topicInput.font = .preferredFont(forTextStyle: .body)
+        topicInput.adjustsFontForContentSizeCategory = true
+        topicInput.textColor = AIcademyTheme.ink
+        topicInput.backgroundColor = .white
+        topicInput.borderStyle = .none
+        topicInput.layer.cornerRadius = 16
+        topicInput.layer.borderWidth = 1
+        topicInput.layer.borderColor = AIcademyTheme.border.cgColor
+        topicInput.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 1))
+        topicInput.leftViewMode = .always
+        topicInput.placeholder = "Enter a topic or concept"
+        topicInput.returnKeyType = .done
+        topicInput.heightAnchor.constraint(greaterThanOrEqualToConstant: 54).isActive = true
+        stack.addArrangedSubview(topicInput)
+
+        counter.font = .preferredFont(forTextStyle: .caption1)
+        counter.textColor = AIcademyTheme.ink.withAlphaComponent(0.65)
+        var helpStyle = UIButton.Configuration.plain()
+        helpStyle.image = UIImage(systemName: "questionmark.circle")
+        helpStyle.baseForegroundColor = AIcademyTheme.cyan
+        infoButton.configuration = helpStyle
+        infoButton.accessibilityLabel = "Help with study material"
+        infoButton.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        infoButton.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        let details = UIStackView(arrangedSubviews: [counter, infoButton])
+        details.alignment = .center
+        stack.addArrangedSubview(details)
+        stack.setCustomSpacing(6, after: topicInput)
+
+        var createStyle = UIButton.Configuration.filled()
+        createStyle.title = "Create study material"
+        createStyle.image = UIImage(systemName: "sparkles")
+        createStyle.imagePadding = 10
+        createStyle.baseBackgroundColor = AIcademyTheme.cyan
+        createStyle.baseForegroundColor = .white
+        createStyle.cornerStyle = .large
+        createStyle.contentInsets = NSDirectionalEdgeInsets(top: 17, leading: 18, bottom: 17, trailing: 18)
+        createButton.configuration = createStyle
+        createButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 54).isActive = true
+        stack.addArrangedSubview(createButton)
+
+        results.isHidden = true
+        results.axis = .vertical
+        results.spacing = 12
+        stack.addArrangedSubview(results)
+        let resultHeight = results.heightAnchor.constraint(equalToConstant: 0)
+        resultHeight.isActive = true
+        stackViewHgt = resultHeight
+        var chatStyle = UIButton.Configuration.tinted()
+        chatStyle.title = "Ask Carlisle"
+        chatStyle.image = UIImage(systemName: "bubble.left.and.bubble.right")
+        chatStyle.imagePadding = 10
+        chatStyle.baseForegroundColor = AIcademyTheme.cyan
+        chatStyle.cornerStyle = .large
+        chatStyle.contentInsets = NSDirectionalEdgeInsets(top: 15, leading: 16, bottom: 15, trailing: 16)
+        // Clear the storyboard's full-size mascot state image before applying a symbol.
+        followUpButton.setImage(UIImage(systemName: "bubble.left.and.bubble.right"), for: .normal)
+        followUpButton.setTitle("Ask Carlisle", for: .normal)
+        chatStyle.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 20)
+        chatStyle.baseBackgroundColor = AIcademyTheme.cyan
+        followUpButton.configuration = chatStyle
+        followUpButton.imageView?.contentMode = .scaleAspectFit
+        followUpButton.heightAnchor.constraint(equalToConstant: 54).isActive = true
+        stack.addArrangedSubview(followUpButton)
+
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow), name: UIResponder.keyboardWillShowNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide), name: UIResponder.keyboardWillHideNotification, object: nil)
         refreshAccessButton()
     }
 
@@ -751,22 +835,24 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
 
         let heroCard = UIView()
         heroCard.tag = heroTag
-        AIcademyTheme.styleSurface(heroCard, tint: uiColor)
+        heroCard.backgroundColor = UIColor(red: 0.93, green: 0.90, blue: 1, alpha: 1)
+        heroCard.layer.cornerRadius = 24
 
         let heroImage = UIImageView(frame: .zero)
-        Utilities.applyHeroImage(heroImage)
+        heroImage.image = UIImage(named: "Carlisle")
+        heroImage.contentMode = .scaleAspectFit
         heroImage.translatesAutoresizingMaskIntoConstraints = false
 
         let title = UILabel()
         title.translatesAutoresizingMaskIntoConstraints = false
         title.numberOfLines = 0
-        title.text = "\(field ?? subject ?? "Study") with Carlisle"
-        AIcademyTheme.styleTitle(title, size: 28)
+        title.text = "Your next study win"
+        AIcademyTheme.styleTitle(title, size: 24)
 
         let subtitle = UILabel()
         subtitle.translatesAutoresizingMaskIntoConstraints = false
         subtitle.numberOfLines = 0
-        subtitle.text = "Pick a format, add a topic, and generate something you can actually study from."
+        subtitle.text = "Choose how you want to practice. Carlisle will take it from here."
         AIcademyTheme.styleSubtitle(subtitle, size: 15)
 
         let pill = UILabel()
@@ -790,12 +876,13 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         NSLayoutConstraint.activate([
             heroImage.leadingAnchor.constraint(equalTo: heroCard.leadingAnchor, constant: 18),
             heroImage.topAnchor.constraint(equalTo: heroCard.topAnchor, constant: 18),
-            heroImage.widthAnchor.constraint(equalToConstant: 88),
-            heroImage.heightAnchor.constraint(equalToConstant: 88),
+            heroImage.widthAnchor.constraint(equalToConstant: 64),
+            heroImage.heightAnchor.constraint(equalToConstant: 64),
 
             textStack.leadingAnchor.constraint(equalTo: heroImage.trailingAnchor, constant: 16),
             textStack.trailingAnchor.constraint(equalTo: heroCard.trailingAnchor, constant: -18),
-            textStack.centerYAnchor.constraint(equalTo: heroCard.centerYAnchor),
+            textStack.topAnchor.constraint(equalTo: heroCard.topAnchor, constant: 18),
+            textStack.bottomAnchor.constraint(equalTo: heroCard.bottomAnchor, constant: -18),
 
             heroCard.heightAnchor.constraint(greaterThanOrEqualToConstant: 124)
         ])

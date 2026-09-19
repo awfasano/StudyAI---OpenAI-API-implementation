@@ -16,7 +16,7 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
     var field:String?
     var docTypesArray:[docInfo] = []
     var selectedDocInformation:docInfo?
-    var delegate:reloadDelegate?
+    weak var delegate:reloadDelegate?
     
     var sorting = "date"
     
@@ -38,16 +38,6 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
             
             docTypesArray = DocumentService.fields[subject ?? ""]?[field ?? ""] ?? []
             
-            
-            if docTypesArray.count == 0 && DocumentService.updated {
-                let alertController = UIAlertController(title: "No Questions for this subject!", message: "Asks some questions on this field to access the this view.", preferredStyle: .alert)
-                
-                let action = UIAlertAction(title: "Ok", style: .default) { UIAlertAction in
-                    self.navigationController?.popViewController(animated: true)
-                }
-                alertController.addAction(action)
-                self.present(alertController, animated: true, completion: nil)
-            }
             
             let questionTypeHandler: UIActionHandler = { [self] action in
                 sorting = "questionType"
@@ -86,10 +76,9 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
     }
     override func viewDidAppear(_ animated: Bool) {
         
-        if DocumentService.listener == nil {
-            DocumentService.getData()
-            DocumentService.movedTobackground()
-        }
+        super.viewDidAppear(animated)
+        DocumentService.delegate = self
+        DocumentService.getData()
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -123,6 +112,9 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard docTypesArray.indices.contains(indexPath.row) else { return }
+        selectedDocInformation = docTypesArray[indexPath.row]
+        tableView.deselectRow(at: indexPath, animated: true)
         performSegue(withIdentifier: "toDocument", sender: self)
     }
     
@@ -133,55 +125,42 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
         }
     }
     
-    func tableView(_ tableView: UITableView, didHighlightRowAt indexPath: IndexPath) {
-        selectedDocInformation = docTypesArray[indexPath.row]
-    }
-    
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        let db = Firestore.firestore()
-        if editingStyle == .delete {
-            let ref = db.collection("users").document(UserService.user.id).collection("Past Questions").document(docTypesArray[indexPath.row].subject)
-            let indicator = Indicator()
-            indicator.showIndicator()
-            ref.updateData([docTypesArray[indexPath.row].id:FieldValue.delete()]) { error in
-                if let error = error {
-                    self.delegate?.reload(success: false)
-                    indicator.hideIndicator(completion: nil)
-                }
-                else {
-                    //self.docTypesArray.remove(at: indexPath.row)
-                    indicator.hideIndicator(completion: nil)
-                }
-            }
-        }
+        guard editingStyle == .delete, docTypesArray.indices.contains(indexPath.row) else { return }
+        DocumentService.deletePastQuestion(doc: docTypesArray[indexPath.row])
     }
-    
+
     func reload(success: Bool) {
-        if success{
-            
+        if success {
             sortingMech(criteria: sorting)
-            
-            if docTypesArray.count == 0 {
-                let alertController = UIAlertController(title: "No Questions for this subject!", message: "Asks some questions on this field to access the this view.", preferredStyle: .alert)
-                let action = UIAlertAction(title: "Ok", style: .default) { UIAlertAction in
-                    self.navigationController?.popViewController(animated: true)
-                }
-                
-                alertController.addAction(action)
-                self.present(alertController, animated: true, completion: nil)
-            }
-        }
-        
-        else {
-            let alertController = UIAlertController(title: "Error", message: "Unable to retrieve your information from database. Please check your internet connection", preferredStyle: .alert)
-            let action = UIAlertAction(title: "Ok", style: .default) { UIAlertAction in
-                self.navigationController?.popViewController(animated: true)
-            }
-            alertController.addAction(action)
-            self.present(alertController, animated: true, completion: nil)
+        } else {
+            let alert = UIAlertController(title: "Couldn't Update Library", message: "Check your connection and try again. Your saved material will appear here when it is available.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Retry", style: .default) { _ in DocumentService.getData() })
+            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+            if presentedViewController == nil { present(alert, animated: true) }
         }
     }
-    
+
+    private func updateEmptyState() {
+        guard docTypesArray.isEmpty else { tableView.backgroundView = nil; return }
+        let message = UILabel()
+        message.text = "Nothing saved here yet.\n\nCreate some study material for \(field ?? "this topic"), then come back for another look."
+        message.font = .preferredFont(forTextStyle: .body)
+        message.adjustsFontForContentSizeCategory = true
+        message.textColor = AIcademyTheme.ink.withAlphaComponent(0.7)
+        message.textAlignment = .center
+        message.numberOfLines = 0
+        let container = UIView()
+        message.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(message)
+        NSLayoutConstraint.activate([
+            message.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 28),
+            message.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -28),
+            message.centerYAnchor.constraint(equalTo: container.centerYAnchor)
+        ])
+        tableView.backgroundView = container
+    }
+
     func sortingMech(criteria: String) {
         switch criteria {
         case "date":
@@ -199,6 +178,7 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
         }
         DocumentService.fields[subject ?? ""]?[field ?? ""] = docTypesArray
         tableView.reloadData()
+        updateEmptyState()
     }
 
     private func installHeaderIfNeeded() {

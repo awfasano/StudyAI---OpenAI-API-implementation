@@ -1,0 +1,10 @@
+.DS_Store
+.DerivedData/
+artifacts/
+*.xcuserstate
+.env
+.env.*
+!.env.example
+Backend/functions/node_modules/
+Backend/**/firebase-debug*.log
+Backend/**/pglite-debug.log

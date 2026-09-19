@@ -61,13 +61,31 @@ final class AIcademyAppSession: ObservableObject {
     enum AuthState {
         case loading
         case signedOut
+        case pendingRegistration
         case signedIn
+    }
+
+    // Only profile fields are persisted. Passwords remain in the signup view's memory.
+    struct PendingRegistration: Codable {
+        var userID: String
+        var firstName: String
+        var lastName: String
+        var email: String
+        let startedAt: Date
     }
 
     @Published var authState: AuthState = .loading
     @Published var isPremium = false
+    @Published var authError: String?
+    @Published private(set) var pendingRegistration: PendingRegistration?
+    @Published private(set) var isSavingProfile = false
+    @Published private(set) var profileSaveError: String?
 
+    private var registrationInProgress = false
     private var authListener: AuthStateDidChangeListenerHandle?
+    private var profileSaveAttemptID: UUID?
+    private let pendingRegistrationKey = "studyai.registration.pending."
+    private let registrationDraftKey = "studyai.registration.draft"
 
     private init() {
         start()
@@ -85,32 +103,203 @@ final class AIcademyAppSession: ObservableObject {
     }
 
     func refreshPremium() {
-        IAPManager.shared.getSubscriptionStatus { isPremium in
+        guard let userID = Auth.auth().currentUser?.uid else { return }
+        IAPManager.shared.getSubscriptionStatus { [weak self] isPremium in
             DispatchQueue.main.async {
-                self.isPremium = isPremium
+                guard Auth.auth().currentUser?.uid == userID else { return }
+                self?.isPremium = isPremium
             }
         }
     }
 
     func signOut() {
-        UserService.userListener?.remove()
-        KeychainHelper.shared.save(false, forKey: "premium")
-        try? Auth.auth().signOut()
-        UserService.user = User()
-        isPremium = false
-        authState = .signedOut
+        do {
+            try Auth.auth().signOut()
+            UserService.reset()
+            KeychainHelper.shared.save(false, forKey: "premium")
+            isPremium = false
+            registrationInProgress = false
+            profileSaveAttemptID = nil
+            isSavingProfile = false
+            profileSaveError = nil
+            // Keep the UID-keyed profile so signing back in can resume setup.
+            pendingRegistration = nil
+            authState = .signedOut
+        } catch {
+            authError = "We couldn't sign you out. Please try again."
+        }
+    }
+
+    func beginRegistration(firstName: String, lastName: String, email: String) {
+        registrationInProgress = true
+        let draft = PendingRegistration(userID: "", firstName: firstName, lastName: lastName, email: email, startedAt: Date())
+        // Save before creating the Auth account to recover an interruption between
+        // Auth creation and its callback. Once the UID exists, storage is keyed to it.
+        if let data = try? JSONEncoder().encode(draft) {
+            UserDefaults.standard.set(data, forKey: registrationDraftKey)
+        }
+    }
+
+    func registrationFailed() {
+        registrationInProgress = false
+        UserDefaults.standard.removeObject(forKey: registrationDraftKey)
+        handleAuthState(Auth.auth().currentUser)
+    }
+
+    func finishAccountCreation(for user: FirebaseAuth.User, firstName: String, lastName: String, email: String) {
+        guard Auth.auth().currentUser?.uid == user.uid else {
+            registrationFailed()
+            return
+        }
+        let profile = PendingRegistration(
+            userID: user.uid, firstName: firstName, lastName: lastName,
+            email: user.email ?? email, startedAt: Date()
+        )
+        persistPendingRegistration(profile)
+        pendingRegistration = profile
+        registrationInProgress = false
+        authState = .pendingRegistration
+        savePendingProfile(firstName: firstName, lastName: lastName)
+    }
+
+    func savePendingProfile(firstName: String, lastName: String) {
+        guard !isSavingProfile, var profile = pendingRegistration,
+              let user = Auth.auth().currentUser, user.uid == profile.userID else { return }
+        let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedFirst.isEmpty, !trimmedLast.isEmpty else {
+            profileSaveError = "Please enter your first and last name."
+            return
+        }
+        profile.firstName = trimmedFirst
+        profile.lastName = trimmedLast
+        persistPendingRegistration(profile)
+        pendingRegistration = profile
+        profileSaveError = nil
+        isSavingProfile = true
+        let attemptID = UUID()
+        profileSaveAttemptID = attemptID
+        let userID = profile.userID
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        let usageDate = formatter.string(from: Date())
+        let savedFirstName = profile.firstName
+        let savedLastName = profile.lastName
+        let savedEmail = profile.email
+
+        // Release progress if the server takes too long. A late success is accepted
+        // only for this attempt and account; retry and sign-out invalidate the attempt.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, self.profileSaveAttemptID == attemptID,
+                  Auth.auth().currentUser?.uid == userID,
+                  self.pendingRegistration?.userID == userID,
+                  self.isSavingProfile else { return }
+            self.isSavingProfile = false
+            self.profileSaveError = "Your account is created. We're still waiting to save your profile. Check your connection and retry, or sign out and finish later."
+        }
+
+        let database = Firestore.firestore()
+        let document = database.collection("users").document(userID)
+        database.runTransaction({ transaction, errorPointer -> Any? in
+            let snapshot: DocumentSnapshot
+            do {
+                snapshot = try transaction.getDocument(document)
+            } catch {
+                errorPointer?.pointee = error as NSError
+                return nil
+            }
+            // A prior attempt may have succeeded before the app closed. Never
+            // replace subscription or usage values when finishing an existing profile.
+            let userData = Self.registrationProfileData(
+                firstName: savedFirstName, lastName: savedLastName, email: savedEmail,
+                userID: userID, profileExists: snapshot.exists, dailyUsageDate: usageDate
+            )
+            transaction.setData(userData, forDocument: document, merge: true)
+            return nil
+        }) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self, self.profileSaveAttemptID == attemptID,
+                      Auth.auth().currentUser?.uid == userID,
+                      self.pendingRegistration?.userID == userID else { return }
+                self.isSavingProfile = false
+                if let error {
+                    self.profileSaveError = "Your account is created, but your profile couldn't be saved. Please retry. " + error.localizedDescription
+                    return
+                }
+                self.profileSaveAttemptID = nil
+                self.profileSaveError = nil
+                UserDefaults.standard.removeObject(forKey: self.pendingRegistrationKey + userID)
+                self.pendingRegistration = nil
+                user.sendEmailVerification(completion: nil)
+                self.handleAuthState(user)
+            }
+        }
+    }
+
+    nonisolated static func registrationProfileData(
+        firstName: String, lastName: String, email: String, userID: String,
+        profileExists: Bool, dailyUsageDate: String
+    ) -> [String: Any] {
+        var data: [String: Any] = [
+            "firstName": firstName, "lastName": lastName, "email": email, "uid": userID
+        ]
+        guard !profileExists else { return data }
+        data.merge([
+            "stripeID": "", "subscribed": false,
+            "subscriptionStatus": "free", "plan": "free", "tokensRemaining": 0,
+            "tokensMonthly": 0, "receivedTokens": true,
+            "dailyUsageDate": dailyUsageDate, "dailyGenerationCount": 0, "dailyGrammarCount": 0
+        ]) { _, newValue in newValue }
+        return data
+    }
+
+    private func persistPendingRegistration(_ profile: PendingRegistration) {
+        if let data = try? JSONEncoder().encode(profile) {
+            UserDefaults.standard.set(data, forKey: pendingRegistrationKey + profile.userID)
+            UserDefaults.standard.removeObject(forKey: registrationDraftKey)
+        }
+    }
+
+    private func recoverPendingRegistration(for user: FirebaseAuth.User) -> PendingRegistration? {
+        if let data = UserDefaults.standard.data(forKey: pendingRegistrationKey + user.uid),
+           let profile = try? JSONDecoder().decode(PendingRegistration.self, from: data),
+           profile.userID == user.uid {
+            return profile
+        }
+        if let data = UserDefaults.standard.data(forKey: registrationDraftKey),
+           var draft = try? JSONDecoder().decode(PendingRegistration.self, from: data),
+           draft.email.caseInsensitiveCompare(user.email ?? "") == .orderedSame,
+           let createdAt = user.metadata.creationDate,
+           createdAt >= draft.startedAt.addingTimeInterval(-60) {
+            // The date check keeps an abandoned draft from resetting an older account.
+            draft.userID = user.uid
+            draft.email = user.email ?? draft.email
+            persistPendingRegistration(draft)
+            return draft
+        }
+        return nil
     }
 
     private func handleAuthState(_ user: FirebaseAuth.User?) {
+        guard !registrationInProgress else { return }
+        guard user?.uid == Auth.auth().currentUser?.uid else { return }
         guard let user else {
-            UserService.userListener?.remove()
-            UserService.user = User()
+            UserService.reset()
             isPremium = false
+            profileSaveAttemptID = nil
+            isSavingProfile = false
+            pendingRegistration = nil
             authState = .signedOut
             return
         }
 
-        _ = user
+        if let profile = recoverPendingRegistration(for: user) {
+            pendingRegistration = profile
+            isPremium = false
+            authState = .pendingRegistration
+            return
+        }
         UserService.getCurrentUser()
         refreshPremium()
         authState = .signedIn
@@ -122,16 +311,37 @@ struct AIcademyRootView: View {
 
     var body: some View {
         Group {
+            if Self.previewShell {
+                AIcademyMainShellView()
+            } else {
             switch session.authState {
             case .loading:
                 AIcademyLoadingView()
             case .signedOut:
                 AIcademyAuthRootView()
+            case .pendingRegistration:
+                NavigationView { AIcademySignUpView() }
+                    .navigationViewStyle(.stack)
             case .signedIn:
                 AIcademyMainShellView()
             }
         }
+        }
         .environmentObject(session)
+        .alert("Account", isPresented: Binding(
+            get: { session.authError != nil },
+            set: { if !$0 { session.authError = nil } }
+        )) { Button("OK") { session.authError = nil } } message: {
+            Text(session.authError ?? "")
+        }
+    }
+
+    private static var previewShell: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("--preview-study-shell")
+        #else
+        false
+        #endif
     }
 }
 
@@ -154,64 +364,96 @@ struct AIcademyLoadingView: View {
 }
 
 struct AIcademyAuthRootView: View {
+    @State private var showingSample = false
+
     var body: some View {
         NavigationView {
             ZStack {
                 AIcademySwiftUIBackground()
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
-                        Spacer(minLength: 24)
-
-                        AIcademyCarlisleMark(size: 170)
-
-                        VStack(spacing: 10) {
-                            Text("Study Smarter With Carlisle")
-                                .font(.system(size: 34, weight: .black))
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                            Text("Turn any topic into quizzes, flashcards, grammar help, and follow-up explanations in a brighter, simpler workspace.")
-                                .font(.system(size: 17, weight: .semibold))
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.76))
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 28) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "book.closed.fill")
+                                .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
+                            Text("AIcademy").font(.title3.weight(.bold))
+                            Spacer()
+                            Label("Stay curious", systemImage: "sparkles")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .background(Color(red: 1, green: 0.91, blue: 0.65))
+                                .clipShape(Capsule())
                         }
-                        .padding(.horizontal, 24)
+                        .padding(.top, 14)
+
+                        VStack(alignment: .leading, spacing: 16) {
+                            HStack(alignment: .center, spacing: 12) {
+                                Text("Big ideas.\nLittle study wins.")
+                                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityAddTraits(.isHeader)
+                                Spacer(minLength: 0)
+                                StudyBuddyBadge(size: 100)
+                            }
+                            Text("Meet Carlisle, your study sidekick. Flip a few cards, tackle a tricky topic, and find your next “got it!” moment.")
+                                .font(.body).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(alignment: .leading, spacing: 18) {
+                            HStack {
+                                Label("YOUR FIRST SMALL WIN", systemImage: "sparkles")
+                                    .font(.caption.weight(.bold))
+                                Spacer()
+                                Text("2 min").font(.caption.weight(.semibold))
+                            }
+                            Text("Give your brain a little warm-up.")
+                                .font(.system(.title2, design: .rounded).weight(.semibold))
+                            Text("8 Biology cards. A couple of minutes. Let’s see what sticks.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                            Button { showingSample = true } label: {
+                                HStack {
+                                    Text("Try a sample")
+                                    Spacer()
+                                    Image(systemName: "arrow.right")
+                                }
+                            }
+                            .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
+                            .accessibilityIdentifier("trySample")
+                            Text("No account needed · Works offline")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(24)
+                        .background(Color(red: 0.89, green: 0.97, blue: 0.93))
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color(uiColor: AIcademyTheme.border)))
 
                         VStack(spacing: 14) {
-                            NavigationLink {
-                                AIcademyLoginView()
-                            } label: {
-                                Text("Sign In")
-                                    .frame(maxWidth: .infinity)
+                            NavigationLink { AIcademySignUpView() } label: {
+                                Text("Create a free account").frame(maxWidth: .infinity)
                             }
                             .buttonStyle(AIcademyFilledButtonStyle())
-
-                            NavigationLink {
-                                AIcademySignUpView()
-                            } label: {
-                                Text("Create Account")
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(AIcademyOutlineButtonStyle())
+                            HStack(spacing: 5) {
+                                Text("Already have an account?").foregroundStyle(.secondary)
+                                NavigationLink("Sign in") { AIcademyLoginView() }
+                                    .font(.subheadline.weight(.bold))
+                                    .accessibilityIdentifier("signInLink")
+                            }.font(.subheadline)
+                            Text("Save your work and create study material for your own subjects.")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
                         }
-                        .padding(.horizontal, 24)
-
-                        VStack(spacing: 12) {
-                            AIcademyFeatureRow(title: "Flexible study generation", subtitle: "Build quizzes, flashcards, and review material from one focused prompt.")
-                            AIcademyFeatureRow(title: "Carlisle follow-up help", subtitle: "Ask grounded questions while you review instead of leaving the screen.")
-                            AIcademyFeatureRow(title: "Premium when you need more", subtitle: "Free daily access gets you started, and Premium unlocks fuller use.")
-                        }
-                        .padding(.horizontal, 24)
-
-                        Spacer(minLength: 28)
                     }
-                    .padding(.vertical, 28)
+                    .frame(maxWidth: 560)
+                    .padding(24)
+                    .frame(maxWidth: .infinity)
                 }
             }
+            .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
             .navigationBarHidden(true)
+            .sheet(isPresented: $showingSample) { StudyPracticeSessionView() }
         }
         .navigationViewStyle(.stack)
+        .tint(Color(uiColor: AIcademyTheme.cyan))
     }
 }
 
@@ -280,7 +522,7 @@ struct AIcademyLoginView: View {
 
     private func signIn() {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedPassword = password
 
         guard !trimmedEmail.isEmpty, !trimmedPassword.isEmpty else {
             errorMessage = "Please enter email and password."
@@ -336,8 +578,13 @@ struct AIcademySignUpView: View {
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var errorMessage = ""
-    @State private var successMessage = ""
     @State private var isLoading = false
+
+    private var isFinishingProfile: Bool { session.pendingRegistration != nil }
+    private var hasPasswordNumber: Bool { password.rangeOfCharacter(from: .decimalDigits) != nil }
+    private var hasPasswordSymbol: Bool {
+        password.rangeOfCharacter(from: CharacterSet.punctuationCharacters.union(.symbols)) != nil
+    }
 
     var body: some View {
         ZStack {
@@ -347,41 +594,64 @@ struct AIcademySignUpView: View {
                 VStack(spacing: 22) {
                     AIcademyCarlisleMark(size: 120)
 
-                    AIcademyAuthCard(title: "Create your AIcademy account", subtitle: "Start on the free plan and upgrade to Premium whenever you need fuller daily access.") {
+                    AIcademyAuthCard(
+                        title: isFinishingProfile ? "Finish your profile" : "Create your AIcademy account",
+                        subtitle: isFinishingProfile
+                            ? "Your account is created. Save your name to finish setting up your study space."
+                            : "Start on the free plan and upgrade to Premium whenever you need fuller daily access."
+                    ) {
                         VStack(spacing: 14) {
                             AIcademyTextField(title: "First name", text: $firstName, autocapitalization: .words)
+                                .disabled(session.isSavingProfile)
                             AIcademyTextField(title: "Last name", text: $lastName, autocapitalization: .words)
+                                .disabled(session.isSavingProfile)
                             AIcademyTextField(title: "Email", text: $email, keyboardType: .emailAddress, autocapitalization: .never)
-                            AIcademySecureField(title: "Password", text: $password)
-                            AIcademySecureField(title: "Confirm password", text: $confirmPassword)
+                                .disabled(isFinishingProfile)
 
-                            VStack(alignment: .leading, spacing: 6) {
-                                AIcademyRequirementRow(text: "At least 8 characters", isMet: password.count >= 8)
-                                AIcademyRequirementRow(text: "At least 1 number", isMet: password.rangeOfCharacter(from: .decimalDigits) != nil)
-                                AIcademyRequirementRow(text: "At least 1 special character", isMet: password.range(of: #"[$@$#!%*?&]"#, options: .regularExpression) != nil)
+                            if !isFinishingProfile {
+                                AIcademySecureField(title: "Password", text: $password)
+                                AIcademySecureField(title: "Confirm password", text: $confirmPassword)
+
+                                VStack(alignment: .leading, spacing: 6) {
+                                    AIcademyRequirementRow(text: "At least 8 characters", isMet: password.count >= 8)
+                                    AIcademyRequirementRow(text: "At least 1 number", isMet: hasPasswordNumber)
+                                    AIcademyRequirementRow(text: "At least 1 special character", isMet: hasPasswordSymbol)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.top, 2)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 2)
 
-                            if !errorMessage.isEmpty {
-                                Text(errorMessage)
+                            if let message = isFinishingProfile ? session.profileSaveError : (errorMessage.isEmpty ? nil : errorMessage) {
+                                Text(message)
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(Color(uiColor: AIcademyTheme.magenta))
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
 
-                            if !successMessage.isEmpty {
-                                Text(successMessage)
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            if session.isSavingProfile {
+                                ProgressView("Saving your profile…")
+                                    .font(.subheadline)
+                                    .frame(maxWidth: .infinity)
                             }
 
-                            Button("Create Account") {
-                                createAccount()
+                            Button(isFinishingProfile ? "Retry saving profile" : "Create Account") {
+                                if isFinishingProfile {
+                                    session.savePendingProfile(firstName: firstName, lastName: lastName)
+                                } else {
+                                    createAccount()
+                                }
                             }
                             .buttonStyle(AIcademyFilledButtonStyle())
-                            .disabled(isLoading)
+                            .disabled(isLoading || session.isSavingProfile)
+
+                            if isFinishingProfile {
+                                Button("Sign out for now") { session.signOut() }
+                                    .buttonStyle(AIcademyOutlineButtonStyle())
+                                Text("You can sign back in to finish. Your email and password are already set.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     .padding(.horizontal, 20)
@@ -389,7 +659,8 @@ struct AIcademySignUpView: View {
                 .padding(.vertical, 30)
             }
         }
-        .navigationTitle("Create Account")
+        .navigationBarBackButtonHidden(isFinishingProfile || isLoading)
+        .navigationTitle(isFinishingProfile ? "Finish setup" : "Create Account")
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if isLoading {
@@ -397,7 +668,11 @@ struct AIcademySignUpView: View {
             }
         }
         .onAppear {
-            session.refreshPremium()
+            if let profile = session.pendingRegistration {
+                firstName = profile.firstName
+                lastName = profile.lastName
+                email = profile.email
+            }
         }
     }
 
@@ -405,35 +680,33 @@ struct AIcademySignUpView: View {
         let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedConfirmation = confirmPassword.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedPassword = password
+        let trimmedConfirmation = confirmPassword
 
         guard !trimmedFirst.isEmpty, !trimmedLast.isEmpty, !trimmedEmail.isEmpty, !trimmedPassword.isEmpty, !trimmedConfirmation.isEmpty else {
             errorMessage = "Please fill in all fields."
-            successMessage = ""
             return
         }
 
-        guard Utilities.isPasswordValid(trimmedPassword) else {
+        guard trimmedPassword.count >= 8, hasPasswordNumber, hasPasswordSymbol else {
             errorMessage = "Please use at least 8 characters, a number, and a special character."
-            successMessage = ""
             return
         }
 
         guard trimmedPassword == trimmedConfirmation else {
             errorMessage = "Passwords do not match."
-            successMessage = ""
             return
         }
 
         errorMessage = ""
-        successMessage = ""
         isLoading = true
 
+        session.beginRegistration(firstName: trimmedFirst, lastName: trimmedLast, email: trimmedEmail)
         Auth.auth().createUser(withEmail: trimmedEmail, password: trimmedPassword) { result, error in
             if let error {
                 DispatchQueue.main.async {
                     isLoading = false
+                    session.registrationFailed()
                     errorMessage = error.localizedDescription
                 }
                 return
@@ -442,52 +715,17 @@ struct AIcademySignUpView: View {
             guard let user = result?.user else {
                 DispatchQueue.main.async {
                     isLoading = false
+                    session.registrationFailed()
                     errorMessage = "Unable to create your account right now."
                 }
                 return
             }
 
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            let userData: [String: Any] = [
-                "firstName": trimmedFirst,
-                "lastName": trimmedLast,
-                "email": trimmedEmail,
-                "uid": user.uid,
-                "stripeID": "",
-                "subscribed": false,
-                "subscriptionStatus": "free",
-                "plan": "free",
-                "tokensRemaining": 0,
-                "tokensMonthly": 0,
-                "receivedTokens": true,
-                "dailyUsageDate": formatter.string(from: Date()),
-                "dailyGenerationCount": 0,
-                "dailyGrammarCount": 0
-            ]
-
-            Firestore.firestore().collection("users").document(user.uid).setData(userData) { error in
-                if let error {
-                    DispatchQueue.main.async {
-                        isLoading = false
-                        errorMessage = error.localizedDescription
-                    }
-                    return
-                }
-
-                user.sendEmailVerification { verificationError in
-                    DispatchQueue.main.async {
-                        isLoading = false
-                        UserService.getCurrentUser()
-                        session.refreshPremium()
-
-                        if let verificationError {
-                            errorMessage = verificationError.localizedDescription
-                        } else {
-                            successMessage = "Verification email sent. You can start using AIcademy now and verify your email afterward."
-                        }
-                    }
-                }
+            DispatchQueue.main.async {
+                isLoading = false
+                password = ""
+                confirmPassword = ""
+                session.finishAccountCreation(for: user, firstName: trimmedFirst, lastName: trimmedLast, email: trimmedEmail)
             }
         }
     }
@@ -498,36 +736,29 @@ struct AIcademyMainShellView: View {
     @State private var selectedTab = AIcademyShellTab.study
     @State private var modalRoute: AIcademyShellModalRoute?
     @State private var showingPaywall = false
+    @State private var keyboardIsVisible = false
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            AIcademySwiftUIBackground()
-
-            VStack(spacing: 16) {
-                AIcademyShellHeaderCard(
-                    selectedTab: selectedTab,
-                    isPremium: session.isPremium,
-                    openHelp: { modalRoute = .help },
-                    openGrammar: { modalRoute = .grammar },
-                    openPaywall: { showingPaywall = true }
-                )
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-
-                selectedContent
-                    .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .stroke(Color(uiColor: AIcademyTheme.border), lineWidth: 2)
-                    )
-                    .shadow(color: Color(uiColor: AIcademyTheme.ink).opacity(0.12), radius: 22, y: 12)
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 108)
+        VStack(spacing: 0) {
+            AIcademyShellHeaderCard(
+                selectedTab: selectedTab, isPremium: session.isPremium,
+                openHelp: { modalRoute = .help },
+                openGrammar: { modalRoute = .grammar },
+                openPaywall: { showingPaywall = true }
+            )
+            selectedContent.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(AIcademySwiftUIBackground())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !keyboardIsVisible {
+                AIcademyShellTabBar(selectedTab: $selectedTab)
             }
-
-            AIcademyShellTabBar(selectedTab: $selectedTab)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 18)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardIsVisible = false
         }
         .sheet(item: $modalRoute) { route in
             AIcademySheetNavigationContainer(identifier: route.identifier, title: route.title)
@@ -539,20 +770,14 @@ struct AIcademyMainShellView: View {
                 return controller
             }
         }
-        .onAppear {
-            session.refreshPremium()
-        }
+        .onAppear { session.refreshPremium() }
     }
 
-    @ViewBuilder
-    private var selectedContent: some View {
+    @ViewBuilder private var selectedContent: some View {
         switch selectedTab {
-        case .study:
-            AIcademyStudyHubView()
-        case .history:
-            AIcademyHistoryHubView()
-        case .profile:
-            AIcademyProfileHubView()
+        case .study: AIcademyStudyHubView()
+        case .history: AIcademyHistoryHubView()
+        case .profile: AIcademyProfileHubView()
         }
     }
 }
@@ -595,7 +820,7 @@ private enum AIcademyCatalog {
         AIcademySubjectLane(
             id: "English",
             title: "English",
-            subtitle: "Essay prompts, reading support, and Carlisle-powered grammar help.",
+            subtitle: "Essay prompts, reading support, and writing help.",
             symbol: "text.book.closed.fill",
             accent: UIColor(red: 253 / 255, green: 229 / 255, blue: 65 / 255, alpha: 1),
             fields: ["Poetry", "Essays", "Grammar"]
@@ -607,6 +832,12 @@ private enum AIcademyCatalog {
             symbol: "building.columns.fill",
             accent: UIColor(red: 1, green: 128 / 255, blue: 0, alpha: 1),
             fields: ["US History", "European History", "World History", "Art History"]
+        ),
+        AIcademySubjectLane(
+            id: "Foreign Languages", title: "Foreign Languages",
+            subtitle: "Build vocabulary and practice a new language.",
+            symbol: "character.bubble", accent: AIcademyTheme.cyan,
+            fields: ["Spanish", "French", "Japanese", "Chinese", "German", "Korean"]
         )
     ]
 
@@ -624,6 +855,7 @@ private struct AIcademyStudyRoute: Identifiable {
     let kind: Kind
     let subject: AIcademySubjectLane
     let field: String
+    var topic: String = ""
 
     var id: String {
         "\(subject.id)-\(field)-\(kind == .grammar ? "grammar" : "generator")"
@@ -640,163 +872,133 @@ private struct AIcademyHistoryRoute: Identifiable {
 }
 
 struct AIcademyStudyHubView: View {
-    @EnvironmentObject private var session: AIcademyAppSession
-    @State private var selectedSubjectID = AIcademyCatalog.subjects.first?.id ?? "Math"
+    @State private var selectedSubjectID = "Math"
+    @State private var selectedField = "Algebra"
+    @State private var topic = ""
+    @FocusState private var topicIsFocused: Bool
     @State private var activeRoute: AIcademyStudyRoute?
-    @State private var verificationMessage = ""
-    @State private var isSendingVerification = false
+    @State private var showingSample = false
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14)
-    ]
+    private var selectedSubject: AIcademySubjectLane {
+        AIcademyCatalog.subject(id: selectedSubjectID) ?? AIcademyCatalog.subjects[0]
+    }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 16) {
-                AIcademySurfaceCard(tint: selectedSubject?.accent ?? AIcademyTheme.cyan) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(alignment: .center, spacing: 14) {
-                            AIcademyCarlisleMark(size: 82)
-
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Start a new study set")
-                                    .font(.system(size: 28, weight: .black))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                                Text("Pick a subject, narrow it to a field, and open the generator without dropping into the old table stack first.")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.72))
-                            }
-
-                            Spacer(minLength: 0)
-                        }
-
-                        HStack(spacing: 10) {
-                            AIcademyPlanPill(isPremium: session.isPremium)
-
-                            Text(session.isPremium ? "Full Premium access is active." : "Free plan includes lighter daily usage.")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.68))
-                        }
-
-                        if needsEmailVerification {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("Verify your email to make account recovery and Premium access safer across devices.")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                                Button(isSendingVerification ? "Sending..." : "Send Verification Email") {
-                                    sendVerificationEmail()
-                                }
-                                .buttonStyle(AIcademyOutlineButtonStyle())
-                                .disabled(isSendingVerification)
-
-                                if !verificationMessage.isEmpty {
-                                    Text(verificationMessage)
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.7))
-                                }
-                            }
-                            .padding(16)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(uiColor: AIcademyTheme.yellow).opacity(0.18))
-                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        Text("Let’s make\nsomething click.")
+                            .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        StudyBuddyBadge(size: 82)
                     }
+                    Text("Pick a topic. Bring your curiosity.")
+                        .font(.subheadline).foregroundStyle(.secondary)
                 }
 
-                Text("Subjects")
-                    .font(.system(size: 20, weight: .black))
-                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-                    .padding(.horizontal, 4)
-
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(AIcademyCatalog.subjects) { subject in
-                        Button {
-                            selectedSubjectID = subject.id
-                        } label: {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Image(systemName: subject.symbol)
-                                    .font(.system(size: 22, weight: .black))
-                                    .foregroundStyle(Color(uiColor: subject.accent))
-
-                                Text(subject.title)
-                                    .font(.system(size: 20, weight: .black))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                                Text(subject.subtitle)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.68))
-                                    .multilineTextAlignment(.leading)
-
-                                Text("\(subject.fields.count) fields")
-                                    .font(.system(size: 12, weight: .black))
-                                    .foregroundStyle(Color(uiColor: subject.accent))
+                VStack(alignment: .leading, spacing: 20) {
+                    Label("CREATE STUDY MATERIAL", systemImage: "square.and.pencil")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("SUBJECT", systemImage: selectedSubject.symbol)
+                                .font(.caption2.weight(.bold))
+                            Picker("Subject", selection: $selectedSubjectID) {
+                                ForEach(AIcademyCatalog.subjects) { subject in
+                                    Text(subject.title).tag(subject.id)
+                                }
                             }
-                            .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+                            .accessibilityIdentifier("subjectPicker")
                         }
-                        .buttonStyle(AIcademySelectableCardButtonStyle(isSelected: subject.id == selectedSubjectID, accent: subject.accent))
-                    }
-                }
-
-                if let selectedSubject {
-                    AIcademySurfaceCard(tint: selectedSubject.accent) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text("\(selectedSubject.title) fields")
-                                .font(.system(size: 24, weight: .black))
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                            Text("Jump straight into a focused generator flow. Grammar opens the dedicated correction tool; everything else opens the main study generator.")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.7))
-
-                            VStack(spacing: 10) {
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Color(red: 0.93, green: 0.90, blue: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("FOCUS", systemImage: "scope").font(.caption2.weight(.bold))
+                            Picker("Focus", selection: $selectedField) {
                                 ForEach(selectedSubject.fields, id: \.self) { field in
-                                    Button {
-                                        activeRoute = AIcademyStudyRoute(
-                                            kind: selectedSubject.title == "English" && field == "Grammar" ? .grammar : .generator,
-                                            subject: selectedSubject,
-                                            field: field
-                                        )
-                                    } label: {
-                                        HStack(spacing: 12) {
-                                            VStack(alignment: .leading, spacing: 4) {
-                                                Text(field)
-                                                    .font(.system(size: 17, weight: .heavy))
-                                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                                                Text(field == "Grammar" ? "Open the dedicated writing helper." : "Open generator workspace")
-                                                    .font(.system(size: 12, weight: .bold))
-                                                    .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.58))
-                                            }
-
-                                            Spacer(minLength: 8)
-
-                                            Image(systemName: "arrow.right.circle.fill")
-                                                .font(.system(size: 22, weight: .black))
-                                                .foregroundStyle(Color(uiColor: selectedSubject.accent))
-                                        }
-                                        .padding(16)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(Color(uiColor: AIcademyTheme.softSurface))
-                                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                                .stroke(Color(uiColor: selectedSubject.accent).opacity(0.35), lineWidth: 2)
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
+                                    Text(field).tag(field)
                                 }
                             }
+                            .accessibilityIdentifier("fieldPicker")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        .background(Color(red: 1, green: 0.93, blue: 0.85))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Color(uiColor: AIcademyTheme.ink))
+
+                    if selectedField != "Grammar" {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Your topic").font(.subheadline.weight(.semibold))
+                        TextField("e.g. Solving quadratic equations", text: $topic)
+                            .font(.body).padding(16)
+                            .background(Color(uiColor: AIcademyTheme.softSurface))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .accessibilityIdentifier("studyTopic")
+                            .focused($topicIsFocused)
+                            .submitLabel(.done)
+                            .onSubmit { topicIsFocused = false }
+                        Text("Optional — you can add details on the next screen.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    }
+                    Button {
+                        topicIsFocused = false
+                        activeRoute = AIcademyStudyRoute(
+                            kind: selectedField == "Grammar" ? .grammar : .generator,
+                            subject: selectedSubject, field: selectedField,
+                            topic: topic.trimmingCharacters(in: .whitespacesAndNewlines)
+                        )
+                    } label: {
+                        HStack {
+                            Text(selectedField == "Grammar" ? "Get writing help" : "Create study material")
+                            Spacer()
+                            Image(systemName: "arrow.right")
                         }
                     }
+                    .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
+                    .accessibilityIdentifier("createStudyMaterial")
+                    Text(selectedField == "Grammar" ? "Paste your writing on the next screen for grammar help." : "Choose a quiz, flashcards, or a study guide next.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
+                .padding(22).background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 22))
+                .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color(uiColor: AIcademyTheme.border)))
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("A little practice, a little progress").font(.system(.title3, design: .rounded).weight(.bold))
+                    Button { showingSample = true } label: {
+                        HStack(spacing: 16) {
+                            Image(systemName: "leaf.fill")
+                                .font(.title2).padding(16)
+                                .background(Color(uiColor: AIcademyTheme.cyan).opacity(0.10))
+                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("Cell biology essentials").font(.headline)
+                                Text("8 sample cards · Works offline").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right")
+                        }
+                        .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
+                        .padding(18).background(Color(red: 0.89, green: 0.97, blue: 0.93))
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                    }.buttonStyle(.plain)
+                }
+                Text("Study tip: try recalling an answer before you reveal it.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
-            .padding(18)
-            .padding(.bottom, 24)
+            .frame(maxWidth: 640).padding(24).frame(maxWidth: .infinity)
         }
-        .background(Color.clear)
+        .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
+        .onChange(of: selectedSubjectID) { _ in selectedField = selectedSubject.fields[0] }
+        .sheet(isPresented: $showingSample) { StudyPracticeSessionView() }
         .sheet(item: $activeRoute) { route in
             AIcademyStandaloneNavigationContainer(title: route.field) {
                 let storyboard = UIStoryboard(name: "Main", bundle: nil)
@@ -807,38 +1009,11 @@ struct AIcademyStudyHubView: View {
                     }
                     controller.subject = route.subject.title
                     controller.field = route.field
-                    controller.uiColor = route.subject.accent
+                    controller.uiColor = AIcademyTheme.cyan
+                    controller.initialTopic = route.topic
                     return controller
                 case .grammar:
-                    let controller = storyboard.instantiateViewController(withIdentifier: "grammarVC")
-                    controller.title = route.field
-                    return controller
-                }
-            }
-        }
-    }
-
-    private var selectedSubject: AIcademySubjectLane? {
-        AIcademyCatalog.subject(id: selectedSubjectID)
-    }
-
-    private var needsEmailVerification: Bool {
-        guard let authUser = Auth.auth().currentUser else { return false }
-        return !authUser.isEmailVerified
-    }
-
-    private func sendVerificationEmail() {
-        guard let authUser = Auth.auth().currentUser else { return }
-
-        verificationMessage = ""
-        isSendingVerification = true
-        authUser.sendEmailVerification { error in
-            DispatchQueue.main.async {
-                isSendingVerification = false
-                if let error {
-                    verificationMessage = error.localizedDescription
-                } else {
-                    verificationMessage = "Verification email sent. Check your inbox and spam folder."
+                    return storyboard.instantiateViewController(withIdentifier: "grammarVC")
                 }
             }
         }
@@ -861,7 +1036,7 @@ struct AIcademyHistoryHubView: View {
                                     .font(.system(size: 28, weight: .black))
                                     .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
 
-                                Text("Browse older study material by subject and field without dropping into nested legacy tables first.")
+                                Text("Your saved quizzes, flashcards, and notes, ready for another look.")
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.72))
                             }
@@ -869,7 +1044,7 @@ struct AIcademyHistoryHubView: View {
                             Spacer(minLength: 0)
                         }
 
-                        Text("Each field opens the saved questions, guides, quizzes, and review sheets already attached to that lane.")
+                        Text("Choose a subject below to revisit your work.")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.64))
                     }
@@ -1027,59 +1202,28 @@ struct AIcademyShellHeaderCard: View {
     let openPaywall: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        Text("AIcademy")
-                            .font(.system(size: 28, weight: .black))
-                            .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
-
-                        AIcademyPlanPill(isPremium: isPremium)
-                    }
-
-                    Text(selectedTab.title)
-                        .font(.system(size: 19, weight: .heavy))
-                        .foregroundStyle(Color(uiColor: selectedTab.accent))
-
-                    Text(selectedTab.subtitle)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.72))
-                }
-
-                Spacer(minLength: 8)
-
-                AIcademyCarlisleMark(size: 82)
+        HStack(spacing: 12) {
+            Image(systemName: "book.closed.fill")
+                .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
+            Text("AIcademy").font(.title3.weight(.bold))
+            Spacer()
+            if isPremium {
+                AIcademyPlanPill(isPremium: true)
+            } else {
+                Button("Explore Premium", action: openPaywall).font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
+                    .padding(.vertical, 12)
             }
-
-            HStack(spacing: 10) {
-                Button(selectedTab == .study ? "Quick Grammar" : "Help Center") {
-                    if selectedTab == .study {
-                        openGrammar()
-                    } else {
-                        openHelp()
-                    }
-                }
-                .buttonStyle(AIcademyOutlineButtonStyle())
-
-                Button(isPremium ? "Premium Active" : "Go Premium") {
-                    if isPremium {
-                        openHelp()
-                    } else {
-                        openPaywall()
-                    }
-                }
-                .buttonStyle(AIcademyFilledButtonStyle(fillColor: isPremium ? AIcademyTheme.cyan : AIcademyTheme.magenta))
-            }
+            Menu {
+                Button("Writing help", systemImage: "pencil", action: openGrammar)
+                Button("Help and support", systemImage: "questionmark.circle", action: openHelp)
+            } label: {
+                Image(systemName: "ellipsis.circle").font(.title3).frame(width: 44, height: 44)
+            }.accessibilityLabel("More study tools")
         }
-        .padding(22)
+        .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
+        .padding(.horizontal, 24).padding(.vertical, 6)
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(Color(uiColor: AIcademyTheme.border), lineWidth: 2)
-        )
-        .shadow(color: Color(uiColor: AIcademyTheme.ink).opacity(0.12), radius: 20, y: 12)
     }
 }
 
@@ -1101,35 +1245,27 @@ struct AIcademyShellTabBar: View {
     @Binding var selectedTab: AIcademyShellTab
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ForEach([AIcademyShellTab.study, .history, .profile], id: \.self) { tab in
-                Button {
-                    selectedTab = tab
-                } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: tab.symbol)
-                            .font(.system(size: 18, weight: .bold))
-                        Text(tab == .study ? "Study" : tab == .history ? "History" : "Profile")
-                            .font(.system(size: 12, weight: .black))
+                Button { selectedTab = tab } label: {
+                    VStack(spacing: 5) {
+                        Image(systemName: tab.symbol).font(.system(size: 19, weight: .semibold))
+                        Text(tab == .study ? "Study" : tab == .history ? "Library" : "Account")
+                            .font(.caption.weight(.semibold))
                     }
-                    .foregroundStyle(Color(uiColor: selectedTab == tab ? .white : AIcademyTheme.ink))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color(uiColor: selectedTab == tab ? tab.accent : AIcademyTheme.softSurface))
-                    )
+                    .foregroundStyle(Color(uiColor: selectedTab == tab ? AIcademyTheme.cyan : AIcademyTheme.ink.withAlphaComponent(0.5)))
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .background(selectedTab == tab ? Color(uiColor: AIcademyTheme.cyan).opacity(0.08) : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
+                .accessibilityIdentifier("tab-\(tab == .study ? "study" : tab == .history ? "library" : "account")")
             }
         }
-        .padding(10)
+        .padding(.horizontal, 24).padding(.vertical, 8)
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color(uiColor: AIcademyTheme.border), lineWidth: 2)
-        )
-        .shadow(color: Color(uiColor: AIcademyTheme.ink).opacity(0.12), radius: 18, y: 10)
+        .overlay(alignment: .top) { Divider() }
     }
 }
 
@@ -1163,7 +1299,7 @@ struct AIcademyProfileHubView: View {
                         Spacer(minLength: 0)
                     }
 
-                    Text("Keep your account ready, restore Premium if needed, and jump into support without digging through old tables.")
+                    Text("Manage your details, restore a purchase, or get help.")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.72))
                 }
@@ -1220,6 +1356,9 @@ struct AIcademyProfileHubView: View {
             refreshProfile()
             session.refreshPremium()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .studyAIUserDidChange)) { _ in
+            refreshProfile()
+        }
         .sheet(isPresented: $showingSettings, onDismiss: refreshProfile) {
             AIcademySheetNavigationContainer(identifier: "profileVC", title: "Profile")
         }
@@ -1230,7 +1369,7 @@ struct AIcademyProfileHubView: View {
 
     private var displayName: String {
         let name = "\(user.firstName) \(user.lastName)".trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "Your AIcademy Profile" : name
+        return name.isEmpty ? "Your AIcademy profile" : name
     }
 
     private func refreshProfile() {
@@ -1264,7 +1403,7 @@ struct AIcademySheetNavigationContainer: UIViewControllerRepresentable {
         if let title, controller.title?.isEmpty != false {
             controller.title = title
         }
-        controller.navigationItem.rightBarButtonItem = UIBarButtonItem(
+        controller.navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .close,
             target: context.coordinator,
             action: #selector(Coordinator.closeTapped)
@@ -1300,7 +1439,7 @@ struct AIcademyStandaloneNavigationContainer: UIViewControllerRepresentable {
         if let title, controller.title?.isEmpty != false {
             controller.title = title
         }
-        controller.navigationItem.rightBarButtonItem = UIBarButtonItem(
+        controller.navigationItem.leftBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .close,
             target: context.coordinator,
             action: #selector(Coordinator.closeTapped)
@@ -1355,30 +1494,35 @@ struct AIcademyStoryboardNavigationContainer: UIViewControllerRepresentable {
 
 struct AIcademySwiftUIBackground: View {
     var body: some View {
-        ZStack {
-            Color(red: 1.0, green: 250.0 / 255.0, blue: 238.0 / 255.0)
-                .ignoresSafeArea()
-
-            Circle()
-                .fill(Color(uiColor: AIcademyTheme.yellow).opacity(0.92))
-                .frame(width: 150, height: 150)
-                .offset(x: -120, y: -280)
-
-            Circle()
-                .fill(Color(uiColor: AIcademyTheme.cyan).opacity(0.95))
-                .frame(width: 96, height: 96)
-                .offset(x: 118, y: -220)
-
-            Circle()
-                .fill(Color(uiColor: AIcademyTheme.orange).opacity(0.94))
-                .frame(width: 104, height: 104)
-                .offset(x: -145, y: 16)
-
-            Circle()
-                .fill(Color(uiColor: AIcademyTheme.magenta).opacity(0.9))
-                .frame(width: 140, height: 140)
-                .offset(x: 150, y: 248)
+        ZStack(alignment: .topTrailing) {
+            Color(uiColor: AIcademyTheme.softSurface)
+            Circle().fill(Color(red: 1, green: 0.88, blue: 0.64).opacity(0.22))
+                .frame(width: 220, height: 220).offset(x: 100, y: -70)
+            Circle().fill(Color(red: 0.78, green: 0.92, blue: 0.88).opacity(0.2))
+                .frame(width: 150, height: 150).offset(x: -250, y: 450)
         }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+}
+
+private struct StudyBuddyBadge: View {
+    let size: CGFloat
+    var body: some View {
+        Image("Carlisle")
+            .resizable().scaledToFit()
+            .padding(size * 0.08)
+            .frame(width: size, height: size)
+            .background(Color(red: 0.93, green: 0.88, blue: 1))
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.3))
+            .rotationEffect(.degrees(5))
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: "sparkle")
+                    .font(.system(size: size * 0.24, weight: .bold))
+                    .foregroundStyle(Color(uiColor: AIcademyTheme.orange))
+                    .offset(x: 5, y: -5)
+            }
+            .accessibilityHidden(true)
     }
 }
 
@@ -1387,7 +1531,7 @@ struct AIcademyCarlisleMark: View {
 
     var body: some View {
         Group {
-            if let image = UIImage(named: "transparentIcon.png") ?? UIImage(named: "appicon.jpeg") {
+            if let image = UIImage(named: "Carlisle") ?? UIImage(named: "appicon.jpeg") {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -1592,32 +1736,32 @@ struct AIcademySelectableCardButtonStyle: ButtonStyle {
 }
 
 struct AIcademyFilledButtonStyle: ButtonStyle {
-    var fillColor: UIColor = AIcademyTheme.ink
+    var fillColor: UIColor = AIcademyTheme.cyan
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .heavy))
+            .font(.system(.headline, design: .rounded).weight(.bold))
             .foregroundStyle(Color.white)
             .padding(.vertical, 16)
             .padding(.horizontal, 18)
             .background(Color(uiColor: fillColor))
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: 18))
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .shadow(color: Color(uiColor: fillColor).opacity(0.2), radius: 12, y: 8)
+            .shadow(color: Color(uiColor: fillColor).opacity(0.20), radius: 0, y: configuration.isPressed ? 1 : 4)
     }
 }
 
 struct AIcademyOutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .heavy))
+            .font(.system(.headline, design: .rounded).weight(.bold))
             .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
             .padding(.vertical, 16)
             .padding(.horizontal, 18)
             .background(Color.white.opacity(configuration.isPressed ? 0.9 : 1))
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
-                Capsule()
+                RoundedRectangle(cornerRadius: 18)
                     .stroke(Color(uiColor: AIcademyTheme.border), lineWidth: 2)
             )
             .scaleEffect(configuration.isPressed ? 0.985 : 1)

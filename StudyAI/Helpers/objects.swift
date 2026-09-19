@@ -20,7 +20,7 @@ struct User {
     }
 
     init(data: [String: Any]) {
-        id = data["uid"] as? String ?? ""
+        id = data["uid"] as? String ?? data["id"] as? String ?? ""
         email = data["email"] as? String ?? ""
         firstName = data["firstName"] as? String ?? ""
         lastName = data["lastName"] as? String ?? ""
@@ -32,12 +32,15 @@ struct User {
 
     static func modelToData(user: User) -> [String: Any] {
         return [
+            "uid": user.id,
             "id": user.id,
             "email": user.email,
             "firstName": user.firstName,
             "lastName": user.lastName,
             "isVerified": user.isVerified,
-            "receivedTokens": user.receivedTokens
+            "isVerifiable": user.isVerifiable,
+            "receivedTokens": user.receivedTokens,
+            "tokensRemaining": user.tokensRemaining
         ]
     }
 }
@@ -65,8 +68,16 @@ struct docInfo {
         self.questionType = data["questionType"] as? String ?? ""
         self.questionTopic = data["questionTopic"] as? String ?? ""
 
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd HH:mm a"
-        self.date = formatter.date(from: self.dateString) ?? Date()
+        if let createdAt = data["createdAt"] as? TimeInterval {
+            self.date = Date(timeIntervalSince1970: createdAt)
+        } else if let isoDate = ISO8601DateFormatter().date(from: self.dateString) {
+            self.date = isoDate
+        } else {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd HH:mm a"
+            // Invalid legacy dates belong at the end of history, not at the top on every load.
+            self.date = formatter.date(from: self.dateString) ?? .distantPast
+        }
     }
 }

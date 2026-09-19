@@ -15,14 +15,14 @@ enum AIcademyRuntime {
 }
 
 enum AIcademyTheme {
-    static let ink = UIColor(red: 32/255, green: 18/255, blue: 53/255, alpha: 1)
-    static let cyan = UIColor(red: 38/255, green: 232/255, blue: 247/255, alpha: 1)
-    static let magenta = UIColor(red: 231/255, green: 35/255, blue: 247/255, alpha: 1)
-    static let orange = UIColor(red: 255/255, green: 142/255, blue: 20/255, alpha: 1)
+    static let ink = UIColor(red: 40/255, green: 37/255, blue: 70/255, alpha: 1)
+    static let cyan = UIColor(red: 102/255, green: 84/255, blue: 217/255, alpha: 1)
+    static let magenta = UIColor(red: 130/255, green: 64/255, blue: 107/255, alpha: 1)
+    static let orange = UIColor(red: 162/255, green: 83/255, blue: 37/255, alpha: 1)
     static let yellow = UIColor(red: 255/255, green: 199/255, blue: 34/255, alpha: 1)
     static let surface = UIColor.white
-    static let softSurface = UIColor(red: 251/255, green: 247/255, blue: 1, alpha: 0.96)
-    static let border = UIColor(red: 41/255, green: 23/255, blue: 69/255, alpha: 0.12)
+    static let softSurface = UIColor(red: 247/255, green: 245/255, blue: 253/255, alpha: 1)
+    static let border = UIColor(red: 20/255, green: 45/255, blue: 54/255, alpha: 0.10)
 
     static func applyBackground(to view: UIView) {
         let backgroundTag = 7_321
@@ -59,21 +59,7 @@ final class AIcademyBackgroundView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
-        backgroundColor = UIColor(red: 1, green: 250/255, blue: 238/255, alpha: 1)
-
-        let bubbleSpecs: [(UIColor, CGRect)] = [
-            (AIcademyTheme.yellow, CGRect(x: 18, y: 58, width: 120, height: 120)),
-            (AIcademyTheme.cyan, CGRect(x: 210, y: 120, width: 82, height: 82)),
-            (AIcademyTheme.orange, CGRect(x: -12, y: 330, width: 96, height: 96)),
-            (AIcademyTheme.magenta, CGRect(x: 270, y: 460, width: 110, height: 110)),
-        ]
-
-        for (color, frame) in bubbleSpecs {
-            let bubble = UIView(frame: frame)
-            bubble.backgroundColor = color.withAlphaComponent(0.92)
-            bubble.layer.cornerRadius = frame.width / 2
-            addSubview(bubble)
-        }
+        backgroundColor = AIcademyTheme.softSurface
     }
 
     required init?(coder: NSCoder) {
@@ -131,7 +117,7 @@ struct StudyAccessSnapshot {
 
     func confirmMessage(for modeName: String) -> String {
         if isPremium {
-            return "Mode: \(modeName)\nPlan: Premium\nAccess: Unlimited generation"
+            return "Mode: \(modeName)\nPlan: Premium\nCreate your next study set"
         }
         return "Mode: \(modeName)\nPlan: Free\nThis will use 1 of your \(dailyLimit) daily free sessions. Remaining right now: \(remainingFreeUses)"
     }

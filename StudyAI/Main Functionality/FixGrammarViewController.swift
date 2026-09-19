@@ -7,10 +7,11 @@
 
 import UIKit
 import FirebaseFirestore
-import FirebaseFunctions
+import FirebaseAuth
 
 class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUserDelegate {
     private let heroTag = 8_551
+    private var isCorrecting = false
 
     @IBOutlet weak var fixGrammarButton: UIButton!
     @IBOutlet weak var tokens: UIButton!
@@ -74,9 +75,13 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
     }
     
     func makeCallToOpenAI(str:String){
+        guard !isCorrecting else { return }
+        isCorrecting = true
+        fixGrammarButton.isEnabled = false
         StudyAccessManager.shared.accessSnapshot(for: .grammar) { snapshot in
             DispatchQueue.main.async {
                 guard snapshot.canUseFeature else {
+                    self.finishCorrecting()
                     self.presentUsageLimitAlert(
                         title: "Free Grammar Limit Reached",
                         message: "Free users get \(StudyAccessFeature.grammar.dailyFreeLimit) grammar passes per day. Upgrade to Premium for more help from Carlisle."
@@ -89,7 +94,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
                     message: snapshot.confirmMessage(for: "Carlisle Grammar"),
                     preferredStyle: .alert
                 )
-                confirmAlert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+                confirmAlert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in self.finishCorrecting() })
                 confirmAlert.addAction(UIAlertAction(title: "Fix It", style: .default) { _ in
                     self.executeGrammarCall(str: str)
                 })
@@ -98,57 +103,49 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
         }
     }
 
+    private func finishCorrecting() {
+        isCorrecting = false
+        fixGrammarButton.isEnabled = true
+    }
+
     private func executeGrammarCall(str: String) {
-        let data : [String: Any] = [
-            "message" : str, "max_tokens": 3000]
+        let userID = Auth.auth().currentUser?.uid
+        let data: [String: Any] = ["message": str, "max_tokens": 3000]
         let indicator = Indicator()
-        indicator.showIndicator()
         indicator.alert.title = "Correcting grammar..."
-        let funcGetData = Functions.functions().httpsCallable("getDataGrammar")
-        funcGetData.timeoutInterval = 300000
-
-        funcGetData.call(data) { (result, error) in
-            if let _ = error {
+        indicator.showIndicator()
+        MessageService.requestContent(endpoint: "getDataGrammar", data: data) { [weak self] result in
+            guard let self, Auth.auth().currentUser?.uid == userID else {
+                indicator.hideIndicator(completion: nil)
+                return
+            }
+            self.finishCorrecting()
+            switch result {
+            case .failure(let error):
                 indicator.hideIndicator {
-                    let cancel = UIAlertAction(title: "cancel", style: .cancel){ (action) in
-                    }
-
-                    let ac1 = UIAlertController(title: "Error", message: "Your request could not be processed.  Please try again.", preferredStyle: .alert)
-                    ac1.addAction(cancel)
-                    self.present(ac1, animated: true)
-                    return
+                    let message = error is StudyAIRequestError ? error.localizedDescription : "We couldn't correct your text. Check your connection and try again. Your original text is still here."
+                    self.presentError(title: "Couldn't Correct Grammar", message: message)
                 }
-            } else if let dict = result?.data as? [String:Any] {
-                guard let exists = dict["info"] as? [String:Any], let _ = dict["max_tokens"] as? Int else{
-                    indicator.hideIndicator(completion: nil)
-                    return
-                }
-
-                guard let content = exists["content"] as? String else {
-                    indicator.hideIndicator {
-                        let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
-                        }
-
-                        let ac1 = UIAlertController(title: "Error", message: "Your request could not be processed.  Please try again.", preferredStyle: .alert)
-                        ac1.addAction(cancel)
-                        self.present(ac1, animated: true)
-                    }
-                    return
-                }
-
-                let prefixIndex = min(35, max(0, content.count - 1))
-                let prefix = String(content.prefix(prefixIndex))
+            case .success(let content):
                 self.createTextView(content: content)
-                DocumentService.putDocument(subject: "English", field: "Grammar", text: content, question: str, docType: "txt",questionType: "Fix Grammar", questionTopic: "\(String(prefix))...", indicator: indicator)
+                let title = String(str.prefix(35)) + (str.count > 35 ? "…" : "")
+                DocumentService.putDocument(subject: "English", field: "Grammar", text: content, question: str, docType: "txt", questionType: "Fix Grammar", questionTopic: title, indicator: indicator) { [weak self] saved in
+                    guard !saved else { return }
+                    self?.presentError(title: "Couldn't Save to History", message: "Your corrected text is still on this screen. Copy it before leaving, and check your connection.")
+                }
                 StudyAccessManager.shared.recordSuccessfulUse(for: .grammar) {
-                    DispatchQueue.main.async {
-                        self.refreshAccessButton()
-                    }
+                    DispatchQueue.main.async { self.refreshAccessButton() }
                 }
             }
         }
     }
-    
+
+    private func presentError(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     func createTextView(content:String){
         textView.font = .systemFont(ofSize: 16)
         textView.text = content
@@ -189,19 +186,18 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
     }
     
     @IBAction func fixGrammarOnTap(_ sender: Any) {
-        if grammarTextView.text == nil || grammarTextView.text == "" {
-            let cancel = UIAlertAction(title: "cancel", style: .cancel){ (action) in
-            }
-            
-            let ac1 = UIAlertController(title: "Error: No Text Input", message: "Please add a sentence, paragraph, or essay before you submit.", preferredStyle: .alert)
-            ac1.addAction(cancel)
-            self.present(ac1, animated: true)
-            
-            
+        guard !isCorrecting else { return }
+        let input = grammarTextView.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !input.isEmpty else {
+            presentError(title: "Add Some Text", message: "Add a sentence, paragraph, or essay before you submit.")
+            return
         }
-        else {
-            makeCallToOpenAI(str: grammarTextView.text)
+        guard input.count <= 12_000 else {
+            presentError(title: "Text Is Too Long", message: "Please submit up to 12,000 characters at a time so the full correction fits in the response.")
+            return
         }
+        view.endEditing(true)
+        makeCallToOpenAI(str: input)
     }
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "toPaywallVC" {

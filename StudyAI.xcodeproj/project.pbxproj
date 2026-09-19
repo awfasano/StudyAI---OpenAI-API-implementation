@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19000000000000000000004 /* PracticeSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19000000000000000000003; };
+		F19000000000000000000002 /* PracticeSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19000000000000000000001; };
 		022F90434EDA5682614CA21F /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D686161A2C8056705C6B986A /* AppConfig.swift */; };
 		0CC67436E98D1887EC79A922 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = D1EE2D4B4F55D474ED519593 /* RevenueCat */; };
 		5EC7D6401883911A2F023546 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F9DBDE2E3648B88383F64F41 /* FirebaseFirestore */; };
@@ -111,6 +113,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19000000000000000000003 /* PracticeSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/PracticeSessionTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19000000000000000000001 /* PracticeSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PracticeSessionView.swift"; sourceTree = SOURCE_ROOT; };
 		23E92CF348FFD9B913D26EFB /* Pods-StudyAI.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StudyAI.release.xcconfig"; path = "Target Support Files/Pods-StudyAI/Pods-StudyAI.release.xcconfig"; sourceTree = "<group>"; };
 		29ACC182D6F7164F955429BC /* Config.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Config.plist; sourceTree = "<group>"; };
 		5F4EBCAF45F42310B3C60A55 /* Pods_StudyAI_StudyAIUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_StudyAI_StudyAIUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -253,6 +257,8 @@
 		9E4B869D29C0F32A0041C047 = {
 			isa = PBXGroup;
 			children = (
+				F19000000000000000000003 /* PracticeSessionTests.swift */,
+				F19000000000000000000001 /* PracticeSessionView.swift */,
 				9E4B86A829C0F32A0041C047 /* StudyAI */,
 				9E4B86BF29C0F32C0041C047 /* StudyAITests */,
 				9E4B86C929C0F32C0041C047 /* StudyAIUITests */,
@@ -594,6 +600,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F19000000000000000000002 /* PracticeSessionView.swift in Sources */,
 				9EE070BA29E80C0C0031EAEC /* PayWallHeaderView.swift in Sources */,
 				9EAD63C129C41B9A005B4282 /* Indicator.swift in Sources */,
 				9EBB911129C0F8AA00353C42 /* Utilities.swift in Sources */,
@@ -636,12 +643,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9EAD63AA29C41B03005B4282 /* UserServices.swift in Sources */,
-				9EAD63C229C41B9A005B4282 /* Indicator.swift in Sources */,
-				9EFE9AE229D2CD02000E1C24 /* DocumentService.swift in Sources */,
+				F19000000000000000000004 /* PracticeSessionTests.swift in Sources */,
 				9E4B86C129C0F32C0041C047 /* StudyAITests.swift in Sources */,
-				9EFE9AD329D2BB9F000E1C24 /* PastCallsViewController.swift in Sources */,
-				9EAD63C629C41BA1005B4282 /* Extensions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -649,13 +652,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9EFE9AD429D2BB9F000E1C24 /* PastCallsViewController.swift in Sources */,
-				9EAD63C729C41BA1005B4282 /* Extensions.swift in Sources */,
 				9E4B86CD29C0F32C0041C047 /* StudyAIUITestsLaunchTests.swift in Sources */,
-				9EAD63AB29C41B03005B4282 /* UserServices.swift in Sources */,
 				9E4B86CB29C0F32C0041C047 /* StudyAIUITests.swift in Sources */,
-				9EAD63C329C41B9A005B4282 /* Indicator.swift in Sources */,
-				9EFE9AE329D2CD02000E1C24 /* DocumentService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

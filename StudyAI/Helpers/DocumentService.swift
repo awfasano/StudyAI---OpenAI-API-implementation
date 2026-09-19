@@ -1,15 +1,15 @@
 import Foundation
 import FirebaseFirestore
-import FirebaseFirestore
-import PDFKit
+import FirebaseAuth
+import UIKit
 
 let DocumentService = _DocumentService()
 
-protocol reloadDelegate {
+protocol reloadDelegate: AnyObject {
     func reload(success: Bool)
 }
 
-protocol alertDelegate {
+protocol alertDelegate: AnyObject {
     func showAlertDel(success: Bool)
 }
 
@@ -17,7 +17,7 @@ final class _DocumentService {
     let db = Firestore.firestore()
 
     var updated = false
-    var fields: [String: [String: [docInfo]]] = [
+    private static let emptyFields: [String: [String: [docInfo]]] = [
         "Math": ["Algebra": [], "Geometry": [], "Trigonometry": [], "Calculus": [], "Statistics and Probability": []],
         "Science": ["Biology": [], "Chemistry": [], "Physics": [], "Earth Science": [], "Environmental Science": []],
         "Social Sciences": ["Macroeconomics": [], "Microeconomics": [], "Psychology": [], "Government": [], "Geography": []],
@@ -26,115 +26,117 @@ final class _DocumentService {
         "Foreign Languages": ["Spanish": [], "French": [], "Japanese": [], "Chinese": [], "German": [], "Korean": []]
     ]
 
+    var fields = emptyFields
     var keysFields = ["Math", "Science", "Social Sciences", "History", "English", "Foreign Languages"]
-    var delegate: reloadDelegate?
+    weak var delegate: reloadDelegate?
     var listener: ListenerRegistration?
+    private var listeningUserID: String?
+    private var loadingIndicator: Indicator?
 
-    func movedTobackground() {
-        let notificationCenter = NotificationCenter.default
-        notificationCenter.addObserver(self, selector: #selector(appMovedToBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
-    }
+    // Firestore manages connection suspension itself. Removing the listener in the
+    // background without reattaching it left history frozen after returning to the app.
+    func movedTobackground() {}
 
-    @objc func appMovedToBackground() {
+    func reset() {
+        loadingIndicator?.hideIndicator(completion: nil)
+        loadingIndicator = nil
         listener?.remove()
-        UserService.userListener?.remove()
+        listener = nil
+        listeningUserID = nil
+        fields = Self.emptyFields
+        updated = false
     }
 
     func getData() {
-        if updated { return }
-
+        guard let userID = Auth.auth().currentUser?.uid else {
+            reset()
+            delegate?.reload(success: false)
+            return
+        }
+        if listeningUserID == userID, listener != nil {
+            if updated { delegate?.reload(success: true) }
+            return
+        }
+        reset()
+        listeningUserID = userID
         let indicator = Indicator()
+        loadingIndicator = indicator
         indicator.showIndicator()
 
-        listener = db.collection("users").document(UserService.user.id).collection("Past Questions").addSnapshotListener { snapshot, error in
-
-            self.fields = [
-                "Math": ["Algebra": [], "Geometry": [], "Trigonometry": [], "Calculus": [], "Statistics and Probability": []],
-                "Science": ["Biology": [], "Chemistry": [], "Physics": [], "Earth Science": [], "Environmental Science": []],
-                "Social Sciences": ["Macroeconomics": [], "Microeconomics": [], "Psychology": [], "Government": [], "Geography": []],
-                "History": ["US History": [], "European History": [], "World History": [], "Art History": []],
-                "English": ["Poetry": [], "Essays": [], "Grammar": []],
-                "Foreign Languages": ["Spanish": [], "French": [], "Japanese": [], "Chinese": [], "German": [], "Korean": []]
-            ]
-
-            self.keysFields = ["Math", "Science", "Social Sciences", "History", "English", "Foreign Languages"]
-
-            if let _ = error {
-                self.delegate?.reload(success: false)
-            } else {
-                snapshot?.documents.forEach({ doc in
-                    if let dict = doc.data() as? [String: [String: Any]] {
-                        dict.keys.forEach { key in
-                            guard let entryData = dict[key] else { return }
-                            let tempDocInfo = docInfo(data: entryData, key: key, subjecID: doc.documentID)
-                            self.fields[doc.documentID]?[tempDocInfo.field]?.append(tempDocInfo)
-                        }
-                    }
-                })
-                indicator.hideIndicator {
-                    self.delegate?.reload(success: true)
-                }
-                self.updated = true
+        listener = db.collection("users").document(userID).collection("Past Questions").addSnapshotListener { [weak self] snapshot, error in
+            guard let self, Auth.auth().currentUser?.uid == userID,
+                  self.listeningUserID == userID else {
+                indicator.hideIndicator(completion: nil)
+                return
             }
+            guard error == nil, let snapshot else {
+                self.listener?.remove()
+                self.listener = nil
+                self.updated = false
+                indicator.hideIndicator { self.delegate?.reload(success: false) }
+                return
+            }
+
+            var fields = Self.emptyFields
+            for document in snapshot.documents {
+                for (key, value) in document.data() {
+                    guard let data = value as? [String: Any] else { continue }
+                    let entry = docInfo(data: data, key: key, subjecID: document.documentID)
+                    guard !entry.field.isEmpty else { continue }
+                    if fields[entry.subject] == nil { fields[entry.subject] = [:] }
+                    if fields[entry.subject]?[entry.field] == nil { fields[entry.subject]?[entry.field] = [] }
+                    fields[entry.subject]?[entry.field]?.append(entry)
+                }
+            }
+            self.fields = fields
+            self.updated = true
+            indicator.hideIndicator { self.delegate?.reload(success: true) }
         }
     }
 
     func deleteDocument(subject: String, docInformation: docInfo) {
-        let ref = db.collection("users").document(UserService.user.id).collection("Past Questions").document(docInformation.field)
-        let group = DispatchGroup()
-        group.enter()
-        let indicator = Indicator()
-        indicator.showIndicator()
-        indicator.label.text = ""
-        ref.updateData([docInformation.id: FieldValue.delete()]) { error in
-            if let _ = error {
-                group.leave()
-            } else {
-                group.leave()
-            }
-        }
-        group.notify(queue: .main) {
-            indicator.hideIndicator(completion: nil)
-        }
+        deletePastQuestion(doc: docInformation)
     }
 
-    func putDocument(subject: String, field: String, text: String, question: String?, docType: String, questionType: String, questionTopic: String, indicator: Indicator) {
-        let ref = db.collection("users").document(UserService.user.id).collection("Past Questions").document(subject)
-        let date = Date().getFormattedDate(format: "yyyy-MM-dd HH:mm a")
-
-        let dict = [DocumentService.randomString(length: 10): ["question": (question ?? ""), "text": text, "docType": docType, "date": date, "field": field, "questionType": questionType, "questionTopic": questionTopic]]
-
-        var success = false
-        let group = DispatchGroup()
-        group.enter()
-
-        ref.setData(dict, merge: true) { error in
-            success = error == nil
-            group.leave()
+    func putDocument(subject: String, field: String, text: String, question: String?, docType: String, questionType: String, questionTopic: String, indicator: Indicator, completion: ((Bool) -> Void)? = nil) {
+        // Let the user read the generated result while Firestore persists it. Offline
+        // writes may wait for connectivity; they must not keep a blocking spinner up.
+        indicator.hideIndicator(completion: nil)
+        guard let userID = Auth.auth().currentUser?.uid, !subject.isEmpty, !field.isEmpty else {
+            DispatchQueue.main.async {
+                if let completion { completion(false) } else { self.delegate?.reload(success: false) }
+            }
+            return
         }
-        group.notify(queue: .main) {
-            self.delegate?.reload(success: success)
-            self.updated = false
-            indicator.hideIndicator(completion: nil)
+        let now = Date()
+        let entry: [String: Any] = [
+            "question": question ?? "", "text": text, "docType": docType,
+            "date": now.getFormattedDate(format: "yyyy-MM-dd HH:mm a"),
+            "createdAt": now.timeIntervalSince1970, "field": field,
+            "questionType": questionType, "questionTopic": questionTopic
+        ]
+        let ref = db.collection("users").document(userID).collection("Past Questions").document(subject)
+        ref.setData([UUID().uuidString: entry], merge: true) { error in
+            guard Auth.auth().currentUser?.uid == userID else { return }
+            if self.listener == nil { self.updated = false }
+            if let completion { completion(error == nil) } else { self.delegate?.reload(success: error == nil) }
         }
     }
 
     func deletePastQuestion(doc: docInfo) {
-        let ref = db.collection("users").document(UserService.user.id).collection("Past Questions").document(doc.subject)
-        let indicator = Indicator()
-        indicator.showIndicator()
+        guard let userID = Auth.auth().currentUser?.uid, !doc.subject.isEmpty else {
+            delegate?.reload(success: false)
+            return
+        }
+        let ref = db.collection("users").document(userID).collection("Past Questions").document(doc.subject)
+        // Snapshot listeners immediately reflect Firestore's locally queued delete.
+        // Offline writes must not put a blocking overlay over the entire app.
         ref.updateData([doc.id: FieldValue.delete()]) { error in
-            if let _ = error {
-                self.delegate?.reload(success: false)
-                indicator.hideIndicator(completion: nil)
-            } else {
-                self.delegate?.reload(success: true)
-                guard let index = self.fields[doc.subject]?[doc.field]?.firstIndex(where: { $0.id == doc.id }) else {
-                    return
-                }
+            guard Auth.auth().currentUser?.uid == userID else { return }
+            if error == nil, let index = self.fields[doc.subject]?[doc.field]?.firstIndex(where: { $0.id == doc.id }) {
                 self.fields[doc.subject]?[doc.field]?.remove(at: index)
-                indicator.hideIndicator(completion: nil)
             }
+            self.delegate?.reload(success: error == nil)
         }
     }
 

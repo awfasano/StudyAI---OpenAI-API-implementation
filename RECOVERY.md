@@ -62,3 +62,9 @@ Generated sets contain a guide, five flashcards, and five multiple-choice questi
 The Debug `--preview-source-study` route uses a fixed example. It does not generate from the supplied material or make AI calls or cloud saves. Live authenticated image/text generation and saved-set round trips still need validation against a test Firebase project. These changes remain local development work, without a deployment or App Store release.
 
 The source, tests, original photo fixture, and inspected screenshots are preserved together on `codex/studyai-refresh`. The corresponding local recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-source-import-2026-09-19.bundle`. Earlier recovery copies, bundles, and release archives remain preserved. This backup is local to the Mac; it is not an off-device copy.
+
+## Longer quizzes and feature planning
+
+The latest local update expands photo/text study sets to a selectable **5, 10, 15, or 20 quiz questions**, defaulting to 10, while retaining five flashcards. It also adds longer formats to the recovered general-subject and AP generators. Existing five-question saved sets remain compatible. Source, tests, inspected screenshots, and `FEATURE_IDEAS.md` are preserved together on `codex/studyai-refresh`.
+
+The corresponding recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-longer-quizzes-2026-09-19.bundle`. It is an additional local backup; earlier bundles and archives remain untouched. No remote push, service deployment, or App Store update is included. Feature ideas describe possible future work; persistent quiz progress and weak-spot review are proposed next steps, not implemented features.

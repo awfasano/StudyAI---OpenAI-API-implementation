@@ -80,3 +80,16 @@ UI coverage verifies the signed-out creation gate, pasted notes, local generatio
 Inspected screenshots are in `Preview/source-*.png`. The app builds and runs on the dedicated iPhone 16e simulator; the existing AP, shared-library, sample-session, and chat regression checks remain passing. The local backend helpers accept the multimodal request shape. Patch whitespace checks pass.
 
 Live image/text AI quality, authenticated Firestore saving and reopening, iCloud file-provider behavior, and physical device/iPad behavior still require test-account/device validation. No production account, AI request, deployment, or purchase was made. Original pictures and notes are excluded from saved history; generated content is explicitly saved. The recovered history still groups entries in one Firestore document per subject. Existing server quota/entitlement and request-deduplication release gaps remain.
+
+## Longer generated quizzes — verified update
+
+The new changes pass **98 native unit tests and seven targeted UI flows** across two runs. `artifacts/LongerQuizzesQA.xcresult` passed all 98 unit tests and six UI flows. Its AP format-picker test initially scrolled past the desired option; replacing the test's full swipe with a controlled drag passed in `artifacts/LongerAPGeneratorQA.xcresult`. No application change was needed for that test correction.
+
+- Source-based generation offers 5, 10, 15, or 20 quiz questions, with 10 selected initially. The selected count is captured for the request, included in trusted instructions, matched to a bounded output budget, and checked against the returned set. A short response preserves the source for another attempt.
+- Unit checks cover every count, rejected unsupported counts, saved-set round trips, older schema-one five-question documents, changes to the draft during an in-flight request, and scoring/navigation/retry across a 20-question quiz.
+- The topic generator retains existing formats and adds 15- and 20-question multiple-choice choices. AP recall has 5-, 10-, 15-, and 20-question options and defaults to 10. Format prompts and budgets are checked for every supported subject and AP course.
+- UI checks cover selecting 20, local generation and explicit mock saving, practicing beyond question five, reopening an older five-question set, the notes/practice/chat workflow, selecting a real simulator photo, signed-out gating, and general/AP generator routing.
+
+The build succeeds. Inspected screenshots are `Preview/source-quiz-count-preview.png`, `Preview/source-twenty-questions-preview.png`, `Preview/source-question-six-preview.png`, and `Preview/ap-generator-longer-quiz.png`. The source-set screenshots use clearly labeled fixed local content. Patch whitespace checks pass.
+
+These runs did not call live AI or save to a production account. Longer output quality, real authenticated history round trips, and the existing release gaps still require validation. The backend was unchanged in this update; its previously recorded test results are not a new run. `FEATURE_IDEAS.md` records proposed features, not implemented behavior or evidence of student demand.

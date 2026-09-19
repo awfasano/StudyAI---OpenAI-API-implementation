@@ -88,6 +88,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     let mathDitionary:[String:[String]] = [
         "5 Multiple Choice":["Write five multiple choice questions about "],
         "10 Multiple Choice":["Create ten multiple choice questions that shows answers at the very bottom using MathJax to write the content"],
+        "15 Multiple Choice":["Create fifteen original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom using MathJax to write the content, about "],
+        "20 Multiple Choice":["Create twenty original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom using MathJax to write the content, about "],
         "5 Flashcards":["Write five flashcards about "],
         "Practice Problems":["Write 5 practice problem with solutions on "," using MathJax notation to write the content"],
         "Step-by-Step Guide":["Create a step-by-step guide with a linebreak between steps explaining "," using MathJax notation to write the content."],
@@ -101,6 +103,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         "Vocab List (20 Words)":["Write a 20 word vocab list with definitions beneath the word on "],
         "5 Multiple Choice":["Write five multiple choice questions about "],
         "10 Multiple Choice":["Create ten multiple choice questions that shows answers at the very bottom"],
+        "15 Multiple Choice":["Create fifteen original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
+        "20 Multiple Choice":["Create twenty original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
         "5 Flashcards":["Write five flashcards about "],
         "Step-by-Step Guide":["Create a step-by-step guide with a linebreak between steps explaining "],
         "Detailed Solution":["Write a detailed step by step solution with a line break between steps on "],
@@ -114,6 +118,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         "5 Multiple Choice":["Write five multiple choice questions about "],
         "5 Flashcards":["Write five flashcards about "],
         "10 Multiple Choice":["Create ten multiple choice questions that shows answers at the very bottom"],
+        "15 Multiple Choice":["Create fifteen original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
+        "20 Multiple Choice":["Create twenty original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
         "Essay Topics":["Write three comprehensive essay topics on "],
         "Free Response + Essay":["Write a detailed step by step solution with a line break between steps on "],
         "Explain Concept":["Write a detailed explanation of "],
@@ -127,6 +133,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         "5 Multiple Choice":["Write five multiple choice questions about "],
         "5 Flashcards":["Write five flashcards about "],
         "10 Multiple Choice":["Create ten multiple choice questions that shows answers at the very bottom"],
+        "15 Multiple Choice":["Create fifteen original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
+        "20 Multiple Choice":["Create twenty original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
         "Essay Topics":["Write three comprehensive essay topics on "],
         "Free Response + Essay":["Write a detailed step by step solution on "],
         "Explain Concept":["Write a detailed explanation of "],
@@ -143,11 +151,52 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         "Free Response + Essay":["Write an example free response question on the example of ", ", and a comprehensive essay that answers all parts of this essay."],
         "Explain Concept":["Write a detailed explanation of "],
         "10 Multiple Choice":["Create ten multiple choice questions that shows answers at the very bottom"],
+        "15 Multiple Choice":["Create fifteen original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
+        "20 Multiple Choice":["Create twenty original multiple choice questions, each with four options, followed by answers and brief explanations at the bottom, about "],
         "Short Essay Examples":["Write two short example free response questions with answers on "],
         "Essay Outline":["Create a Harvard style outline on the topic of "," that includes an introduction with a thesis, outline of multiple body paragraphs with topic sentences, warrants, and evidence. Additionally, a short outline of the conclusion that ties all the points together."]
     ]
 
     let englishKeys = ["Vocab List (20 Words)", "5 Multiple Choice", "5 Flashcards", "Essay Topics", "Short Essay Examples"]
+
+    /// Prepare the existing format picker without loading views or requesting access.
+    @discardableResult
+    func configureGenerationFormats() -> Bool {
+        if subject == "Math" || field == "Physics" {
+            useDictionary = mathDitionary
+        } else if subject == "Science" {
+            useDictionary = scienceDitionary
+        } else if subject == "History" {
+            useDictionary = historyDitionary
+        } else if subject == "Social Sciences" {
+            useDictionary = socialScienceDitionary
+        } else if subject == "English" || subject == "Foreign Languages" {
+            useDictionary = englishDitionary
+        } else {
+            useDictionary = [:]
+            keys = []
+            typeOfQuestion = nil
+            questionTypesForDatabse = nil
+            return false
+        }
+
+        if apCourse != nil {
+            useDictionary = [
+                "Explain Concept": ["Explain the key idea, connect it to a concrete example, and end with a question that checks understanding of "],
+                "Recall Practice": ["Write five original retrieval questions, followed by a separate answer section with reasoning, about "],
+                "10 Recall Questions": ["Write ten original retrieval questions, followed by a separate answer section with brief reasoning, about "],
+                "15 Recall Questions": ["Write fifteen original retrieval questions, followed by a separate answer section with brief reasoning, about "],
+                "20 Recall Questions": ["Write twenty original retrieval questions, followed by a separate answer section with brief reasoning, about "],
+                "Free-response Practice": ["Write two original short free-response practice prompts, followed by worked explanations and a self-check list, about "]
+            ]
+        }
+        let preferredOrder = ["10 Recall Questions", "15 Recall Questions", "20 Recall Questions", "Explain Concept", "Recall Practice", "Free-response Practice", "5 Flashcards", "5 Multiple Choice", "10 Multiple Choice", "15 Multiple Choice", "20 Multiple Choice", "Practice Problems", "Step-by-Step Guide", "Detailed Solution", "Vocab List (20 Words)", "Essay Topics", "Essay Outline", "Free Response + Essay", "Short Essay Examples"]
+        keys = preferredOrder.filter { useDictionary[$0] != nil }
+        keys += useDictionary.keys.filter { !keys.contains($0) }.sorted()
+        questionTypesForDatabse = keys.first
+        typeOfQuestion = keys.first.flatMap { useDictionary[$0] }
+        return true
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -167,25 +216,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             return
         }
         
-        if subject == "Math" || field == "Physics"{
-            useDictionary = mathDitionary
-        }
-        
-        else if subject == "Science" {
-            useDictionary = scienceDitionary
-            
-        }
-        else if subject == "History"{
-            useDictionary = historyDitionary
-            
-        }
-        else if subject == "Social Sciences"{
-            useDictionary = socialScienceDitionary
-        }
-        else if subject == "English" || subject == "Foreign Languages" {
-            useDictionary = englishDitionary
-        }
-        else {
+        guard configureGenerationFormats() else {
             let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
                 self.navigationController?.popViewController(animated: true)
             }
@@ -196,16 +227,6 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             return
         }
         
-        if apCourse != nil {
-            useDictionary = [
-                "Explain Concept": ["Explain the key idea, connect it to a concrete example, and end with a question that checks understanding of "],
-                "Recall Practice": ["Write five original retrieval questions, followed by a separate answer section with reasoning, about "],
-                "Free-response Practice": ["Write two original short free-response practice prompts, followed by worked explanations and a self-check list, about "]
-            ]
-        }
-        let preferredOrder = ["Explain Concept", "Recall Practice", "Free-response Practice", "5 Flashcards", "5 Multiple Choice", "10 Multiple Choice", "Practice Problems", "Step-by-Step Guide", "Detailed Solution", "Vocab List (20 Words)", "Essay Topics", "Essay Outline", "Free Response + Essay", "Short Essay Examples"]
-        keys = preferredOrder.filter { useDictionary[$0] != nil }
-        keys += useDictionary.keys.filter { !keys.contains($0) }.sorted()
         collectionView.dataSource = self
         collectionView.delegate = self
         
@@ -328,8 +349,10 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         return keys.count
     }
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard !isGenerating, keys.indices.contains(indexPath.row) else { return }
         typeOfQuestion = useDictionary[keys[indexPath.row]]
         questionTypesForDatabse = keys[indexPath.row]
+        collectionView.accessibilityValue = questionTypesForDatabse
     }
     
     @objc func keyboardWillShow(notification:NSNotification) {
@@ -367,7 +390,12 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
 
     func generationBudget() -> Int {
-        gptType == "gpt-4o-mini" ? 4000 : 8000
+        let baseline = gptType == "gpt-4o-mini" ? 4_000 : 8_000
+        switch questionTypesForDatabse ?? "" {
+        case "15 Multiple Choice", "15 Recall Questions": return max(baseline, 6_000)
+        case "20 Multiple Choice", "20 Recall Questions": return 8_000
+        default: return baseline
+        }
     }
 
     func makeCallToOpenAI(str: String, system: String) {
@@ -678,6 +706,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         // Reuse storyboard controls/actions, but replace its fixed frames and
         // floating controls with one readable, self-sizing scroll layout.
         let formatPicker = collectionView!
+        formatPicker.accessibilityIdentifier = "generator.formats"
+        formatPicker.accessibilityValue = questionTypesForDatabse
         let topicInput = textField!
         let counter = numberOfCharacters!
         let results = textStackView!

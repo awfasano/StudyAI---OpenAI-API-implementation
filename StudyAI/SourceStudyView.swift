@@ -33,6 +33,7 @@ import UniformTypeIdentifiers
     private var validDraft: Bool {
         hasDraft && store.draft.text.count <= 12_000 && store.draft.text.utf8.count <= 48_000
         && store.draft.title.count <= 120 && store.draft.images.count <= 3
+        && SourceStudyLimits.questionCountOptions.contains(store.draft.questionCount)
     }
     private var needsCloseConfirmation: Bool {
         store.isGenerating || (store.result != nil && !store.isSaved)
@@ -118,7 +119,7 @@ import UniformTypeIdentifiers
                 Spacer(minLength: 0)
                 AIcademyCarlisleMark(size: 66)
             }
-            Text("Turn photos, screenshots, or text into a study guide, five flashcards, and a five-question quiz.")
+            Text("Turn photos, screenshots, or text into a study guide, five flashcards, and a quiz you can size to your study session.")
                 .font(.subheadline).foregroundColor(.secondary)
             Label(store.selection.title, systemImage: "book.closed.fill")
                 .font(.subheadline.weight(.bold)).padding(12)
@@ -172,6 +173,24 @@ import UniformTypeIdentifiers
 
             VStack(alignment: .leading, spacing: 14) {
                 Text("2. Make it study-ready").font(.system(.title3, design: .rounded).weight(.bold))
+                Text("Quiz questions").font(.subheadline.weight(.semibold))
+                HStack(spacing: 8) {
+                    ForEach(SourceStudyLimits.questionCountOptions, id: \.self) { count in
+                        Button {
+                            focusedField = nil
+                            store.draft.questionCount = count
+                        } label: {
+                            Text("\(count)").font(.headline).frame(maxWidth: .infinity, minHeight: 48)
+                                .foregroundColor(store.draft.questionCount == count ? .white : Color(uiColor: AIcademyTheme.ink))
+                                .background(store.draft.questionCount == count ? Color(uiColor: AIcademyTheme.cyan) : Color(uiColor: AIcademyTheme.softSurface), in: RoundedRectangle(cornerRadius: 14))
+                        }.buttonStyle(.plain).disabled(isBusy)
+                            .accessibilityLabel("\(count) quiz questions")
+                            .accessibilityAddTraits(store.draft.questionCount == count ? [.isSelected] : [])
+                            .accessibilityIdentifier("source.questionCount.\(count)")
+                    }
+                }
+                Text("Includes a study guide, 5 flashcards, and \(store.draft.questionCount) quiz questions. Larger quizzes work best with detailed notes.")
+                    .font(.caption).foregroundColor(.secondary).accessibilityIdentifier("source.selectionSummary")
                 TextField("Title or focus · optional", text: $store.draft.title)
                     .padding(14).background(Color(uiColor: AIcademyTheme.softSurface), in: RoundedRectangle(cornerRadius: 14))
                     .disabled(isBusy).focused($focusedField, equals: .title).submitLabel(.done).onSubmit { focusedField = nil }
@@ -247,7 +266,7 @@ import UniformTypeIdentifiers
 /// Exercises the real storyboard/history renderer using a local saved document.
 @MainActor struct SourceStudySavedPreview: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UINavigationController {
-        let set = ImportedStudySet.preview(selection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"))
+        let set = ImportedStudySet.preview(selection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"), questionCount: 5)
         let controller = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "historyDocumentVC") as! DocumentViewController
         controller.docInformation = docInfo(data: ["text": try! set.encodedDocument(), "docType": "sourceStudySet", "questionTopic": set.title, "field": "Biology"], key: set.id.uuidString, subjecID: "Science")
         controller.title = "Saved study set · preview"
@@ -271,7 +290,8 @@ import UniformTypeIdentifiers
         VStack(alignment: .leading, spacing: 20) {
             Label("MADE FROM YOUR MATERIAL", systemImage: "sparkles").font(.caption.weight(.bold)).foregroundColor(Color(uiColor: AIcademyTheme.cyan))
             Text(studySet.title).font(.system(.largeTitle, design: .rounded).weight(.heavy)).accessibilityIdentifier("source.resultTitle")
-            Text("\(studySet.selection.title) · 5 flashcards · 5 quiz questions").font(.subheadline).foregroundColor(.secondary)
+            Text("\(studySet.selection.title) · \(studySet.flashcards.count) flashcards · \(studySet.questions.count) quiz questions")
+                .font(.subheadline).foregroundColor(.secondary).accessibilityIdentifier("source.resultCounts")
             Text("AI-created practice. Check the explanations against your original notes.").font(.footnote).foregroundColor(.secondary)
             ForEach(Array(studySet.sourceWarnings.enumerated()), id: \.offset) { _, warning in
                 Label(warning, systemImage: "exclamationmark.circle").font(.subheadline).padding(14)

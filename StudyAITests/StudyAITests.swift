@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import StudyAI
 
 final class StudyAITests: XCTestCase {
@@ -55,5 +56,95 @@ final class StudyAITests: XCTestCase {
     func testBrokenHistoryDatesDoNotAppearAsNewDocuments() {
         let record = docInfo(data: ["date": "broken"], key: "saved", subjecID: "Math")
         XCTAssertEqual(record.date, .distantPast)
+    }
+
+    @MainActor
+    func testGeneralGeneratorsOfferLongerMultipleChoiceFormatsWithBoundedBudgets() throws {
+        let selections = [("Math", "Calculus"), ("Science", "Physics"), ("Science", "Biology"),
+                          ("History", "U.S. History"), ("Social Sciences", "Psychology"),
+                          ("English", "Literature"), ("Foreign Languages", "Spanish")]
+        for (subject, field) in selections {
+            let controller = try makeGenerator(subject: subject, field: field)
+            for (count, word, budget) in [(10, "ten", 4_000), (15, "fifteen", 6_000), (20, "twenty", 8_000)] {
+                try selectFormat("\(count) Multiple Choice", in: controller)
+                let prompt = try XCTUnwrap(controller.typeOfQuestion?.first)
+                XCTAssertTrue(prompt.contains(word), "\(subject) / \(field): \(prompt)")
+                XCTAssertTrue(prompt.contains("multiple choice questions"))
+                XCTAssertEqual(prompt.contains("MathJax"), subject == "Math" || field == "Physics")
+                controller.gptType = "gpt-4o-mini"
+                XCTAssertEqual(controller.generationBudget(), budget)
+                controller.gptType = "gpt-4o"
+                XCTAssertEqual(controller.generationBudget(), 8_000)
+            }
+            XCTAssertFalse(controller.isViewLoaded)
+        }
+    }
+
+    @MainActor
+    func testAPGeneratorsDefaultToTenAndKeepSelectedRecallCount() throws {
+        for course in APStudyCatalog.courses {
+            let controller = try makeGenerator(subject: course.subject, field: course.field, course: course)
+            XCTAssertEqual(controller.keys.first, "10 Recall Questions")
+            XCTAssertEqual(controller.questionTypesForDatabse, "10 Recall Questions")
+            XCTAssertEqual(controller.typeOfQuestion, controller.useDictionary["10 Recall Questions"])
+            for (count, word, budget) in [(10, "ten", 4_000), (15, "fifteen", 6_000), (20, "twenty", 8_000)] {
+                try selectFormat("\(count) Recall Questions", in: controller)
+                let prompt = try XCTUnwrap(controller.typeOfQuestion?.first)
+                XCTAssertTrue(prompt.hasPrefix("Write \(word) original retrieval questions"))
+                XCTAssertTrue(prompt.contains("separate answer section with brief reasoning"))
+                XCTAssertEqual(controller.questionTypesForDatabse, "\(count) Recall Questions")
+                controller.gptType = "gpt-4o-mini"
+                XCTAssertEqual(controller.generationBudget(), budget)
+                controller.gptType = "gpt-4o"
+                XCTAssertEqual(controller.generationBudget(), 8_000)
+            }
+            XCTAssertFalse(controller.isViewLoaded)
+        }
+    }
+
+    @MainActor
+    func testExistingGeneratorFormatsAndOrdinaryBudgetsRemainAvailable() throws {
+        let general = try makeGenerator(subject: "Science", field: "Biology")
+        XCTAssertEqual(general.questionTypesForDatabse, "Explain Concept")
+        XCTAssertEqual(general.generationBudget(), 4_000)
+        try selectFormat("5 Multiple Choice", in: general)
+        XCTAssertEqual(general.typeOfQuestion, ["Write five multiple choice questions about "])
+        try selectFormat("10 Multiple Choice", in: general)
+        XCTAssertEqual(general.typeOfQuestion, ["Create ten multiple choice questions that shows answers at the very bottom"])
+        try selectFormat("5 Flashcards", in: general)
+        XCTAssertEqual(general.typeOfQuestion, ["Write five flashcards about "])
+        try selectFormat("Explain Concept", in: general)
+        XCTAssertEqual(general.generationBudget(), 4_000)
+        general.gptType = "gpt-4o"
+        XCTAssertEqual(general.generationBudget(), 8_000)
+
+        let course = APStudyCatalog.biology
+        let ap = try makeGenerator(subject: course.subject, field: course.field, course: course)
+        try selectFormat("Recall Practice", in: ap)
+        XCTAssertTrue(try XCTUnwrap(ap.typeOfQuestion?.first).hasPrefix("Write five original retrieval questions"))
+        try selectFormat("Free-response Practice", in: ap)
+        XCTAssertTrue(try XCTUnwrap(ap.typeOfQuestion?.first).hasPrefix("Write two original short free-response"))
+        try selectFormat("Explain Concept", in: ap)
+        XCTAssertEqual(ap.generationBudget(), 4_000)
+    }
+
+    @MainActor
+    private func makeGenerator(subject: String, field: String, course: APStudyCourse? = nil) throws -> MainViewController {
+        let storyboard = UIStoryboard(name: "Main", bundle: Bundle(for: MainViewController.self))
+        let controller = try XCTUnwrap(storyboard.instantiateViewController(withIdentifier: "generatorVC") as? MainViewController)
+        controller.subject = subject
+        controller.field = field
+        controller.apCourse = course
+        XCTAssertTrue(controller.configureGenerationFormats())
+        XCTAssertFalse(controller.isViewLoaded)
+        return controller
+    }
+
+    @MainActor
+    private func selectFormat(_ title: String, in controller: MainViewController) throws {
+        let index = try XCTUnwrap(controller.keys.firstIndex(of: title))
+        let picker = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        controller.collectionView(picker, didSelectItemAt: IndexPath(item: index, section: 0))
+        XCTAssertEqual(picker.accessibilityValue, title)
     }
 }

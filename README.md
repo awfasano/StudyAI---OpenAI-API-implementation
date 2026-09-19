@@ -25,9 +25,11 @@ The sharing client and Firebase callables are implemented locally; new callables
 
 Choose **Use photos or notes** from the AP home or **All subjects**. Select photos or screenshots, import an image or UTF-8 plain-text file, or paste notes. A draft supports up to **three images** and **12,000 text characters** (also limited to 48,000 UTF-8 bytes). Image imports accept files up to 25 MB and prepare orientation-correct JPEGs with a maximum 2,048-pixel edge and 1 MB encoded size.
 
-After signing in, choose **Create my study set** to send the selected material to AI. The result contains a study guide, **five flashcards**, and **five multiple-choice questions** with explanations. Practice the cards, take the quiz, or choose **Chat about this study set** to discuss the generated material with Carlisle. Check AI-created explanations against the original notes; these are study exercises, not official AP questions or predicted exam scores.
+Choose **5, 10, 15, or 20 quiz questions** (10 by default). After signing in, choose **Create my study set** to send the selected material to AI. The result contains a study guide, **five flashcards**, and the selected number of multiple-choice questions with explanations. Larger quizzes work best with detailed notes; a short or incomplete AI response is rejected with a retry message. Practice the cards, take the quiz, or choose **Chat about this study set** to discuss the generated material with Carlisle. Check AI-created explanations against the original notes; these are study exercises, not official AP questions or predicted exam scores.
 
 Choose **Save to My work** to keep the generated set in the existing native history. Saving is explicit: original images and source notes are not stored in that history entry. Quiz answers, scores, and chats remain session-only.
+
+The topic-based generator also offers 15- and 20-question multiple-choice formats. AP recall practice offers 5, 10, 15, or 20 questions and opens with 10 selected. Existing five-question saved sets remain readable. Very long material can exceed chat's existing context limit; the chat shows a truncation notice, and completed quizzes offer chat on individual questions.
 
 Debug builds accept `--preview-source-study` for a clearly marked local preview. It shows a fixed example, does not generate content from supplied pictures or notes, and performs no live AI calls or cloud saves. `--preview-saved-source-study` opens that example through the real saved-document renderer. Authenticated image/text generation and saved-set round trips against a test Firebase project still need live validation.
 
@@ -74,6 +76,8 @@ node --test Backend/functions/*.test.js
 ```
 
 See `VALIDATION.md` for the completed checks and `RECOVERY.md` for source/archive evidence. Local test logs, simulator screenshots, and result bundles live under ignored `artifacts/`.
+
+Product ideas and a proposed order for testing them with students are in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
 
 ## Before an App Store update
 

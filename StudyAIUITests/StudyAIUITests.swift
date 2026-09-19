@@ -101,7 +101,18 @@ final class StudyAIUITests: XCTestCase {
         tap(app.buttons["ap.generate"], in: app)
         XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == %@", "Enzyme experiments")).firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["AP Bio • Fast mode"].exists || app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "AP Bio")).firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["Recall Practice"].exists)
+        XCTAssertTrue(app.staticTexts["10 Recall Questions"].exists)
+        let formats = app.collectionViews["generator.formats"]
+        XCTAssertEqual(formats.value as? String, "10 Recall Questions")
+        let twenty = app.staticTexts["20 Recall Questions"]
+        for _ in 0..<4 {
+            if twenty.exists && twenty.isHittable { break }
+            // Move one card at a time; a fling can skip the middle formats.
+            formats.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: formats.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        tap(twenty, in: app)
+        XCTAssertEqual(formats.value as? String, "20 Recall Questions")
         screenshot(app, name: "AP generator")
     }
 
@@ -290,12 +301,45 @@ final class StudyAIUITests: XCTestCase {
         XCTAssertTrue(app.buttons["source.signIn"].exists)
     }
 
+    func testSourceCanChooseTwentyQuestionsAndPracticeBeyondFive() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-source-study"]
+        app.launch()
+        let notes = app.textViews["source.text"]
+        tap(notes, in: app)
+        notes.typeText("Retrieval practice checks what you can explain from memory. Space reviews over several days, and use mistakes to choose your next practice topic.")
+        app.buttons["Done typing"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["source.selectionSummary"].label.contains("10 quiz questions"))
+        tap(app.buttons["source.questionCount.20"], in: app)
+        XCTAssertTrue(app.staticTexts["source.selectionSummary"].label.contains("20 quiz questions"))
+        screenshot(app, name: "Choose twenty quiz questions")
+        tap(app.buttons["source.generate"], in: app)
+        XCTAssertTrue(app.staticTexts["source.resultCounts"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["source.resultCounts"].label.contains("5 flashcards · 20 quiz questions"))
+        screenshot(app, name: "Twenty question study set local preview")
+        tap(app.buttons["source.save"], in: app)
+        XCTAssertTrue(app.staticTexts["source.saved"].waitForExistence(timeout: 10))
+        tap(app.buttons["source.quiz"], in: app)
+        XCTAssertTrue(app.staticTexts["test.progress"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 20")
+        for _ in 0..<5 {
+            tap(app.buttons["test.option.0"], in: app)
+            tap(app.buttons["test.next"], in: app)
+        }
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 6 OF 20")
+        screenshot(app, name: "Practice beyond five questions")
+        tap(app.buttons["test.close"], in: app)
+        tapAlertButton("Leave test", in: app)
+        XCTAssertTrue(app.staticTexts["source.resultCounts"].label.contains("20 quiz questions"))
+    }
+
     func testSavedSourceStudyReopensNativePracticeAndChat() {
         let app = XCUIApplication()
         app.launchArguments = ["--preview-saved-source-study"]
         app.launch()
         XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["source.saved"].exists)
+        XCTAssertTrue(app.staticTexts["source.resultCounts"].label.contains("5 quiz questions"))
         screenshot(app, name: "Reopened source study set local preview")
         tap(app.buttons["source.practice"], in: app)
         XCTAssertTrue(app.staticTexts["Card 1 of 5"].waitForExistence(timeout: 10))

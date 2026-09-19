@@ -587,7 +587,7 @@ import UIKit
     func call(_ request: SourceStudyRequest) async throws -> Any {
         requests.append(request)
         guard !responses.isEmpty else { throw SourceStudyError.invalidResponse }
-        return try responses.removeFirst().get()
+        return try fixtureWithSourceReferences(responses.removeFirst().get(), request: request)
     }
 }
 
@@ -595,15 +595,20 @@ import UIKit
     private let onCall: () -> Void
     private var continuation: CheckedContinuation<Any, Error>?
     private(set) var calls = 0
+    private var request: SourceStudyRequest?
     init(onCall: @escaping () -> Void) { self.onCall = onCall }
     func call(_ request: SourceStudyRequest) async throws -> Any {
+        self.request = request
         calls += 1
         return try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             onCall()
         }
     }
-    func complete(_ result: Result<Any, Error>) { continuation?.resume(with: result); continuation = nil }
+    func complete(_ result: Result<Any, Error>) {
+        let annotated = result.flatMap { value in Result { try request.map { try fixtureWithSourceReferences(value, request: $0) } ?? value } }
+        continuation?.resume(with: annotated); continuation = nil
+    }
 }
 
 @MainActor private final class FakeSourceAccess: SourceStudyAccessChecking {
@@ -668,4 +673,27 @@ import UIKit
         try await withCheckedThrowingContinuation { continuation in self.continuation = continuation; onSave() }
     }
     func complete() { continuation?.resume(); continuation = nil }
+}
+
+// Canned callable responses mirror the current source-reference contract. The
+// model/parser tests above still exercise legacy nil references independently.
+private func fixtureWithSourceReferences(_ response: Any, request: SourceStudyRequest) throws -> Any {
+    guard var envelope = response as? [String: Any], var info = envelope["info"] as? [String: Any],
+          let content = info["content"] as? String,
+          var object = try? JSONSerialization.jsonObject(with: Data(content.utf8)) as? [String: Any],
+          let source = request.sourceEvidence.first(where: { $0.location.kind == .image || ($0.text?.count ?? 0) >= 8 }) else { return response }
+    var reference = ["id": source.id]
+    if let text = source.text { reference["quote"] = String(text.prefix(500)) }
+    for key in ["flashcards", "questions"] {
+        if let entries = object[key] as? [[String: Any]] {
+            object[key] = entries.map { entry -> [String: Any] in
+                var result = entry
+                if result["sourceReferences"] == nil { result["sourceReferences"] = [reference] }
+                return result
+            }
+        }
+    }
+    info["content"] = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+    envelope["info"] = info
+    return envelope
 }

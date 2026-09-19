@@ -16,18 +16,18 @@ The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. 
 
 - **Tests:** six original five-question mini-tests across the three AP courses. Answer offline, submit explicitly, review explanations, retry missed/unanswered questions, or discuss the results with Carlisle. These are untimed skill checks, not complete AP exams or predicted scores.
 - **Decks:** 25 original questions with explanations, course/topic search, unit filters, and offline recall rounds. Also accessible from the welcome screen without an account. These are starter materials, not a complete course or official exam questions. Each course links to its College Board framework.
-- **Classmates:** authenticated libraries with invitation codes, original card contributions, card editing/deletion, practice, member leaving, and owner deletion. Owners can edit every card; other members can edit only their contributions. Sharing uses the system share sheet, with no automatic invitations or messages.
+- **Classmates:** authenticated libraries with invitation codes, original card contributions, and named study packs containing notes, cards, and quizzes. Members can flag confusing content; contributors and owners can edit their packs and resolve feedback. Existing card editing/deletion, practice, member leaving, and owner deletion remain available. Sharing uses the system share sheet, with no automatic invitations or messages.
 - **My work:** the existing personal generation history remains available, alongside explicitly saved study sets made from photos or notes. Saved sets reopen with their guide, flashcards, quiz, and material chat.
 
 The sharing client and Firebase callables are implemented locally; new callables must be deployed to the intended Firebase project before cross-device sharing is available. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
 
 ## Use photos or notes
 
-Choose **Use photos or notes** from the AP home or **All subjects**. Select photos or screenshots, import an image or UTF-8 plain-text file, or paste notes. A draft supports up to **three images** and **12,000 text characters** (also limited to 48,000 UTF-8 bytes). Image imports accept files up to 25 MB and prepare orientation-correct JPEGs with a maximum 2,048-pixel edge and 1 MB encoded size.
+Choose **Use photos or notes** from the AP home or **All subjects**. Select photos or screenshots, import images, UTF-8 text files, or PDFs, or paste notes. Multiple imports combine into one draft, supporting up to **three images** and **12,000 text characters** (also limited to 48,000 UTF-8 bytes). Image imports accept files up to 25 MB and prepare orientation-correct JPEGs with a maximum 2,048-pixel edge and 1 MB encoded size. PDFs have a 10 MB/12-page limit; scanned pages use the three-image allowance. See [source handling and test prep](STUDY_FEATURES.md#sources-and-test-prep) for combined-import limits and optional device-only source retention.
 
 Choose **5, 10, 15, or 20 quiz questions** (10 by default). After signing in, choose **Create my study set** to send the selected material to AI. The result contains a study guide, **five flashcards**, and the selected number of multiple-choice questions with explanations. Larger quizzes work best with detailed notes; a short or incomplete AI response is rejected with a retry message. Practice the cards, take the quiz, or choose **Chat about this study set** to discuss the generated material with Carlisle. Check AI-created explanations against the original notes; these are study exercises, not official AP questions or predicted exam scores.
 
-Choose **Save to My work** to keep the generated set in the existing native history. Saving is explicit: original images and source notes are not stored in that history entry. Quiz answers, scores, and chats remain session-only.
+Choose **Save to My work** to keep the generated set in the existing native history. Saving is explicit: original images and source notes are not stored in that history entry. Quiz answers and scores now save in My progress, alongside resumable flashcard practice and downloaded study sets. Chats remain session-only.
 
 The topic-based generator also offers 15- and 20-question multiple-choice formats. AP recall practice offers 5, 10, 15, or 20 questions and opens with 10 selected. Existing five-question saved sets remain readable. Very long material can exceed chat's existing context limit; the chat shows a truncation notice, and completed quizzes offer chat on individual questions.
 
@@ -39,7 +39,7 @@ Before running the photo-picker UI test on a fresh simulator, add the included o
 
 **Ask Carlisle** now uses one shared chat interface from AP decks, individual flashcards, shared libraries, completed test results, saved documents, and the generator. The selected source is visible and inspectable. Test review attaches the student's choices, correct answers, and explanations; individual-question chat preserves its original question number and A–D labels. Chat requires Firebase sign-in; offline tests and decks do not.
 
-Requests use the existing `getMessages` callable with `gpt-4.1-mini`. Reference text is bounded and passed as untrusted user data, with only recent successful conversation turns. Errors retain the editable question and offer retry. Account changes clear both conversation and private source material. Chats and test scores currently last only for the open session.
+Requests use the existing `getMessages` callable with `gpt-4.1-mini`. Reference text is bounded and passed as untrusted user data, with only recent successful conversation turns. Errors retain the editable question and offer retry. Account changes clear both conversation and private source material. Chats last only for the open session; quiz scores and resumable answers are saved in My progress.
 
 For isolated UI validation, Debug builds also accept `--preview-material-chat`. This route is clearly marked as a local preview, uses an injected client with deterministic failure/replies, performs no AI calls, and is excluded from Release.
 
@@ -77,7 +77,7 @@ node --test Backend/functions/*.test.js
 
 See `VALIDATION.md` for the completed checks and `RECOVERY.md` for source/archive evidence. Local test logs, simulator screenshots, and result bundles live under ignored `artifacts/`.
 
-Product ideas and a proposed order for testing them with students are in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
+The seven requested study features are implemented locally: weak-spot review, the AP free-response coach, test-tomorrow prep, source-linked explanations, shared class packs, daily study mixes, and offline/resumable progress. See [STUDY_FEATURES.md](STUDY_FEATURES.md) for entry points, behavior, privacy, and release limits. The earlier product rationale is in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
 
 ## Before an App Store update
 

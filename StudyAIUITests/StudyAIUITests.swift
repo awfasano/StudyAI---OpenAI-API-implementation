@@ -32,6 +32,7 @@ final class StudyAIUITests: XCTestCase {
 
     func testSampleSessionCompletesAndRetriesMissedCards() {
         let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
         app.launch()
         XCTAssertTrue(app.buttons["trySample"].waitForExistence(timeout: 15))
         screenshot(app, name: "Welcome")
@@ -79,6 +80,7 @@ final class StudyAIUITests: XCTestCase {
 
     func testSignInRejectsEmptyCredentials() {
         let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
         app.launch()
         tap(app.buttons["signInLink"], in: app)
         tap(app.buttons["Sign In"].firstMatch, in: app)
@@ -118,6 +120,7 @@ final class StudyAIUITests: XCTestCase {
 
     func testAPLibrarySearchAndOfflinePracticeWithoutSignIn() {
         let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
         app.launch()
         tap(app.buttons["exploreAPLibrary"], in: app)
         let search = app.textFields["library.search"]
@@ -151,6 +154,7 @@ final class StudyAIUITests: XCTestCase {
 
     func testPremadeTestScoresOnlyAfterSubmittingAndRetriesMissedQuestions() {
         let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
         app.launch()
         tap(app.buttons["exploreAPLibrary"], in: app)
         tap(app.buttons["library.browseTests"], in: app)
@@ -190,6 +194,7 @@ final class StudyAIUITests: XCTestCase {
 
     func testDeckChatShowsAttachedMaterialAndRequiresSignIn() {
         let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
         app.launch()
         tap(app.buttons["exploreAPLibrary"], in: app)
         tap(app.buttons["library.ap-biology"], in: app)
@@ -385,6 +390,159 @@ final class StudyAIUITests: XCTestCase {
         tap(generate, in: app)
         XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["source.resultTitle"].label, "Turn notes into understanding")
+    }
+
+
+    func testQuizResumesAfterRelaunchAndFeedsWeakSpotReview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        tap(app.buttons["Library"], in: app)
+        tap(app.buttons["tests.ap-biology-cells-check"], in: app)
+        tap(app.buttons["test.option.0"], in: app)
+        tap(app.buttons["test.next"], in: app)
+        tap(app.buttons["test.option.0"], in: app)
+        app.terminate()
+        app.launchArguments = ["--preview-progress", "--preserve-progress-preview"]
+        app.launch()
+        let resume = app.buttons["progress.resume.ap-biology-cells-check"]
+        tap(resume, in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 2 OF 5")
+        XCTAssertTrue(app.buttons["test.option.0"].isSelected)
+        screenshot(app, name: "Resumed quiz answers")
+        for _ in 0..<3 { tap(app.buttons["test.next"], in: app) }
+        tap(app.buttons["test.submit"], in: app)
+        tapAlertButton("Submit answers", in: app)
+        XCTAssertEqual(app.staticTexts["test.score"].label, "0 / 5")
+        tap(app.buttons["test.close"], in: app)
+        XCTAssertTrue(app.staticTexts["progress.weakCount"].label.contains("5 ideas"))
+        screenshot(app, name: "Weak spot review queue")
+        tap(app.buttons["progress.weakReview"], in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 5")
+        // Review order is stable by question ID when dates are equal.
+        for index in 0..<5 {
+            let prompt = app.staticTexts["test.question"].label
+            let correct = prompt.contains("pond") ? 1 : prompt.contains("membrane bag") ? 2 : prompt.contains("electron transport") ? 0 : prompt.contains("hormone") ? 1 : 3
+            tap(app.buttons["test.option.\(correct)"], in: app)
+            tap(app.buttons[index == 4 ? "test.submit" : "test.next"], in: app)
+        }
+        tapAlertButton("Submit answers", in: app)
+        XCTAssertEqual(app.staticTexts["test.score"].label, "5 / 5")
+        tap(app.buttons["test.close"], in: app)
+        XCTAssertEqual(app.staticTexts["progress.weakCount"].label, "Every attempt teaches us more.")
+    }
+
+    func testDailySessionAndOfflineShelfOpenWithoutSignIn() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress"]
+        app.launch()
+        XCTAssertTrue(app.buttons["progress.daily"].waitForExistence(timeout: 10))
+        screenshot(app, name: "Personal daily study session")
+        tap(app.buttons["progress.daily"], in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 5")
+        tap(app.buttons["test.close"], in: app)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "progress.resume.")).firstMatch.exists)
+    }
+
+    func testTestPrepShowsPlanEvidenceAndDownloadedSetAfterRelaunch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-test-prep"]
+        app.launch()
+        let notes = app.textViews["source.text"]
+        tap(notes, in: app)
+        notes.typeText("Active recall means retrieving an idea before checking notes. Spaced practice spreads review across several days. Mistakes show what to review next.")
+        app.buttons["Done typing"].firstMatch.tap()
+        tap(app.buttons["source.generate"], in: app)
+        XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
+        tap(app.buttons["Complete Focus the material"], in: app)
+        XCTAssertTrue(app.buttons["Unmark Focus the material"].exists)
+        screenshot(app, name: "Test tomorrow study plan")
+        tap(app.buttons["source.offline"], in: app)
+        XCTAssertFalse(app.buttons["source.offline"].isEnabled)
+        tap(app.buttons["Show explanation"].firstMatch, in: app)
+        let evidence = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "source.evidence.")).firstMatch
+        tap(evidence, in: app)
+        XCTAssertTrue(app.navigationBars["Check the source"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Active recall means retrieving")).firstMatch.exists)
+        screenshot(app, name: "Explanation source paragraph")
+        app.terminate()
+        app.launchArguments = ["--preview-progress", "--preserve-progress-preview"]
+        app.launch()
+        let offline = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "progress.offline.")).firstMatch
+        tap(offline, in: app)
+        XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Unmark Focus the material"].exists)
+        tap(app.buttons["source.quiz"], in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 10")
+    }
+
+    func testFreeResponseCoachRetriesKeepsAnswerAndOffersRevision() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-free-response-coach"]
+        app.launch()
+        let answer = app.textViews["coach.answer"]
+        tap(answer, in: app)
+        answer.typeText("The enzyme rate increases as temperature increases because molecules collide more often. At very high temperatures the protein changes shape, which reduces active sites that can bind substrate.")
+        if app.buttons["Done typing"].firstMatch.exists { app.buttons["Done typing"].firstMatch.tap() }
+        tap(app.buttons["coach.submit"], in: app)
+        XCTAssertTrue(app.staticTexts["coach.error"].waitForExistence(timeout: 10))
+        XCTAssertTrue((answer.value as? String)?.contains("enzyme rate") == true)
+        tap(app.buttons["coach.submit"], in: app)
+        XCTAssertTrue(app.otherElements["coach.feedback"].waitForExistence(timeout: 10) || app.staticTexts["coach.feedback"].exists)
+        screenshot(app, name: "AP free response coach feedback local preview")
+        tap(app.buttons["coach.showHint"], in: app)
+        XCTAssertTrue(app.staticTexts["coach.hint"].exists)
+        tap(app.buttons["coach.revise"], in: app)
+        XCTAssertTrue((answer.value as? String)?.contains("enzyme rate") == true)
+    }
+
+    func testClassStudyPackCanContributePracticeAndFlagContentLocally() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-shared-packs"]
+        app.launch()
+        tap(app.buttons["packs.create"], in: app)
+        tap(app.textFields["packs.title"], in: app)
+        app.textFields["packs.title"].typeText("Our transport notes")
+        tap(app.textViews["packs.notes"], in: app)
+        app.textViews["packs.notes"].typeText("Water moves across a selectively permeable membrane. Check the concentration difference and pressure.")
+        tap(app.buttons["Done typing"].firstMatch, in: app)
+        tap(app.buttons["packs.publish"], in: app)
+        XCTAssertTrue(app.navigationBars["Pack shared"].waitForExistence(timeout: 10))
+        tap(app.navigationBars["Pack shared"].buttons["Done"], in: app)
+        tap(app.buttons["packs.open.11111111-1111-4111-8111-111111111111"], in: app)
+        tap(app.buttons["Take 1-question quiz"], in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 1")
+        tap(app.buttons["test.close"], in: app)
+        tap(app.buttons["packs.report"], in: app)
+        tap(app.textViews["packs.feedbackText"], in: app)
+        app.textViews["packs.feedbackText"].typeText("Could we add an example of water moving through the membrane?")
+        tap(app.buttons["Done typing"].firstMatch, in: app)
+        tap(app.buttons["packs.sendFeedback"], in: app)
+        XCTAssertTrue(app.staticTexts["Could we add an example of water moving through the membrane?"].waitForExistence(timeout: 10))
+        screenshot(app, name: "Shared class pack feedback local preview")
+        tap(app.buttons["Record a resolution"], in: app)
+        tap(app.textViews["packs.feedbackText"], in: app)
+        app.textViews["packs.feedbackText"].typeText("We reviewed this with the class and will add an osmosis example.")
+        tap(app.buttons["Done typing"].firstMatch, in: app)
+        tap(app.buttons["packs.sendFeedback"], in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Resolution: We reviewed")).firstMatch.waitForExistence(timeout: 10))
+    }
+
+    func testAPHomeOpensProgressCoachAndTestTomorrow() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        tap(app.buttons["ap.progress"], in: app)
+        XCTAssertTrue(app.navigationBars["My progress"].waitForExistence(timeout: 10))
+        tap(app.navigationBars["My progress"].buttons["Done"], in: app)
+        screenshot(app, name: "AP study tools")
+        tap(app.buttons["ap.coach"], in: app)
+        XCTAssertTrue(app.navigationBars["Free-response coach"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["coach.signIn"].exists)
+        tap(app.buttons["coach.close"], in: app)
+        tap(app.buttons["ap.testTomorrow"], in: app)
+        XCTAssertTrue(app.switches["prep.mode"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.switches["prep.mode"].value as? String, "1")
     }
 
     func testSampleAtAccessibilityTextSize() {

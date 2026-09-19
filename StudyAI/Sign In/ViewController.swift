@@ -316,6 +316,12 @@ struct AIcademyRootView: View {
                 SourceStudyView(previewSelection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"))
             }
             else if ProcessInfo.processInfo.arguments.contains("--preview-saved-source-study") { SourceStudySavedPreview() }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-free-response-coach") { FreeResponseCoachView(previewCourseID: "ap-biology") }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-shared-packs") { SharedStudyPacksPreviewView() }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-progress") { StudyProgressHubView() }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-test-prep") {
+                SourceStudyView(previewSelection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"), prepMode: true)
+            }
             else if ProcessInfo.processInfo.arguments.contains("--preview-material-chat") { MaterialChatPreviewView() }
             else { mainContent }
             #else
@@ -1050,6 +1056,7 @@ struct AIcademyStudyHubView: View {
 }
 
 struct AIcademyHistoryHubView: View {
+    @State private var showingProgress = false
     @State private var activeRoute: AIcademyHistoryRoute?
 
     var body: some View {
@@ -1078,6 +1085,11 @@ struct AIcademyHistoryHubView: View {
                             .foregroundStyle(Color(uiColor: AIcademyTheme.ink).opacity(0.64))
                     }
                 }
+
+                Button { showingProgress = true } label: {
+                    Label("My progress & offline study sets", systemImage: "arrow.down.circle.fill").frame(maxWidth: .infinity, minHeight: 44)
+                }.buttonStyle(AIcademyFilledButtonStyle()).accessibilityIdentifier("history.progress")
+                .sheet(isPresented: $showingProgress) { StudyProgressHubView() }
 
                 ForEach(AIcademyCatalog.subjects) { subject in
                     AIcademySurfaceCard(tint: subject.accent) {

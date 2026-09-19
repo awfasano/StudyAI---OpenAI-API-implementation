@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import FirebaseAuth
 
 @MainActor struct SourceStudyView: View {
     @Environment(\.dismiss) private var dismiss
@@ -11,29 +12,35 @@ import UniformTypeIdentifiers
     @State private var confirmClose = false
     @State private var isImporting = false
     @State private var importError: String?
+    @State private var sourceCleanupError: String?
     @State private var importRevision = UUID()
     private enum InputField: Hashable { case notes, title }
     @FocusState private var focusedField: InputField?
     private let onClose: (() -> Void)?
 
-    init(selection: SourceStudySelection, onClose: (() -> Void)? = nil) {
-        _store = StateObject(wrappedValue: SourceStudyStore(selection: selection))
+    init(selection: SourceStudySelection, prepMode: Bool = false, onClose: (() -> Void)? = nil) {
+        let sourceStore = SourceStudyStore(selection: selection)
+        if prepMode { sourceStore.draft.testPrep = TestPrepPreferences() }
+        _store = StateObject(wrappedValue: sourceStore)
         self.onClose = onClose
     }
 
     #if DEBUG
-    init(previewSelection: SourceStudySelection) {
-        _store = StateObject(wrappedValue: SourceStudyStore.preview(selection: previewSelection))
+    init(previewSelection: SourceStudySelection, prepMode: Bool = false) {
+        let sourceStore = SourceStudyStore.preview(selection: previewSelection)
+        if prepMode { sourceStore.draft.testPrep = TestPrepPreferences() }
+        _store = StateObject(wrappedValue: sourceStore)
         self.onClose = nil
     }
     #endif
 
     private var isBusy: Bool { store.isGenerating || store.isSaving || isImporting }
-    private var hasDraft: Bool { !store.draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !store.draft.images.isEmpty }
+    private var hasDraft: Bool { store.draft.hasMaterial }
     private var validDraft: Bool {
-        hasDraft && store.draft.text.count <= 12_000 && store.draft.text.utf8.count <= 48_000
+        hasDraft && store.draft.combinedText.count <= 12_000 && store.draft.combinedText.utf8.count <= 48_000
         && store.draft.title.count <= 120 && store.draft.images.count <= 3
         && SourceStudyLimits.questionCountOptions.contains(store.draft.questionCount)
+        && (store.draft.testPrep == nil || (try? TestPrepPlan.build(store.draft.testPrep!, questionCount: store.draft.questionCount)) != nil)
     }
     private var needsCloseConfirmation: Bool {
         store.isGenerating || (store.result != nil && !store.isSaved)
@@ -51,7 +58,8 @@ import UniformTypeIdentifiers
                                 .font(.caption.weight(.semibold)).foregroundColor(.secondary)
                         }
                         if showingResult, let result = store.result {
-                            SourceStudyResultContent(studySet: result, isSaved: store.isSaved, isSaving: store.isSaving, saveError: store.saveError, saveAction: { Task { await store.save() } })
+                            SourceStudyResultContent(studySet: result, isSaved: store.isSaved, isSaving: store.isSaving, saveError: store.saveError, saveAction: { Task { await store.save() } }, sourceArchive: store.resultSourceArchive)
+                            if let retentionError = store.sourceRetentionError { Text(retentionError).font(.caption).foregroundColor(.secondary) }
                             Button("Edit source or create another set") { showingResult = false; reader.scrollTo("source-top", anchor: .top) }
                                 .frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("source.edit")
                         } else {
@@ -63,7 +71,7 @@ import UniformTypeIdentifiers
                         if id != nil { showingResult = true; reader.scrollTo("source-top", anchor: .top) }
                     }
             }
-            .navigationTitle(showingResult ? "Your study set" : "Bring your notes")
+            .navigationTitle(showingResult ? "Your study set" : (store.draft.testPrep == nil ? "Bring your notes" : "My test is tomorrow"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -81,6 +89,9 @@ import UniformTypeIdentifiers
             } message: {
                 Text(store.isGenerating ? "Creation may finish after you leave. Your unsaved source and result will not be kept on this screen." : "Your unsaved source and study set will be cleared when you leave.")
             }
+            .alert("Couldn't clear the source", isPresented: Binding(get: { sourceCleanupError != nil }, set: { if !$0 { sourceCleanupError = nil } })) {
+                Button("OK", role: .cancel) { sourceCleanupError = nil }
+            } message: { Text(sourceCleanupError ?? "") }
             .sheet(isPresented: $showingPhotos, onDismiss: { isImporting = false; importRevision = UUID() }) {
                 let revision = importRevision
                 StudySourcePhotoPicker(selectionLimit: 3 - store.draft.images.count) { result in
@@ -95,7 +106,7 @@ import UniformTypeIdentifiers
                     showingPhotos = false
                 }
             }
-            .fileImporter(isPresented: $showingFiles, allowedContentTypes: [.image, .plainText], allowsMultipleSelection: false) { [revision = importRevision] selection in
+            .fileImporter(isPresented: $showingFiles, allowedContentTypes: [.image, .plainText, .pdf], allowsMultipleSelection: true) { [revision = importRevision] selection in
                 importFile(selection, revision: revision)
             }
             .sheet(isPresented: $showingSignIn) {
@@ -125,6 +136,13 @@ import UniformTypeIdentifiers
                 .font(.subheadline.weight(.bold)).padding(12)
                 .background(Color(uiColor: AIcademyTheme.cyan).opacity(0.1), in: Capsule())
 
+            Toggle("My test is tomorrow", isOn: Binding(get: { store.draft.testPrep != nil }, set: { store.draft.testPrep = $0 ? TestPrepPreferences() : nil }))
+                .font(.headline).disabled(isBusy).accessibilityIdentifier("prep.mode")
+            if store.draft.testPrep != nil {
+                TestPrepSetupView(preferences: Binding(get: { store.draft.testPrep ?? TestPrepPreferences() }, set: { store.draft.testPrep = $0 }), questionCount: store.draft.questionCount)
+                    .disabled(isBusy)
+            }
+
             VStack(alignment: .leading, spacing: 14) {
                 Text("1. Bring the material").font(.system(.title3, design: .rounded).weight(.bold))
                 Button {
@@ -134,8 +152,20 @@ import UniformTypeIdentifiers
                     .buttonStyle(AIcademyOutlineButtonStyle()).disabled(isBusy || store.draft.images.count >= 3)
                     .accessibilityIdentifier("source.photos")
                 Button { focusedField = nil; importError = nil; importRevision = UUID(); showingFiles = true } label: {
-                    Label("Import a picture or text file", systemImage: "doc.badge.plus").frame(maxWidth: .infinity, minHeight: 44)
+                    Label("Import notes, pictures, or PDFs", systemImage: "doc.badge.plus").frame(maxWidth: .infinity, minHeight: 44)
                 }.font(.subheadline.weight(.semibold)).disabled(isBusy).accessibilityIdentifier("source.file")
+                Text("Combine up to 12 text files or PDF pages, plus 3 pictures. Text PDFs import readable text; image-only pages use a picture slot. Add any diagrams from text PDFs separately.").font(.caption).foregroundColor(.secondary)
+                ForEach(store.draft.documents) { document in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(document.displayName).font(.subheadline.weight(.semibold)).lineLimit(2)
+                            Text(document.pageNumber.map { "Page \($0) · \(document.text.count) characters" } ?? "\(document.text.count) characters").font(.caption).foregroundColor(.secondary)
+                        }
+                        Spacer()
+                        Button("Remove", role: .destructive) { store.draft.documents.removeAll { $0.id == document.id } }
+                            .font(.caption).frame(minHeight: 44).disabled(isBusy)
+                    }.padding(10).background(Color(uiColor: AIcademyTheme.softSurface), in: RoundedRectangle(cornerRadius: 12))
+                }
                 if !store.draft.images.isEmpty {
                     ForEach(store.draft.images) { image in
                         VStack(alignment: .leading, spacing: 10) {
@@ -162,11 +192,11 @@ import UniformTypeIdentifiers
                     .focused($focusedField, equals: .notes).disabled(isBusy)
                     .accessibilityLabel("Source notes").accessibilityIdentifier("source.text")
                 HStack {
-                    Text("\(store.draft.text.count) / 12,000 characters").font(.caption).foregroundColor(store.draft.text.count > 12_000 ? .red : .secondary)
+                    Text("\(store.draft.combinedText.count) / 12,000 total characters").font(.caption).foregroundColor(store.draft.combinedText.count > 12_000 ? .red : .secondary)
                     Spacer()
                     if !store.draft.text.isEmpty { Button("Clear text") { store.draft.text = "" }.font(.caption).disabled(isBusy) }
                 }
-                if store.draft.text.count > 12_000 || store.draft.text.utf8.count > 48_000 {
+                if store.draft.combinedText.count > 12_000 || store.draft.combinedText.utf8.count > 48_000 {
                     Text("These notes are too long for one set. Use a shorter section to continue.").font(.caption).foregroundColor(.red)
                 }
             }.padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 24))
@@ -196,6 +226,10 @@ import UniformTypeIdentifiers
                     .disabled(isBusy).focused($focusedField, equals: .title).submitLabel(.done).onSubmit { focusedField = nil }
                     .accessibilityIdentifier("source.title")
                 if store.draft.title.count > 120 { Text("Keep the title under 120 characters.").font(.caption).foregroundColor(.red) }
+                Toggle("Keep source material on this device", isOn: $store.draft.retainSourcesOnDevice)
+                    .font(.subheadline.weight(.semibold)).disabled(isBusy).accessibilityIdentifier("source.retainOriginals")
+                Text("Optional. Keep the notes and prepared pictures so explanation links still open later. Originals stay on this device for your account and are excluded from cloud history, sharing, and device backup. You can remove them from the study set.")
+                    .font(.caption).foregroundColor(.secondary)
                 if let error = store.errorMessage {
                     Text(error).font(.subheadline).foregroundColor(Color(uiColor: AIcademyTheme.magenta)).accessibilityIdentifier("source.error")
                 }
@@ -211,7 +245,7 @@ import UniformTypeIdentifiers
                 }.buttonStyle(AIcademyFilledButtonStyle())
                     .disabled(!validDraft || isBusy || store.isRecordingUsage || !store.isSignedIn).accessibilityIdentifier("source.generate")
                 if store.isRecordingUsage { Text("Finishing up… You can save and study your set while we get ready for the next one.").font(.caption).foregroundColor(.secondary) }
-                Text("Your selected pictures and text are sent to AI when you create. Saving keeps the generated study set in My work, without the original pictures.")
+                Text("Your selected pictures and text are sent to AI when you create. Saving to My work keeps the generated set and source-location labels; it does not upload your originals to history.")
                     .font(.caption).foregroundColor(.secondary)
                 if store.result != nil {
                     Button("Return to my study set") { showingResult = true }.frame(minHeight: 44).disabled(store.isGenerating)
@@ -221,45 +255,47 @@ import UniformTypeIdentifiers
     }
 
     private func close() {
+        if let set = store.result, !store.isSaved, !StudyProgressStore.shared.hasOfflineSet(set.id),
+           let userID = Auth.auth().currentUser?.uid, store.resultSourceArchive?.ownerID == userID {
+            do { try SourceEvidenceVault.shared.remove(set.id, userID: userID) }
+            catch {
+                sourceCleanupError = "The unsaved set's retained source couldn't be removed. Keep this screen open and try leaving again."
+                return
+            }
+        }
         importRevision = UUID()
         store.cancelPending()
         if let onClose { onClose() } else { dismiss() }
     }
 
-    private enum ImportedFile { case image(StudySourceImage), text(String) }
     private func importFile(_ selection: Result<[URL], Error>, revision: UUID) {
         guard revision == importRevision else { return }
-        let url: URL
-        do { guard let first = try selection.get().first else { return }; url = first }
+        let urls: [URL]
+        do { urls = try selection.get(); guard !urls.isEmpty else { return } }
         catch { importError = error.localizedDescription; return }
         isImporting = true
         Task {
-            let result = await Task.detached(priority: .userInitiated) { () -> Result<ImportedFile, Error> in
-                Result {
-                    let scoped = url.startAccessingSecurityScopedResource()
-                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                    let type = try url.resourceValues(forKeys: [.contentTypeKey]).contentType
-                    if type?.conforms(to: .image) == true { return .image(try StudySourceImageEncoder.prepare(url: url)) }
-                    return .text(try SourceTextImporter.read(url: url))
-                }
+            let result = await Task.detached(priority: .userInitiated) {
+                Result { try SourceMaterialImporter.read(urls: urls) }
             }.value
             guard revision == importRevision else { return }
             isImporting = false
             switch result {
-            case .success(.image(let image)):
-                if store.draft.images.count < 3 { store.draft.images.append(image) }
-                else { importError = "Use up to three pictures. Remove one before adding another." }
-            case .success(.text(let text)):
-                let combined = store.draft.text.isEmpty ? text : store.draft.text + "\n\n" + text
-                guard combined.count <= 12_000, combined.utf8.count <= 48_000 else {
-                    importError = "Adding this file would exceed the note limit. Shorten the existing text and try again."
+            case .success(let materials):
+                var proposed = store.draft
+                proposed.documents += materials.documents
+                proposed.images += materials.images
+                guard proposed.documents.count <= 12, proposed.images.count <= 3,
+                      proposed.combinedText.count <= 12_000, proposed.combinedText.utf8.count <= 48_000 else {
+                    importError = "These files would exceed this set's limits: 12 text files/pages, 3 pictures, and 12,000 total characters. Remove some material and try again."
                     return
                 }
-                store.draft.text = combined
+                store.draft = proposed
             case .failure(let error): importError = error.localizedDescription
             }
         }
     }
+
 }
 
 #if DEBUG
@@ -282,6 +318,11 @@ import UniformTypeIdentifiers
     var isSaving = false
     var saveError: String?
     var saveAction: (() -> Void)?
+    var sourceArchive: SourceEvidenceArchive? = nil
+    @ObservedObject private var progress = StudyProgressStore.shared
+    @State private var isSourceRetained = false
+    @State private var sourceActionError: String?
+    @State private var showingShare = false
     @State private var showingPractice = false
     @State private var showingQuiz = false
     @State private var chat: StudyMaterialContext?
@@ -304,6 +345,22 @@ import UniformTypeIdentifiers
                 }.buttonStyle(AIcademyOutlineButtonStyle()).disabled(isSaving).accessibilityIdentifier("source.save")
                 if let saveError { Text(saveError).font(.subheadline).foregroundColor(Color(uiColor: AIcademyTheme.magenta)).accessibilityIdentifier("source.saveError") }
             }
+            if let plan = studySet.testPrepPlan { TestPrepPlanView(plan: plan, studySetID: studySet.id) }
+            Button { _ = progress.saveOffline(studySet) } label: {
+                Label(progress.hasOfflineSet(studySet.id) ? "Available offline on this device" : "Download for offline study", systemImage: progress.hasOfflineSet(studySet.id) ? "checkmark.circle.fill" : "arrow.down.circle")
+                    .frame(maxWidth: .infinity)
+            }.buttonStyle(AIcademyOutlineButtonStyle()).disabled(progress.hasOfflineSet(studySet.id)).accessibilityIdentifier("source.offline")
+            if let error = progress.errorMessage { Text(error).font(.caption).foregroundColor(.red) }
+            Button { showingShare = true } label: { Label("Share with classmates", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44) }
+                .font(.headline).accessibilityIdentifier("source.share")
+            if isSourceRetained {
+                Label("Source material kept on this device", systemImage: "internaldrive").font(.caption)
+                Button("Remove retained source material", role: .destructive) { removeRetainedSource() }.font(.caption).frame(minHeight: 44)
+            } else if sourceArchive != nil {
+                Button("Keep source material on this device") { retainSource() }.font(.subheadline).frame(minHeight: 44)
+                Text("Optional: keep notes and prepared pictures for later source links. Originals are excluded from cloud history, shared packs, and device backup.").font(.caption).foregroundColor(.secondary)
+            }
+            if let error = sourceActionError { Text(error).font(.caption).foregroundColor(.red) }
             Button { showingPractice = true } label: { Label("Practice my flashcards", systemImage: "rectangle.stack.fill").frame(maxWidth: .infinity) }
                 .buttonStyle(AIcademyFilledButtonStyle()).accessibilityIdentifier("source.practice")
             Button { showingQuiz = true } label: { Label("Take my practice quiz", systemImage: "checklist").frame(maxWidth: .infinity) }
@@ -326,14 +383,37 @@ import UniformTypeIdentifiers
             ForEach(Array(studySet.flashcards.enumerated()), id: \.offset) { _, card in
                 VStack(alignment: .leading, spacing: 12) {
                     Text(card.question).font(.headline)
-                    DisclosureGroup("Show explanation") { Text(card.answer).font(.body).padding(.top, 8).textSelection(.enabled) }
+                    DisclosureGroup("Show explanation") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(card.answer).font(.body).padding(.top, 8).textSelection(.enabled)
+                            SourceEvidenceLinks(references: card.sourceReferences ?? [], studySet: studySet, archive: sourceArchive)
+                        }
+                    }
                 }.padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 22))
             }
         }
         .sheet(isPresented: $showingPractice) { StudyPracticeSessionView(cards: studySet.practiceCards, title: studySet.title, subtitle: "AI-created from your material") }
         .sheet(isPresented: $showingQuiz) {
-            APPracticeTestView(test: studySet.practiceTest, sourceNotice: "AI-created from your material. Check explanations against your notes. This practice score does not predict an exam score; results stay in this session.")
+            APPracticeTestView(test: studySet.practiceTest, sourceNotice: "AI-created from your material. Check explanations against your notes. This practice score does not predict an exam score.", sourceStudySet: studySet, sourceArchive: sourceArchive)
         }
         .sheet(item: $chat) { MaterialChatView(context: $0) }
+        .sheet(isPresented: $showingShare) { SharedStudyPackImportView(studySet: studySet) }
+        .onAppear { refreshRetainedSource() }
+    }
+
+    private func refreshRetainedSource() {
+        isSourceRetained = (Auth.auth().currentUser?.uid).flatMap { SourceEvidenceVault.shared.load(studySet.id, userID: $0) } != nil
+    }
+
+    private func retainSource() {
+        guard let archive = sourceArchive, let userID = Auth.auth().currentUser?.uid else { return }
+        do { try SourceEvidenceVault.shared.save(archive, userID: userID); sourceActionError = nil; refreshRetainedSource() }
+        catch { sourceActionError = "Couldn't keep the source on this device. Try again." }
+    }
+
+    private func removeRetainedSource() {
+        guard let userID = Auth.auth().currentUser?.uid else { return }
+        do { try SourceEvidenceVault.shared.remove(studySet.id, userID: userID); sourceActionError = nil; refreshRetainedSource() }
+        catch { sourceActionError = "Couldn't remove the retained source. Try again." }
     }
 }

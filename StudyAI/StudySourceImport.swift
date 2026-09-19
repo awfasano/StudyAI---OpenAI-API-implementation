@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import CoreGraphics
 import ImageIO
 import PhotosUI
@@ -16,9 +17,13 @@ enum StudySourceImportError: LocalizedError, Equatable {
     case invalidTextEncoding
     case emptyText
     case textTooLong
+    case tooManyFiles, pdfTooLarge, unreadablePDF
 
     var errorDescription: String? {
         switch self {
+        case .tooManyFiles: return "Choose up to 12 text files or PDF text pages in one set."
+        case .pdfTooLarge: return "Choose a PDF smaller than 10 MB."
+        case .unreadablePDF: return "Use an unlocked PDF with 1–12 pages. For longer documents, export the pages you need first."
         case .imageFileTooLarge:
             return "This picture is larger than 25 MB. Choose a smaller copy or a screenshot of the page."
         case .unreadableImage:
@@ -303,5 +308,66 @@ struct StudySourcePhotoPicker: UIViewControllerRepresentable {
             prepared = []
             onComplete(result)
         }
+    }
+}
+
+// MARK: - Multiple note files and PDF pages
+
+struct ImportedStudyMaterials {
+    var documents: [StudySourceText] = []
+    var images: [StudySourceImage] = []
+}
+
+enum SourceMaterialImporter {
+    static func read(urls: [URL]) throws -> ImportedStudyMaterials {
+        guard urls.count <= 12 else { throw StudySourceImportError.tooManyFiles }
+        var result = ImportedStudyMaterials()
+        for url in urls {
+            let accessing = url.startAccessingSecurityScopedResource()
+            defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+            let type = try url.resourceValues(forKeys: [.contentTypeKey]).contentType
+            if type?.conforms(to: .image) == true {
+                result.images.append(try StudySourceImageEncoder.prepare(url: url))
+            } else if type?.conforms(to: .pdf) == true {
+                let pdf = try readPDF(url: url)
+                result.documents += pdf.documents
+                result.images += pdf.images
+            } else {
+                result.documents.append(StudySourceText(displayName: url.lastPathComponent, text: try SourceTextImporter.read(url: url)))
+            }
+            try validate(result)
+        }
+        return result
+    }
+
+    static func validate(_ materials: ImportedStudyMaterials) throws {
+        guard materials.documents.count <= 12 else { throw StudySourceImportError.tooManyFiles }
+        guard materials.images.count <= SourceStudyLimits.maxImages else { throw SourceStudyError.tooManyImages }
+        let text = materials.documents.map(\.text).joined(separator: "\n\n")
+        guard text.count <= SourceStudyLimits.textChars, text.utf8.count <= SourceStudyLimits.textBytes else { throw SourceStudyError.sourceTooLong }
+    }
+
+    private static func readPDF(url: URL) throws -> ImportedStudyMaterials {
+        let data = try StudySourceFileReader.readScoped(url: url, maximumBytes: 10_000_000, sizeError: .pdfTooLarge)
+        guard let document = PDFDocument(data: data), !document.isLocked, (1...12).contains(document.pageCount) else { throw StudySourceImportError.unreadablePDF }
+        var result = ImportedStudyMaterials()
+        for index in 0..<document.pageCount {
+            guard let page = document.page(at: index) else { throw StudySourceImportError.unreadablePDF }
+            if let text = page.string, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                result.documents.append(StudySourceText(displayName: url.lastPathComponent, text: text, pageNumber: index + 1))
+            } else {
+                guard result.images.count < SourceStudyLimits.maxImages else { throw SourceStudyError.tooManyImages }
+                let bounds = page.bounds(for: .mediaBox)
+                guard bounds.width.isFinite, bounds.height.isFinite, bounds.width > 0, bounds.height > 0 else { throw StudySourceImportError.unreadablePDF }
+                let scale = 2_048 / max(bounds.width, bounds.height)
+                let preview = page.thumbnail(of: CGSize(width: bounds.width * scale, height: bounds.height * scale), for: .mediaBox)
+                guard let data = preview.pngData() else { throw StudySourceImportError.unreadablePDF }
+                var image = try StudySourceImageEncoder.prepare(data: data, displayName: "\(url.lastPathComponent) · page \(index + 1)")
+                image.pageNumber = index + 1
+                result.images.append(image)
+            }
+            try validate(result)
+        }
+        return result
     }
 }

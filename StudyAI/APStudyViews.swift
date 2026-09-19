@@ -18,6 +18,9 @@ struct APStudyHomeView: View {
     @State private var generator: APGeneratorRoute?
     @State private var showingTests = false
     @State private var showingSourceImport = false
+    @State private var showingProgress = false
+    @State private var showingCoach = false
+    @State private var showingTestPrep = false
     @State private var topic = ""
     @FocusState private var topicFocused: Bool
     private var course: APStudyCourse { APStudyCatalog.course(id: courseID) ?? APStudyCatalog.biology }
@@ -43,6 +46,11 @@ struct APStudyHomeView: View {
         }
         .sheet(isPresented: $showingSourceImport) {
             SourceStudyView(selection: SourceStudySelection(subject: course.subject, field: course.field, courseID: course.id))
+        }
+        .sheet(isPresented: $showingProgress) { StudyProgressHubView(initialCourseID: course.id) }
+        .sheet(isPresented: $showingCoach) { FreeResponseCoachView(courseID: course.id) }
+        .sheet(isPresented: $showingTestPrep) {
+            SourceStudyView(selection: SourceStudySelection(subject: course.subject, field: course.field, courseID: course.id), prepMode: true)
         }
         .tint(Color(uiColor: AIcademyTheme.cyan))
     }
@@ -95,6 +103,19 @@ struct APStudyHomeView: View {
                     }.font(.subheadline.weight(.bold)).accessibilityIdentifier("ap.importSource")
                     Text("Choose a format next. Carlisle will focus on \(course.shortTitle) reasoning and explanations.")
                         .font(.caption).foregroundColor(.secondary)
+                }.padding(22).background(Color.white, in: RoundedRectangle(cornerRadius: 26))
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("A plan for your next win.").font(.system(.title2, design: .rounded).weight(.bold))
+                    Button { showingProgress = true } label: {
+                        Label("My progress & daily session", systemImage: "chart.bar.fill").frame(maxWidth: .infinity, minHeight: 44)
+                    }.buttonStyle(AIcademyFilledButtonStyle()).accessibilityIdentifier("ap.progress")
+                    Button { showingCoach = true } label: {
+                        Label("Practice with the AP writing coach", systemImage: "pencil.and.outline").frame(maxWidth: .infinity, minHeight: 44)
+                    }.buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("ap.coach")
+                    Button { showingTestPrep = true } label: {
+                        Label("My test is tomorrow", systemImage: "calendar.badge.clock").frame(maxWidth: .infinity, minHeight: 44)
+                    }.font(.headline).accessibilityIdentifier("ap.testTomorrow")
+                    Text("Review the tricky ideas, explain your thinking, or turn class notes into a plan.").font(.caption).foregroundColor(.secondary)
                 }.padding(22).background(Color.white, in: RoundedRectangle(cornerRadius: 26))
                 VStack(alignment: .leading, spacing: 14) {
                     Text("One unit at a time.").font(.system(.title2, design: .rounded).weight(.bold))

@@ -1,4 +1,6 @@
 import XCTest
+import UIKit
+import PDFKit
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
@@ -175,6 +177,64 @@ final class StudySourceImportTests: XCTestCase {
             try FileManager.default.removeItem(at: url)
             XCTAssertThrowsError(try SourceTextImporter.read(url: url)) { error in
                 XCTAssertEqual(error as? StudySourceImportError, .unreadableFile)
+            }
+        }
+    }
+
+    @MainActor func testMultipleTextFilesAndPDFPagesImportWithoutLosingPageNumbers() throws {
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 300, height: 400))
+        let pdf = renderer.pdfData { context in
+            for title in ["Biology membranes", "Biology energy"] {
+                context.beginPage()
+                (title as NSString).draw(at: CGPoint(x: 20, y: 20), withAttributes: [.font: UIFont.systemFont(ofSize: 18)])
+            }
+        }
+        try withFile(data: pdf, name: "private-course.pdf") { pdfURL in
+            try withFile(data: Data("Additional notes about transport.".utf8), name: "extra.txt") { textURL in
+                let imported = try SourceMaterialImporter.read(urls: [pdfURL, textURL])
+                XCTAssertEqual(imported.documents.count, 3)
+                XCTAssertEqual(imported.documents[0].pageNumber, 1)
+                XCTAssertEqual(imported.documents[1].pageNumber, 2)
+                XCTAssertNil(imported.documents[2].pageNumber)
+                XCTAssertTrue(imported.documents[0].text.contains("membranes"))
+                XCTAssertTrue(imported.documents[1].text.contains("energy"))
+                XCTAssertEqual(imported.documents[2].text, "Additional notes about transport.")
+                XCTAssertTrue(imported.images.isEmpty)
+                XCTAssertEqual(try Data(contentsOf: pdfURL), pdf)
+            }
+        }
+    }
+
+    @MainActor func testScannedPDFPageImportsAsBoundedImageWithActualPageNumber() throws {
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 300, height: 400))
+        let pdf = renderer.pdfData { context in
+            context.beginPage()
+            UIColor.blue.setFill()
+            context.cgContext.fill(CGRect(x: 30, y: 30, width: 240, height: 300))
+        }
+        try withFile(data: pdf, name: "diagram.pdf") { url in
+            let imported = try SourceMaterialImporter.read(urls: [url])
+            XCTAssertTrue(imported.documents.isEmpty)
+            let image = try XCTUnwrap(imported.images.first)
+            XCTAssertEqual(image.pageNumber, 1)
+            XCTAssertLessThanOrEqual(image.jpegData.count, SourceStudyLimits.imageBytes)
+            XCTAssertLessThanOrEqual(max(image.pixelWidth, image.pixelHeight), SourceStudyLimits.imageDimension)
+            let evidence = try SourceEvidenceArchive.items(for: StudySourceDraft(images: [image]))
+            XCTAssertEqual(evidence.first?.location.label, "Source picture 1, page 1")
+        }
+    }
+
+    @MainActor func testLongPDFAndCombinedTextLimitsFailWithoutPartialImport() throws {
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let pdf = renderer.pdfData { context in
+            for _ in 0..<13 { context.beginPage() }
+        }
+        try withFile(data: pdf, name: "long.pdf") { url in
+            XCTAssertThrowsError(try SourceMaterialImporter.read(urls: [url]))
+        }
+        try withFile(data: Data(String(repeating: "a", count: 8_000).utf8)) { first in
+            try withFile(data: Data(String(repeating: "b", count: 8_000).utf8)) { second in
+                XCTAssertThrowsError(try SourceMaterialImporter.read(urls: [first, second]))
             }
         }
     }

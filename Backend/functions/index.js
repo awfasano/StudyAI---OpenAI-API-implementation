@@ -1579,6 +1579,13 @@ exports.sharedLibrarySaveCard = onCall(sharedLibraryOptions, sharedLibraries.sav
 exports.sharedLibraryDeleteCard = onCall(sharedLibraryOptions, sharedLibraries.deleteCard);
 exports.sharedLibraryLeave = onCall(sharedLibraryOptions, sharedLibraries.leave);
 exports.sharedLibraryDelete = onCall(sharedLibraryOptions, sharedLibraries.deleteLibrary);
+const sharedPacks = require("./lib/shared-packs")({getDB: () => db, HttpsError});
+exports.sharedPackList = onCall(sharedLibraryOptions, sharedPacks.list);
+exports.sharedPackGet = onCall(sharedLibraryOptions, sharedPacks.get);
+exports.sharedPackSave = onCall(sharedLibraryOptions, sharedPacks.save);
+exports.sharedPackDelete = onCall(sharedLibraryOptions, sharedPacks.remove);
+exports.sharedPackReport = onCall(sharedLibraryOptions, sharedPacks.report);
+exports.sharedPackResolve = onCall(sharedLibraryOptions, sharedPacks.resolve);
 
 module.exports.__testing = {
   normalizeResponseRole,

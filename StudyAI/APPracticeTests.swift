@@ -1,6 +1,6 @@
 import Foundation
 
-struct APTestQuestion: Identifiable, Equatable {
+struct APTestQuestion: Identifiable, Equatable, Codable {
     let id: String
     let unitNumber: Int
     let prompt: String
@@ -9,7 +9,7 @@ struct APTestQuestion: Identifiable, Equatable {
     let explanation: String
 }
 
-struct APPracticeTest: Identifiable, Equatable {
+struct APPracticeTest: Identifiable, Equatable, Codable {
     let id: String
     let title: String
     let courseID: String
@@ -19,7 +19,7 @@ struct APPracticeTest: Identifiable, Equatable {
 
 /// An untimed, explicit-submit round. Results remain unavailable until submission.
 /// Unanswered questions count as missed; empty tests cannot be submitted.
-struct APTestSession {
+struct APTestSession: Codable, Equatable {
     private let originalQuestions: [APTestQuestion]
     private(set) var questions: [APTestQuestion]
     private(set) var currentIndex = 0
@@ -30,6 +30,8 @@ struct APTestSession {
         originalQuestions = test.questions
         questions = test.questions
     }
+
+    func hasOriginalQuestions(of test: APPracticeTest) -> Bool { originalQuestions == test.questions }
 
     var currentQuestion: APTestQuestion? {
         questions.indices.contains(currentIndex) ? questions[currentIndex] : nil

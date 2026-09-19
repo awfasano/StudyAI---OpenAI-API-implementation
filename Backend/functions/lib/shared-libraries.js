@@ -319,7 +319,8 @@ module.exports = function sharedLibraries({
       const library = snapshot.data();
       if (library.ownerUID !== uid) fail("permission-denied", "Only the owner can delete this library.");
       const cards = await tx.get(ref.collection("cards").limit(LIMITS.cardsPerLibrary + 1));
-      if (cards.docs.length > LIMITS.cardsPerLibrary || library.memberUIDs.length > LIMITS.membersPerLibrary) {
+      const packs = await tx.get(ref.collection("packs").limit(101));
+      if (cards.docs.length > LIMITS.cardsPerLibrary || packs.docs.length > 100 || library.memberUIDs.length > LIMITS.membersPerLibrary) {
         fail("failed-precondition", "This library needs support before it can be deleted.");
       }
       const membershipRefs = library.memberUIDs.map((id) => db.collection("sharedLibraryMemberships").doc(id));
@@ -331,6 +332,7 @@ module.exports = function sharedLibraries({
         else tx.delete(membership.ref);
       }
       for (const card of cards.docs) tx.delete(card.ref);
+      for (const pack of packs.docs) tx.delete(pack.ref);
       tx.delete(db.collection("sharedLibraryInvites").doc(hash(library.inviteCode)));
       tx.delete(ref);
       return {deleted: true};

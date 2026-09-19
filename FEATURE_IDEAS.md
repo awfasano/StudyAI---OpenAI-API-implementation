@@ -1,6 +1,6 @@
 # StudyAI: features to test with AP students
 
-These are product hypotheses, not findings from interviews or usage data. The strongest direction is a short loop: bring class material, practice, understand a mistake, then know what to do next.
+The seven requested priorities now have working local implementations; see [STUDY_FEATURES.md](STUDY_FEATURES.md) for current behavior and remaining limits. Teach-it-back remains a future idea. The rationale below records product hypotheses, not findings from interviews or usage data. The strongest direction is a short loop: bring class material, practice, understand a mistake, then know what to do next.
 
 | Priority | Feature | What the student gets | First useful version |
 | --- | --- | --- | --- |
@@ -21,6 +21,6 @@ Let progress decorate Carlisle's study space, unlock course-themed stickers, or 
 
 ## What to build first
 
-Start by persisting quiz attempts and missed questions. Today, generated sets can be saved, but scores and answers are session-only. That foundation makes weak-spot review and a useful daily plan possible. Then pilot free-response feedback for one course before expanding across AP subjects.
+The saved-progress foundation, weak-spot reviews, daily sessions, and initial coach are now implemented. The next product step is to test the connected flows with students and refine the feedback and scheduling based on actual use before expanding the course catalog.
 
 Validate with a small group of students: watch them bring material from a real class, finish a session, and return later. Ask what they expected to happen next and which screen they would open the night before a unit test. Measure completed sessions, return visits, and whether students can correct their earlier mistakes; treat feature votes as supporting evidence, not proof of usefulness.

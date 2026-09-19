@@ -3,6 +3,7 @@ import SwiftUI
 struct APPracticeTestLibraryView: View {
     @State private var courseID: String
     @State private var selectedTest: APPracticeTest?
+    @State private var showingProgress = false
 
     init(initialCourseID: String = "all") {
         _courseID = State(initialValue: initialCourseID)
@@ -20,6 +21,9 @@ struct APPracticeTestLibraryView: View {
                 Text("Put it to the test.").font(.system(.largeTitle, design: .rounded).weight(.heavy))
                 Text("Short AP practice tests. Choose your answers, check your reasoning, and give the tricky ones another go.")
                     .font(.subheadline).foregroundColor(.secondary)
+                Button { showingProgress = true } label: {
+                    Label("My progress & daily review", systemImage: "chart.bar.fill").frame(maxWidth: .infinity, minHeight: 44)
+                }.buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("tests.progress")
                 Picker("AP course", selection: $courseID) {
                     Text("All AP courses").tag("all")
                     ForEach(APStudyCatalog.courses) { Text($0.title).tag($0.id) }
@@ -49,22 +53,43 @@ struct APPracticeTestLibraryView: View {
         }.background(AIcademySwiftUIBackground())
             .foregroundColor(Color(uiColor: AIcademyTheme.ink)).tint(Color(uiColor: AIcademyTheme.cyan))
             .sheet(item: $selectedTest) { test in APPracticeTestView(test: test) }
+            .sheet(isPresented: $showingProgress) { StudyProgressHubView(initialCourseID: courseID == "all" ? "ap-biology" : courseID) }
     }
 }
 
-struct APPracticeTestView: View {
+@MainActor struct APPracticeTestView: View {
     @Environment(\.dismiss) private var dismiss
     let test: APPracticeTest
     private let sourceNotice: String?
+    private let sourceStudySet: ImportedStudySet?
+    private let sourceArchive: SourceEvidenceArchive?
+    @ObservedObject private var progress: StudyProgressStore
+    private let accountRevision: Int
+    @State private var attemptID: UUID
     @State private var session: APTestSession
     @State private var confirmSubmit = false
     @State private var confirmExit = false
     @State private var chat: StudyMaterialContext?
 
-    init(test: APPracticeTest, sourceNotice: String? = nil) {
+    init(test: APPracticeTest, sourceNotice: String? = nil, sourceStudySet: ImportedStudySet? = nil, sourceArchive: SourceEvidenceArchive? = nil, resumeCompletedRound: Bool = true, progress: StudyProgressStore? = nil) {
         self.test = test
         self.sourceNotice = sourceNotice
-        _session = State(initialValue: APTestSession(test: test))
+        self.sourceArchive = sourceArchive
+        let store = progress ?? StudyProgressStore.shared
+        _progress = ObservedObject(wrappedValue: store)
+        accountRevision = store.accountRevision
+        let existing = store.savedRound(for: test)
+        let saved = existing?.session.isSubmitted == true && !resumeCompletedRound ? nil : existing
+        self.sourceStudySet = sourceStudySet ?? saved?.sourceStudySet
+        _session = State(initialValue: saved?.session ?? APTestSession(test: test))
+        _attemptID = State(initialValue: saved?.attemptID ?? UUID())
+    }
+
+    private func saveProgress() {
+        guard accountRevision == progress.accountRevision else { return }
+        let round = SavedStudyRound(test: test, session: session, attemptID: attemptID, updatedAt: Date(), sourceStudySet: sourceStudySet)
+        if session.isSubmitted { _ = progress.complete(round) }
+        else { _ = progress.saveRound(round) }
     }
 
     var body: some View {
@@ -73,6 +98,9 @@ struct APPracticeTestView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
                         Color.clear.frame(height: 1).id("test-top")
+                        if let error = progress.errorMessage {
+                            Text(error).font(.footnote).foregroundColor(.secondary).accessibilityIdentifier("test.saveStatus")
+                        }
                         if session.isSubmitted { results }
                         else if let question = session.currentQuestion { questionContent(question) }
                         else { Text("This test has no questions yet.").font(.headline) }
@@ -103,8 +131,12 @@ struct APPracticeTestView: View {
         .alert("Leave this test?", isPresented: $confirmExit) {
             Button("Keep working", role: .cancel) {}
             Button("Leave test", role: .destructive) { dismiss() }
-        } message: { Text("This unfinished round is not saved. Stay here to keep your answers.") }
+        } message: { Text(progress.savedRound(for: test)?.session == session ? "Your answers are saved on this device. Resume from My progress when you are ready." : "Your latest answers could not be saved. Keep working to retain this round, or leave without these latest changes.") }
         .sheet(item: $chat) { material in MaterialChatView(context: material) }
+        .onAppear { saveProgress() }
+        .onChange(of: session) { _ in saveProgress() }
+        .onChange(of: progress.accountRevision) { _ in dismiss() }
+
     }
 
     private func questionContent(_ question: APTestQuestion) -> some View {
@@ -169,7 +201,7 @@ struct APPracticeTestView: View {
             } label: { Label("Talk through my results", systemImage: "bubble.left.and.bubble.right.fill").frame(maxWidth: .infinity) }
                 .buttonStyle(AIcademyFilledButtonStyle()).accessibilityIdentifier("test.chatResults")
             if !session.missedQuestions.isEmpty {
-                Button { _ = session.retakeMissed() } label: { Label("Retry \(session.missedQuestions.count) missed questions", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity) }
+                Button { attemptID = UUID(); _ = session.retakeMissed() } label: { Label("Retry \(session.missedQuestions.count) missed questions", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity) }
                     .buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("test.retryMissed")
             }
             Text("Check the why.").font(.system(.title2, design: .rounded).weight(.bold))
@@ -184,14 +216,17 @@ struct APPracticeTestView: View {
                     Text("Your answer: \(selected.flatMap { question.options.indices.contains($0) ? "\(String(UnicodeScalar(65 + $0)!)). \(question.options[$0])" : nil } ?? "Not answered")").font(.subheadline).foregroundColor(.secondary)
                     Text("Correct answer: \(String(UnicodeScalar(65 + question.correctOptionIndex)!)). \(question.options[question.correctOptionIndex])").font(.subheadline.weight(.semibold))
                     Text(question.explanation).font(.body).fixedSize(horizontal: false, vertical: true)
+                    if let sourceStudySet, let index = sourceStudySet.practiceTest.questions.firstIndex(where: { $0.id == question.id }), sourceStudySet.questions.indices.contains(index) {
+                        SourceEvidenceLinks(references: sourceStudySet.questions[index].sourceReferences ?? [], studySet: sourceStudySet, archive: sourceArchive)
+                    }
                     Button {
                         chat = .testReview(test: test, questions: [question], selectedAnswers: session.selectedAnswers)
                     } label: { Label("Ask Carlisle about this", systemImage: "sparkles") }
                         .frame(minHeight: 44)
                 }.padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 24))
             }
-            Button("Retake full test") { session.reset() }.frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("test.restart")
-            Text(sourceNotice ?? "This is an original practice mini-test, not an official AP exam or predicted exam score. Your results stay in this session.")
+            Button("Retake full test") { attemptID = UUID(); session.reset() }.frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("test.restart")
+            Text(sourceNotice ?? "This is an original practice mini-test, not an official AP exam or predicted exam score. Your results and missed questions are saved in My progress.")
                 .font(.footnote).foregroundColor(.secondary)
         }
     }

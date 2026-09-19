@@ -13,7 +13,7 @@ struct SharedLibrariesView: View {
                         .foregroundColor(Color(uiColor: AIcademyTheme.cyan))
                     Text("Your study crew.")
                         .font(.system(.largeTitle, design: .rounded).weight(.heavy))
-                    Text("Build a card library with classmates. Only people who join with your invite can open it.")
+                    Text("Build a library of cards and study packs with classmates. Only people who join with your invite can open it.")
                         .font(.subheadline).foregroundColor(.secondary)
                     if store.isSignedIn {
                         HStack {
@@ -150,6 +150,10 @@ private struct SharedLibraryDetailView: View {
                     } label: { Label("Practice this library", systemImage: "play.fill").frame(maxWidth: .infinity) }
                         .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
                         .disabled(store.cards.isEmpty || store.isBusy)
+                    NavigationLink {
+                        SharedStudyPacksView(libraryID: libraryID, courseID: library.courseID)
+                    } label: { Label("Class study packs", systemImage: "books.vertical").frame(maxWidth: .infinity, minHeight: 44) }
+                        .buttonStyle(AIcademyOutlineButtonStyle()).disabled(store.isBusy).accessibilityIdentifier("shared.packs")
                     Button {
                         chat = .cards(store.cards.map(\.practiceCard), title: library.title, sourceLabel: library.courseTitle + " · Classmate library")
                     } label: { Label("Chat with this material", systemImage: "bubble.left.and.bubble.right.fill").frame(maxWidth: .infinity) }
@@ -217,7 +221,7 @@ private struct SharedLibraryDetailView: View {
             Button(store.library?.isOwner == true ? "Delete library" : "Leave library", role: .destructive) {
                 if let library = store.library { Task { if await store.removeMembership(library) { dismiss() } } }
             }
-        } message: { Text(store.library?.isOwner == true ? "All shared cards and access for every member will be removed." : "You’ll need an invite to join again. Cards you contributed stay in the library.") }
+        } message: { Text(store.library?.isOwner == true ? "All shared cards, study packs, feedback, and access for every member will be removed." : "You’ll need an invite to join again. Cards and packs you contributed stay in the library.") }
         .onChange(of: store.accountRevision) { _ in
             // These routes hold value snapshots, separate from the store's
             // cleared data. They must not survive a change of account.

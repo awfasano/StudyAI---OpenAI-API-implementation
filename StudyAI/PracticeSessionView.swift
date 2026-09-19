@@ -1,6 +1,7 @@
 import SwiftUI
+import CryptoKit
 
-struct StudyPracticeCard: Identifiable, Equatable {
+struct StudyPracticeCard: Identifiable, Codable, Equatable {
     let id: String
     let question: String
     let answer: String
@@ -51,8 +52,8 @@ struct StudyPracticeCard: Identifiable, Equatable {
 
 /// One self-rated practice round. Retrying starts a new round containing only
 /// that round's missed cards, so the count and progress always share a denominator.
-struct StudyPracticeSession {
-    enum Rating {
+struct StudyPracticeSession: Codable, Equatable {
+    enum Rating: String, Codable {
         case reviewAgain
         case gotIt
     }
@@ -117,21 +118,100 @@ struct StudyPracticeSession {
         missedCards = []
         isAnswerRevealed = false
     }
+
+    static func checkpointID(cards: [StudyPracticeCard], title: String) -> String {
+        struct DeckIdentity: Encodable { let title: String; let cards: [StudyPracticeCard] }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        // These string-only values always encode successfully.
+        let data = (try? encoder.encode(DeckIdentity(title: title, cards: cards))) ?? Data()
+        return "flashcards-" + SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    func checkpoint(title: String) -> StudyPracticeCheckpoint {
+        StudyPracticeCheckpoint(deckID: Self.checkpointID(cards: originalCards, title: title),
+            cardIDs: cards.map(\.id), currentIndex: currentIndex, rememberedCount: rememberedCount,
+            missedIDs: missedCards.map(\.id), isAnswerRevealed: isAnswerRevealed, roundNumber: roundNumber)
+    }
+
+    static func restore(_ checkpoint: StudyPracticeCheckpoint, cards expected: [StudyPracticeCard], title: String) -> StudyPracticeSession? {
+        guard checkpoint.schemaVersion == 1, checkpoint.deckID == checkpointID(cards: expected, title: title),
+              expected.count <= 500, Set(expected.map(\.id)).count == expected.count else { return nil }
+        let byID = Dictionary(uniqueKeysWithValues: expected.map { ($0.id, $0) })
+        var restored = StudyPracticeSession(cards: expected)
+        restored.cards = checkpoint.cardIDs.compactMap { byID[$0] }
+        restored.missedCards = checkpoint.missedIDs.compactMap { byID[$0] }
+        guard restored.cards.count == checkpoint.cardIDs.count, restored.missedCards.count == checkpoint.missedIDs.count else { return nil }
+        restored.currentIndex = checkpoint.currentIndex
+        restored.rememberedCount = checkpoint.rememberedCount
+        restored.isAnswerRevealed = checkpoint.isAnswerRevealed
+        restored.roundNumber = checkpoint.roundNumber
+        return restored.isValid(originalCards: expected) ? restored : nil
+    }
+
+    /// Check persisted state before it reaches progress geometry, array lookup,
+    /// or rating controls. A review round is an ordered subset of the deck.
+    func isValid(originalCards expected: [StudyPracticeCard]) -> Bool {
+        guard originalCards == expected, originalCards.count <= 500,
+              Set(originalCards.map(\.id)).count == originalCards.count,
+              originalCards.allSatisfy({ !$0.id.isEmpty && $0.id.count <= 200 && !$0.question.isEmpty && !$0.answer.isEmpty
+                  && $0.question.utf8.count <= 16_000 && $0.answer.utf8.count <= 40_000 }),
+              (1...1_000_000).contains(roundNumber), currentIndex >= 0, currentIndex <= cards.count,
+              rememberedCount >= 0, rememberedCount <= currentIndex,
+              missedCards.count == currentIndex - rememberedCount,
+              !isAnswerRevealed || currentIndex < cards.count,
+              roundNumber != 1 || cards == originalCards,
+              roundNumber == 1 || !cards.isEmpty else { return false }
+        func orderedSubset(_ subset: [StudyPracticeCard], of collection: [StudyPracticeCard]) -> Bool {
+            var lastIndex = -1
+            for card in subset {
+                guard let index = collection.firstIndex(of: card), index > lastIndex else { return false }
+                lastIndex = index
+            }
+            return true
+        }
+        return orderedSubset(cards, of: originalCards) && orderedSubset(missedCards, of: Array(cards.prefix(currentIndex)))
+    }
+}
+
+/// Compact checkpoints reuse the current deck's content; remote state cannot
+/// substitute an answer or inflate the deck with copied card text.
+struct StudyPracticeCheckpoint: Codable, Equatable {
+    var schemaVersion = 1
+    let deckID: String
+    let cardIDs: [String]
+    let currentIndex: Int
+    let rememberedCount: Int
+    let missedIDs: [String]
+    let isAnswerRevealed: Bool
+    let roundNumber: Int
 }
 
 /// Present as a sheet or fullScreenCover; this view owns its navigation and close control.
-struct StudyPracticeSessionView: View {
+@MainActor struct StudyPracticeSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var session: StudyPracticeSession
     @State private var chat: StudyMaterialContext?
+    @ObservedObject private var progressStore: StudyProgressStore
+    @State private var hasInteracted = false
+    @State private var checkpointSaveFailed = false
+    private let accountRevision: Int
+    private let originalCards: [StudyPracticeCard]
+    private let checkpointID: String
     private let title: String
     private let subtitle: String
     private let usesDetailedCards: Bool
 
-    init(cards: [StudyPracticeCard] = StudyPracticeCard.biologySample, title: String = "Biology sample", subtitle: String = "Cell biology · available offline") {
-        _session = State(initialValue: StudyPracticeSession(cards: cards))
+    init(cards: [StudyPracticeCard] = StudyPracticeCard.biologySample, title: String = "Biology sample", subtitle: String = "Cell biology · available offline", progress: StudyProgressStore? = nil) {
+        let store = progress ?? StudyProgressStore.shared
+        _progressStore = ObservedObject(wrappedValue: store)
+        accountRevision = store.accountRevision
+        originalCards = cards
+        checkpointID = StudyPracticeSession.checkpointID(cards: cards, title: title)
+        let saved = store.checkpoint(id: checkpointID, as: StudyPracticeCheckpoint.self)
+        _session = State(initialValue: saved.flatMap { StudyPracticeSession.restore($0, cards: cards, title: title) } ?? StudyPracticeSession(cards: cards))
         self.title = title
         self.subtitle = subtitle
         usesDetailedCards = cards.contains { $0.question.count > 140 || $0.answer.count > 300 }
@@ -151,6 +231,12 @@ struct StudyPracticeSessionView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
+                    if checkpointSaveFailed {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("This round couldn't be saved. Try again before closing to keep your place.").font(.footnote)
+                            Button("Retry saving") { saveProgress() }.frame(minHeight: 44)
+                        }.accessibilityIdentifier("practice.saveError")
+                    }
                     if session.isComplete {
                         completionContent
                     } else if let card = session.currentCard {
@@ -189,6 +275,13 @@ struct StudyPracticeSessionView: View {
         .navigationViewStyle(.stack)
         .sheet(item: $chat) { MaterialChatView(context: $0) }
         .tint(teal)
+        .onAppear { restoreArrivingCheckpoint() }
+        .onChange(of: progressStore.checkpointRevision) { _ in restoreArrivingCheckpoint() }
+        .onChange(of: progressStore.accountRevision) { _ in
+            session = StudyPracticeSession(cards: [])
+            chat = nil
+            dismiss()
+        }
         .onChange(of: session.currentIndex) { _ in
             accessibilityFocus = session.isComplete ? .summary : .card
         }
@@ -296,7 +389,7 @@ struct StudyPracticeSessionView: View {
         VStack(spacing: 12) {
             if session.isAnswerRevealed {
                 Button {
-                    session.rate(.gotIt, for: card.id)
+                    updateSession { $0.rate(.gotIt, for: card.id) }
                 } label: {
                     actionLabel("Got it", icon: "checkmark", prominent: true)
                 }
@@ -305,7 +398,7 @@ struct StudyPracticeSessionView: View {
                 .accessibilityIdentifier("practice.gotIt")
 
                 Button {
-                    session.rate(.reviewAgain, for: card.id)
+                    updateSession { $0.rate(.reviewAgain, for: card.id) }
                 } label: {
                     actionLabel("Review again", icon: "arrow.counterclockwise", prominent: false)
                 }
@@ -399,7 +492,7 @@ struct StudyPracticeSessionView: View {
             VStack(spacing: 12) {
                 if !session.missedCards.isEmpty {
                     Button {
-                        session.retryMissedCards()
+                        updateSession { $0.retryMissedCards() }
                     } label: {
                         actionLabel("Practice \(session.missedCards.count) again", icon: "arrow.counterclockwise", prominent: true)
                     }
@@ -408,7 +501,7 @@ struct StudyPracticeSessionView: View {
                 }
 
                 Button {
-                    session.restart()
+                    updateSession { $0.restart() }
                 } label: {
                     actionLabel("Restart deck", icon: "rectangle.stack", prominent: session.missedCards.isEmpty)
                 }
@@ -493,9 +586,37 @@ struct StudyPracticeSessionView: View {
 
     private func revealAnswer() {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.16)) {
-            session.revealAnswer()
+            updateSession { $0.revealAnswer() }
         }
         accessibilityFocus = .card
+    }
+
+    private func updateSession(_ change: (inout StudyPracticeSession) -> Void) {
+        guard accountRevision == progressStore.accountRevision else { return }
+        var updated = session
+        change(&updated)
+        guard updated != session else { return }
+        hasInteracted = true
+        session = updated
+        saveProgress()
+    }
+
+    private func saveProgress() {
+        guard accountRevision == progressStore.accountRevision,
+              session.isValid(originalCards: originalCards) else { return }
+        checkpointSaveFailed = !progressStore.saveCheckpoint(session.checkpoint(title: title), id: checkpointID)
+    }
+
+    private func restoreArrivingCheckpoint() {
+        guard accountRevision == progressStore.accountRevision else {
+            session = StudyPracticeSession(cards: []); chat = nil; dismiss(); return
+        }
+        // A later cloud fetch can resume an untouched screen, but cannot move
+        // the student away from a card they have begun working on locally.
+        guard !hasInteracted,
+              let checkpoint = progressStore.checkpoint(id: checkpointID, as: StudyPracticeCheckpoint.self),
+              let restored = StudyPracticeSession.restore(checkpoint, cards: originalCards, title: title) else { return }
+        session = restored
     }
 }
 

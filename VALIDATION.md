@@ -93,3 +93,25 @@ The new changes pass **98 native unit tests and seven targeted UI flows** across
 The build succeeds. Inspected screenshots are `Preview/source-quiz-count-preview.png`, `Preview/source-twenty-questions-preview.png`, `Preview/source-question-six-preview.png`, and `Preview/ap-generator-longer-quiz.png`. The source-set screenshots use clearly labeled fixed local content. Patch whitespace checks pass.
 
 These runs did not call live AI or save to a production account. Longer output quality, real authenticated history round trips, and the existing release gaps still require validation. The backend was unchanged in this update; its previously recorded test results are not a new run. `FEATURE_IDEAS.md` records proposed features, not implemented behavior or evidence of student demand.
+
+## Seven connected study features — verified update
+
+The current native code passes **163 unit tests**, with no failures or skips, in `artifacts/SevenFeaturesUnitsVerifiedQA.xcresult`. **All 21 UI flows** have passed across `artifacts/SevenFeaturesQA.xcresult` and `artifacts/SevenFeaturesFinalQA.xcresult`, including the existing regression coverage and six new flows.
+
+Both Debug and Release simulator builds succeed. The Release check compiles without the Debug preview routes, for arm64 and x86_64, with signing disabled; it is not an App Store archive. Its log is `build_sim_2026-09-19T21-39-35-938Z_pid74019_53c58e10.log` in the XcodeBuildMCP workspace logs. Eleven reported warnings concern existing deprecated APIs and unused values outside the new feature code. Patch whitespace checks pass.
+
+The first broad run passed 160 unit tests and 18 of 20 UI flows. The pack editor gained an explicit keyboard-dismiss action so publishing remains accessible; the source-evidence test was corrected to expand the explanation before tapping its source link. Both flows passed in the final targeted run, together with the new AP-home navigation flow and another full quiz-resume/weak-spot check. Three further unit checks covered stale account events and pack feedback. One flashcard persistence fixture initially delivered an authentication callback before changing its simulated current user; correcting that order produced the clean 163-test run. Application code correctly rejects callbacks for an account that is no longer current.
+
+Coverage added in this update includes:
+
+- Persisting quiz answers and position across app relaunch; deduplicated attempts; weak-spot review, later-correct resolution, unanswered questions, and a small daily study mix.
+- Account-separated disk files, offline sets, flashcard checkpoints, queued synchronization, failed-write rollback, stale-account reply rejection, changes during uploads, conflict validation, and malformed cloud records. Sync tests use injected clients; real two-device behavior remains a release check.
+- Coach request bounds, course criteria, exact evidence-quote validation, failed-request draft retention, hints/revision attempts, and local persistence. The UI preview intentionally fails its first request to verify retry and draft preservation.
+- Combined text/PDF/image imports, source IDs and paragraph references, matching text excerpts, safe saved-set encoding, bounded test-prep plans, retained source inspection, and downloaded material reopened with its completed plan blocks after app relaunch.
+- Shared pack schema, permissions, editor/retry behavior, report targets, and stale report handling. The in-memory UI flow contributes notes, opens a practice quiz, flags content, and records a resolution.
+
+Backend checks pass **34 unit tests** and **12 real emulator integration scenarios** (13 TAP tests counting the enclosing suite). The isolated run uses real Auth tokens, Firestore transactions, security rules, and exported callable handlers. It verifies membership, concurrent pack edits, stable retries, private report visibility, stale resolution rejection, delayed report retries, deletion cleanup, direct pack-access denial, and owner-only progress access. Log: `artifacts/shared-library-emulator/packs-integration-runner.log`. Fixture accounts/documents were removed and the emulators stopped; no production services were changed.
+
+Inspected screenshots are `Preview/ap-study-tools.png`, `Preview/daily-study-session.png`, `Preview/weak-spot-review.png`, `Preview/ap-free-response-coach-preview.png`, `Preview/test-tomorrow-plan-preview.png`, `Preview/source-linked-explanation-preview.png`, and `Preview/shared-study-pack-preview.png`. Preview images use clearly labeled injected content, not live AI output or shared cloud data.
+
+These results establish the covered local behavior. New shared-pack callables remain undeployed. Live AI quality, authenticated history round trips, real two-device synchronization, purchases/entitlements/quotas, account-data cleanup, AI request deduplication, and physical iPhone/iPad validation remain release work. Coach history is device-only; original source retention is opt-in and device-only. See `STUDY_FEATURES.md` for storage limits and current behavior.

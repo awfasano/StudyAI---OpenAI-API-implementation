@@ -365,6 +365,7 @@ struct AIcademyLoadingView: View {
 
 struct AIcademyAuthRootView: View {
     @State private var showingSample = false
+    @State private var showingAPLibrary = false
 
     var body: some View {
         NavigationView {
@@ -387,14 +388,14 @@ struct AIcademyAuthRootView: View {
 
                         VStack(alignment: .leading, spacing: 16) {
                             HStack(alignment: .center, spacing: 12) {
-                                Text("Big ideas.\nLittle study wins.")
+                                Text("Big AP goals.\nLittle study wins.")
                                     .font(.system(.largeTitle, design: .rounded).weight(.heavy))
                                     .fixedSize(horizontal: false, vertical: true)
                                     .accessibilityAddTraits(.isHeader)
                                 Spacer(minLength: 0)
                                 StudyBuddyBadge(size: 100)
                             }
-                            Text("Meet Carlisle, your study sidekick. Flip a few cards, tackle a tricky topic, and find your next “got it!” moment.")
+                            Text("Meet Carlisle, your AP study sidekick. Practice your reasoning, tackle a tricky unit, and build a library with your classmates.")
                                 .font(.body).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -427,6 +428,12 @@ struct AIcademyAuthRootView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 24))
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color(uiColor: AIcademyTheme.border)))
 
+                        Button { showingAPLibrary = true } label: {
+                            Label("Explore AP starter decks", systemImage: "graduationcap.fill").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(AIcademyOutlineButtonStyle())
+                        .accessibilityIdentifier("exploreAPLibrary")
+
                         VStack(spacing: 14) {
                             NavigationLink { AIcademySignUpView() } label: {
                                 Text("Create a free account").frame(maxWidth: .infinity)
@@ -451,6 +458,13 @@ struct AIcademyAuthRootView: View {
             .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
             .navigationBarHidden(true)
             .sheet(isPresented: $showingSample) { StudyPracticeSessionView() }
+            .sheet(isPresented: $showingAPLibrary) {
+                NavigationView {
+                    APStarterLibraryView()
+                        .navigationTitle("AP library").navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingAPLibrary = false } } }
+                }.navigationViewStyle(.stack)
+            }
         }
         .navigationViewStyle(.stack)
         .tint(Color(uiColor: AIcademyTheme.cyan))
@@ -775,8 +789,8 @@ struct AIcademyMainShellView: View {
 
     @ViewBuilder private var selectedContent: some View {
         switch selectedTab {
-        case .study: AIcademyStudyHubView()
-        case .history: AIcademyHistoryHubView()
+        case .study: APStudyHomeView()
+        case .history: APLibraryHubView()
         case .profile: AIcademyProfileHubView()
         }
     }
@@ -1152,9 +1166,9 @@ enum AIcademyShellTab: Hashable {
     var title: String {
         switch self {
         case .study:
-            return "Study Workspace"
+            return "AP Study"
         case .history:
-            return "Past Questions"
+            return "Study Libraries"
         case .profile:
             return "Profile"
         }
@@ -1163,9 +1177,9 @@ enum AIcademyShellTab: Hashable {
     var subtitle: String {
         switch self {
         case .study:
-            return "Choose a subject, generate study material, and keep Carlisle close by."
+            return "Practice your AP course, one study win at a time."
         case .history:
-            return "Reopen saved material, review old work, and continue where you left off."
+            return "AP starter decks, classmate libraries, and your saved work."
         case .profile:
             return "Manage your account, Premium access, and support links in one place."
         }
@@ -1176,7 +1190,7 @@ enum AIcademyShellTab: Hashable {
         case .study:
             return "books.vertical.fill"
         case .history:
-            return "clock.arrow.circlepath"
+            return "books.vertical"
         case .profile:
             return "person.crop.circle.fill"
         }

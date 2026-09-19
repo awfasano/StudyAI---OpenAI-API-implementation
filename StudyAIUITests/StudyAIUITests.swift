@@ -52,6 +52,7 @@ final class StudyAIUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--preview-study-shell"]
         app.launch()
+        tap(app.buttons["All subjects"], in: app)
         let topic = app.textFields["studyTopic"]
         XCTAssertTrue(topic.waitForExistence(timeout: 15))
         screenshot(app, name: "Study home")
@@ -69,6 +70,59 @@ final class StudyAIUITests: XCTestCase {
         tap(app.buttons["signInLink"], in: app)
         tap(app.buttons["Sign In"].firstMatch, in: app)
         XCTAssertTrue(app.staticTexts["Please enter email and password."].waitForExistence(timeout: 5))
+    }
+
+    func testAPStudyRoutesCourseAndTopicIntoGenerator() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        let topic = app.textFields["ap.topic"]
+        XCTAssertTrue(topic.waitForExistence(timeout: 15))
+        screenshot(app, name: "AP study home")
+        // Move a short distance without flinging past the form into the unit list.
+        let scroll = app.scrollViews.firstMatch
+        scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+            .press(forDuration: 0.1, thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        tap(topic, in: app)
+        topic.typeText("Enzyme experiments\n")
+        tap(app.buttons["ap.generate"], in: app)
+        XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == %@", "Enzyme experiments")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["AP Bio • Fast mode"].exists || app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "AP Bio")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Recall Practice"].exists)
+        screenshot(app, name: "AP generator")
+    }
+
+    func testAPLibrarySearchAndOfflinePracticeWithoutSignIn() {
+        let app = XCUIApplication()
+        app.launch()
+        tap(app.buttons["exploreAPLibrary"], in: app)
+        let search = app.textFields["library.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        screenshot(app, name: "AP starter library")
+        search.tap()
+        search.typeText("Calculus\n")
+        XCTAssertTrue(app.buttons["library.ap-calculus-ab"].exists)
+        XCTAssertFalse(app.buttons["library.ap-biology"].exists)
+        tap(app.buttons["library.ap-calculus-ab"], in: app)
+        tap(app.buttons["library.practice"], in: app)
+        XCTAssertTrue(app.buttons["practice.card"].waitForExistence(timeout: 10))
+        screenshot(app, name: "AP Calculus practice")
+        tap(app.buttons["practice.card"], in: app)
+        tap(app.buttons["practice.gotIt"], in: app)
+        XCTAssertTrue(app.staticTexts["Card 2 of 8"].waitForExistence(timeout: 5))
+    }
+
+    func testClassmateLibraryRequiresSignInAndPreservesMyWork() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        tap(app.buttons["Library"], in: app)
+        tap(app.buttons["Classmates"], in: app)
+        XCTAssertTrue(app.staticTexts["Bring your classmates."].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["shared.create"].exists)
+        screenshot(app, name: "Classmate library sign in")
+        tap(app.buttons["My work"], in: app)
+        XCTAssertTrue(app.staticTexts["Past Questions"].waitForExistence(timeout: 10))
     }
 
     func testSampleAtAccessibilityTextSize() {

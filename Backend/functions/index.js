@@ -1565,6 +1565,21 @@ exports.importPublicDeck = onCall(
     },
 );
 
+// Shared AP libraries are separate from the legacy public-deck features.
+// All access goes through authenticated callables and server-owned membership.
+const sharedLibraries = require("./lib/shared-libraries")({getDB: () => db, HttpsError});
+const sharedLibraryOptions = {
+  region: "us-central1", timeoutSeconds: 30, memory: "256MiB", maxInstances: 10,
+};
+exports.sharedLibraryCreate = onCall(sharedLibraryOptions, sharedLibraries.create);
+exports.sharedLibraryJoin = onCall(sharedLibraryOptions, sharedLibraries.join);
+exports.sharedLibraryList = onCall(sharedLibraryOptions, sharedLibraries.list);
+exports.sharedLibraryGet = onCall(sharedLibraryOptions, sharedLibraries.get);
+exports.sharedLibrarySaveCard = onCall(sharedLibraryOptions, sharedLibraries.saveCard);
+exports.sharedLibraryDeleteCard = onCall(sharedLibraryOptions, sharedLibraries.deleteCard);
+exports.sharedLibraryLeave = onCall(sharedLibraryOptions, sharedLibraries.leave);
+exports.sharedLibraryDelete = onCall(sharedLibraryOptions, sharedLibraries.deleteLibrary);
+
 module.exports.__testing = {
   normalizeResponseRole,
   buildResponseInputContent,

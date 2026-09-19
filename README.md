@@ -8,6 +8,20 @@ Open `StudyAI.xcodeproj` in Xcode, select the **StudyAI** scheme, and run on an 
 
 The welcome screen offers **Try a sample**: an eight-card Biology session that works offline without an account. Sign in to use the existing Firebase-backed generation and saved library. Developer UI previews can launch a Debug build with `--preview-study-shell`; this changes the displayed screen only, supplies no authenticated user, and is unavailable in Release.
 
+## AP study and shared libraries
+
+The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. History**. The original subject tools remain under **All subjects**. AP generation carries the selected course and reasoning goals into the assistant, with concept explanations, recall questions, and free-response practice.
+
+**Library** has three collections:
+
+- **AP starters:** 25 original questions with explanations, course/topic search, unit filters, and offline recall rounds. Also accessible from the welcome screen without an account. These are starter materials, not a complete course or official exam questions. Each course links to its College Board framework.
+- **Classmates:** authenticated libraries with invitation codes, original card contributions, card editing/deletion, practice, member leaving, and owner deletion. Owners can edit every card; other members can edit only their contributions. Sharing uses the system share sheet, with no automatic invitations or messages.
+- **My work:** the existing personal generation history remains available.
+
+The sharing client and Firebase callables are implemented locally; new callables must be deployed to the intended Firebase project before cross-device sharing is available. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
+
+Screenshots: [AP study home](Preview/ap-study-home.png), [AP library](Preview/ap-library.png), [recall practice](Preview/ap-calculus-practice.png), and [AP generator](Preview/ap-generator.png).
+
 ## Changes in this recovery
 
 - Playful rounded typography, lavender/mint/peach accents, Carlisle mascot, and a simpler study setup.
@@ -35,7 +49,7 @@ Backend helper tests do not require credentials or a live Firebase project:
 
 ```sh
 node --check Backend/functions/index.js
-node --test Backend/functions/index.test.js
+node --test Backend/functions/*.test.js
 ```
 
 See `VALIDATION.md` for the completed checks and `RECOVERY.md` for source/archive evidence. Local test logs, simulator screenshots, and result bundles live under ignored `artifacts/`.

@@ -3,8 +3,9 @@
   "description": "Cloud Functions for Firebase",
   "scripts": {
     "lint": "eslint --ignore-pattern node_modules/ index.js",
-    "validate": "node --check index.js",
-    "test": "node --test --test-force-exit index.test.js",
+    "validate": "node --check index.js && node --check lib/shared-libraries.js",
+    "test": "node --test *.test.js",
+    "test:integration": "node --test integration/shared-libraries.emulator.js",
     "serve": "firebase emulators:start --only functions",
     "shell": "firebase functions:shell",
     "start": "npm run shell",

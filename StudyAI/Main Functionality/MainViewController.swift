@@ -15,6 +15,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     private let heroTag = 9_201
     private let resultsCardTag = 9_202
     var initialTopic = ""
+    var apCourse: APStudyCourse?
     private var isGenerating = false
     private var generatedContent = ""
     private let topicCharacterLimit = 200
@@ -195,7 +196,14 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             return
         }
         
-        let preferredOrder = ["Explain Concept", "5 Flashcards", "5 Multiple Choice", "10 Multiple Choice", "Practice Problems", "Step-by-Step Guide", "Detailed Solution", "Vocab List (20 Words)", "Essay Topics", "Essay Outline", "Free Response + Essay", "Short Essay Examples"]
+        if apCourse != nil {
+            useDictionary = [
+                "Explain Concept": ["Explain the key idea, connect it to a concrete example, and end with a question that checks understanding of "],
+                "Recall Practice": ["Write five original retrieval questions, followed by a separate answer section with reasoning, about "],
+                "Free-response Practice": ["Write two original short free-response practice prompts, followed by worked explanations and a self-check list, about "]
+            ]
+        }
+        let preferredOrder = ["Explain Concept", "Recall Practice", "Free-response Practice", "5 Flashcards", "5 Multiple Choice", "10 Multiple Choice", "Practice Problems", "Step-by-Step Guide", "Detailed Solution", "Vocab List (20 Words)", "Essay Topics", "Essay Outline", "Free Response + Essay", "Short Essay Examples"]
         keys = preferredOrder.filter { useDictionary[$0] != nil }
         keys += useDictionary.keys.filter { !keys.contains($0) }.sorted()
         collectionView.dataSource = self
@@ -398,7 +406,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     func executeOpenAICall(str: String, system: String, maxTokens: Int) {
         let userID = Auth.auth().currentUser?.uid
         let topic = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let questionType = questionTypesForDatabse ?? ""
+        let questionType = [apCourse?.title, questionTypesForDatabse].compactMap { $0 }.joined(separator: " · ")
         let data: [String: Any] = ["message": str, "model": gptType, "max_tokens": maxTokens, "system": system]
         let indicator = Indicator()
         indicator.alert.title = "Creating your study material..."
@@ -421,7 +429,10 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                 self.textStackView.isHidden = false
                 self.stackViewHgt.constant = 350
                 let documentType: String
-                if str.contains("Write five multiple choice questions about") || str.contains("flashcards") {
+                if self.apCourse != nil {
+                    documentType = "txt"
+                    self.createTextField(content: content)
+                } else if str.contains("Write five multiple choice questions about") || str.contains("flashcards") {
                     documentType = "html"
                     self.createHTML(content: content)
                 } else if str.contains("MathJax") {
@@ -597,6 +608,11 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                     systemString = " "
                 }
                 
+                if let course = apCourse {
+                    systemString = course.generatorContext + " Use readable plain text with Unicode math symbols when needed, no HTML or LaTeX. Separate questions from answers. Never claim these are official exam questions or assign an official exam score."
+                    str = "For \(course.title): " + str
+                    question = str
+                }
                 makeCallToOpenAI(str: str, system: systemString)
 
         }
@@ -852,12 +868,12 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         let subtitle = UILabel()
         subtitle.translatesAutoresizingMaskIntoConstraints = false
         subtitle.numberOfLines = 0
-        subtitle.text = "Choose how you want to practice. Carlisle will take it from here."
+        subtitle.text = apCourse == nil ? "Choose how you want to practice. Carlisle will take it from here." : "Original AP practice. Explain your reasoning, then check your understanding."
         AIcademyTheme.styleSubtitle(subtitle, size: 15)
 
         let pill = UILabel()
         pill.translatesAutoresizingMaskIntoConstraints = false
-        pill.text = " \(subject ?? "Study") • \(gptType == "gpt-4o-mini" ? "Fast mode" : "Deep mode") "
+        pill.text = " \(apCourse?.shortTitle ?? subject ?? "Study") • \(gptType == "gpt-4o-mini" ? "Fast mode" : "Deep mode") "
         pill.font = .systemFont(ofSize: 12, weight: .bold)
         pill.textColor = AIcademyTheme.ink
         pill.backgroundColor = (uiColor ?? AIcademyTheme.yellow).withAlphaComponent(0.2)

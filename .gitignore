@@ -8,3 +8,5 @@ artifacts/
 Backend/functions/node_modules/
 Backend/**/firebase-debug*.log
 Backend/**/pglite-debug.log
+firebase-debug*.log
+firestore-debug*.log

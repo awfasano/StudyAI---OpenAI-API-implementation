@@ -17,6 +17,21 @@ service cloud.firestore {
       }
     }
 
+    // Invite-only shared libraries, cards, invitation lookup, membership indexes,
+    // and rate limits are server-owned. Callable functions enforce membership.
+    match /sharedLibraries/{document=**} {
+      allow read, write: if false;
+    }
+    match /sharedLibraryInvites/{document=**} {
+      allow read, write: if false;
+    }
+    match /sharedLibraryMemberships/{document=**} {
+      allow read, write: if false;
+    }
+    match /sharedLibraryUsage/{document=**} {
+      allow read, write: if false;
+    }
+
     // Deny all other access by default
     match /{document=**} {
       allow read, write: if false;

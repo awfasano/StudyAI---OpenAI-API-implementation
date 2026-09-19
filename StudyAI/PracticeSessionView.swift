@@ -124,7 +124,17 @@ struct StudyPracticeSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var session = StudyPracticeSession()
+    @State private var session: StudyPracticeSession
+    private let title: String
+    private let subtitle: String
+    private let usesDetailedCards: Bool
+
+    init(cards: [StudyPracticeCard] = StudyPracticeCard.biologySample, title: String = "Biology sample", subtitle: String = "Cell biology · available offline") {
+        _session = State(initialValue: StudyPracticeSession(cards: cards))
+        self.title = title
+        self.subtitle = subtitle
+        usesDetailedCards = cards.contains { $0.question.count > 140 || $0.answer.count > 300 }
+    }
     @AccessibilityFocusState private var accessibilityFocus: FocusTarget?
 
     private enum FocusTarget: Hashable { case card, summary }
@@ -147,8 +157,8 @@ struct StudyPracticeSessionView: View {
                         practiceCard(card)
                         practiceControls(card)
                         HStack(spacing: 6) {
-                            Image(systemName: "wifi.slash")
-                            Text("Sample deck · available offline")
+                            Image(systemName: "rectangle.stack")
+                            Text(subtitle)
                         }
                         .font(.system(.footnote, design: .rounded))
                         .foregroundColor(ink.opacity(0.7))
@@ -161,7 +171,7 @@ struct StudyPracticeSessionView: View {
             }
             .background(paper.ignoresSafeArea())
             .foregroundColor(ink)
-            .navigationTitle("Biology sample")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -188,7 +198,7 @@ struct StudyPracticeSessionView: View {
     private var roundHeader: some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(alignment: .firstTextBaseline) {
-                Text(session.roundNumber == 1 ? "CELL BIOLOGY" : "REVIEW ROUND \(session.roundNumber)")
+                Text(session.roundNumber == 1 ? "RECALL ROUND" : "REVIEW ROUND \(session.roundNumber)")
                     .font(.system(.caption, design: .rounded).weight(.bold))
                     .tracking(0.8)
                     .foregroundColor(violet)
@@ -204,8 +214,8 @@ struct StudyPracticeSessionView: View {
                     .accessibilityLabel("Card \(session.currentIndex + 1) of \(session.cards.count)")
             }
 
-            Text(session.roundNumber == 1 ? "Small steps.\nStronger recall." : "Give these\nanother look.")
-                .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+            Text(session.roundNumber == 1 ? (usesDetailedCards ? "Make it make sense." : "Small steps.\nStronger recall.") : "Give these another look.")
+                .font(.system(usesDetailedCards ? .title2 : .largeTitle, design: .rounded).weight(.heavy))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
@@ -222,7 +232,7 @@ struct StudyPracticeSessionView: View {
             .accessibilityLabel("Round progress")
             .accessibilityValue("\(session.reviewedCount) of \(session.cards.count) cards reviewed")
 
-            Text("Try answering from memory before you reveal the answer.")
+            Text(usesDetailedCards ? "Recall first. Then check your reasoning." : "Try answering from memory before you reveal the answer.")
                 .font(.system(.subheadline, design: .rounded))
                 .foregroundColor(ink.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
@@ -235,7 +245,9 @@ struct StudyPracticeSessionView: View {
         } label: {
             VStack(alignment: .leading, spacing: 24) {
                 HStack {
-                    if !dynamicTypeSize.isAccessibilitySize {
+                    if usesDetailedCards {
+                        Image(systemName: "sparkles").font(.title2).foregroundColor(violet).accessibilityHidden(true)
+                    } else if !dynamicTypeSize.isAccessibilitySize {
                         studyBuddy(celebrating: session.isAnswerRevealed)
                     }
                     Spacer(minLength: 0)
@@ -249,7 +261,7 @@ struct StudyPracticeSessionView: View {
                 }
 
                 Text(session.isAnswerRevealed ? card.answer : card.question)
-                    .font(.system(session.isAnswerRevealed ? .title2 : .title, design: .rounded).weight(session.isAnswerRevealed ? .semibold : .bold))
+                    .font(.system(usesDetailedCards ? (session.isAnswerRevealed ? .body : .title3) : (session.isAnswerRevealed ? .title2 : .title), design: .rounded).weight(session.isAnswerRevealed ? .semibold : .bold))
                     .lineSpacing(5)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -325,7 +337,7 @@ struct StudyPracticeSessionView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($accessibilityFocus, equals: .summary)
-                Text("You finished \(session.roundNumber == 1 ? "the sample deck" : "this review round"). Taking time to recall is part of learning.")
+                Text("You finished \(session.roundNumber == 1 ? "this deck" : "this review round"). Taking time to recall is part of learning.")
                     .font(.system(.body, design: .rounded))
                     .foregroundColor(ink.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
@@ -389,7 +401,7 @@ struct StudyPracticeSessionView: View {
                 Button {
                     session.restart()
                 } label: {
-                    actionLabel("Restart sample deck", icon: "rectangle.stack", prominent: session.missedCards.isEmpty)
+                    actionLabel("Restart deck", icon: "rectangle.stack", prominent: session.missedCards.isEmpty)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("practice.restart")
@@ -400,7 +412,7 @@ struct StudyPracticeSessionView: View {
                     .accessibilityIdentifier("practice.done")
             }
 
-            Text("This is a built-in Biology sample. Your ratings reflect your own recall in this session.")
+            Text("Your ratings reflect your own recall in this session, not a predicted exam score.")
                 .font(.system(.footnote, design: .rounded))
                 .foregroundColor(ink.opacity(0.65))
                 .fixedSize(horizontal: false, vertical: true)

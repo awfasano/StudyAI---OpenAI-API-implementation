@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19200000000000000000006 /* SharedLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000006; };
+		F19200000000000000000005 /* APStudyCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000005; };
+		F19200000000000000000004 /* SharedLibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000004; };
+		F19200000000000000000003 /* SharedLibraryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000003; };
+		F19200000000000000000002 /* APStudyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000002; };
+		F19200000000000000000001 /* APStudyCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000001; };
 		F19000000000000000000004 /* PracticeSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19000000000000000000003; };
 		F19000000000000000000002 /* PracticeSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19000000000000000000001; };
 		022F90434EDA5682614CA21F /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D686161A2C8056705C6B986A /* AppConfig.swift */; };
@@ -113,6 +119,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19100000000000000000006 /* SharedLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/SharedLibraryTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19100000000000000000005 /* APStudyCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/APStudyCatalogTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19100000000000000000004 /* SharedLibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/SharedLibraryViews.swift"; sourceTree = SOURCE_ROOT; };
+		F19100000000000000000003 /* SharedLibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/SharedLibraryService.swift"; sourceTree = SOURCE_ROOT; };
+		F19100000000000000000002 /* APStudyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/APStudyViews.swift"; sourceTree = SOURCE_ROOT; };
+		F19100000000000000000001 /* APStudyCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/APStudyCatalog.swift"; sourceTree = SOURCE_ROOT; };
 		F19000000000000000000003 /* PracticeSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/PracticeSessionTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19000000000000000000001 /* PracticeSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PracticeSessionView.swift"; sourceTree = SOURCE_ROOT; };
 		23E92CF348FFD9B913D26EFB /* Pods-StudyAI.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-StudyAI.release.xcconfig"; path = "Target Support Files/Pods-StudyAI/Pods-StudyAI.release.xcconfig"; sourceTree = "<group>"; };
@@ -259,6 +271,12 @@
 			children = (
 				F19000000000000000000003 /* PracticeSessionTests.swift */,
 				F19000000000000000000001 /* PracticeSessionView.swift */,
+				F19100000000000000000006 /* SharedLibraryTests.swift */,
+				F19100000000000000000005 /* APStudyCatalogTests.swift */,
+				F19100000000000000000004 /* SharedLibraryViews.swift */,
+				F19100000000000000000003 /* SharedLibraryService.swift */,
+				F19100000000000000000002 /* APStudyViews.swift */,
+				F19100000000000000000001 /* APStudyCatalog.swift */,
 				9E4B86A829C0F32A0041C047 /* StudyAI */,
 				9E4B86BF29C0F32C0041C047 /* StudyAITests */,
 				9E4B86C929C0F32C0041C047 /* StudyAIUITests */,
@@ -601,6 +619,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				F19000000000000000000002 /* PracticeSessionView.swift in Sources */,
+				F19200000000000000000004 /* SharedLibraryViews.swift in Sources */,
+				F19200000000000000000003 /* SharedLibraryService.swift in Sources */,
+				F19200000000000000000002 /* APStudyViews.swift in Sources */,
+				F19200000000000000000001 /* APStudyCatalog.swift in Sources */,
 				9EE070BA29E80C0C0031EAEC /* PayWallHeaderView.swift in Sources */,
 				9EAD63C129C41B9A005B4282 /* Indicator.swift in Sources */,
 				9EBB911129C0F8AA00353C42 /* Utilities.swift in Sources */,
@@ -644,6 +666,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F19000000000000000000004 /* PracticeSessionTests.swift in Sources */,
+				F19200000000000000000006 /* SharedLibraryTests.swift in Sources */,
+				F19200000000000000000005 /* APStudyCatalogTests.swift in Sources */,
 				9E4B86C129C0F32C0041C047 /* StudyAITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

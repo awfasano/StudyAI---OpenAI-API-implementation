@@ -7,6 +7,7 @@
 
 import Foundation
 import UIKit
+import CoreFoundation
 import FirebaseAuth
 import FirebaseFirestore
 
@@ -103,97 +104,172 @@ struct StudyAccessSnapshot {
     let isPremium: Bool
     let remainingFreeUses: Int
     let dailyLimit: Int
+    var errorMessage: String? = nil
 
-    var canUseFeature: Bool {
-        isPremium || remainingFreeUses > 0
-    }
-
+    var canUseFeature: Bool { errorMessage == nil && (isPremium || remainingFreeUses > 0) }
     var buttonTitle: String {
-        if isPremium {
-            return "Premium Active"
-        }
-        return "Free: \(remainingFreeUses) Left"
+        if errorMessage != nil { return "Check access" }
+        return isPremium ? "Premium Active" : "Free: \(remainingFreeUses) Left"
     }
 
     func confirmMessage(for modeName: String) -> String {
-        if isPremium {
-            return "Mode: \(modeName)\nPlan: Premium\nCreate your next study set"
-        }
+        if let errorMessage { return errorMessage }
+        if isPremium { return "Mode: \(modeName)\nPlan: Premium\nCreate your next study set" }
         return "Mode: \(modeName)\nPlan: Free\nThis will use 1 of your \(dailyLimit) daily free sessions. Remaining right now: \(remainingFreeUses)"
     }
 }
 
+enum StudyAccessError: LocalizedError {
+    case unavailable, invalidUsage
+    var errorDescription: String? {
+        switch self {
+        case .unavailable: return "We couldn’t check your study access. Check your connection and try again."
+        case .invalidUsage: return "Your study allowance could not be read. Please try again before creating more material."
+        }
+    }
+}
+
+/// Small main-queue gate shared by the legacy services. Late SDK callbacks cannot
+/// complete an operation twice after its UI deadline has elapsed.
+final class StudyCallback<Value> {
+    private var completion: ((Value) -> Void)?
+    init(_ completion: @escaping (Value) -> Void) { self.completion = completion }
+    func finish(_ value: Value) {
+        DispatchQueue.main.async {
+            guard let completion = self.completion else { return }
+            self.completion = nil
+            completion(value)
+        }
+    }
+}
+
+enum StudyUsagePolicy {
+    static func count(in data: [String: Any], feature: StudyAccessFeature, today: String) throws -> Int {
+        if let stored = data["dailyUsageDate"] {
+            guard let date = stored as? String,
+                  date.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil else { throw StudyAccessError.invalidUsage }
+        }
+        guard data["dailyUsageDate"] as? String == today else { return 0 }
+        guard let raw = data[feature.counterField] else { return 0 }
+        guard let number = raw as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite, number.doubleValue == Double(number.intValue), number.intValue >= 0 else {
+            throw StudyAccessError.invalidUsage
+        }
+        return min(number.intValue, feature.dailyFreeLimit)
+    }
+
+    static func update(in data: [String: Any], feature: StudyAccessFeature, today: String) throws -> [String: Any] {
+        let count = try count(in: data, feature: feature, today: today)
+        var update: [String: Any] = ["dailyUsageDate": today, feature.counterField: min(feature.dailyFreeLimit, count + 1)]
+        if data["dailyUsageDate"] as? String != today {
+            let other = feature == .generator ? StudyAccessFeature.grammar : .generator
+            update[other.counterField] = 0
+        }
+        return update
+    }
+
+    static func todayKey(_ date: Date = Date()) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+}
+
 final class StudyAccessManager {
+    typealias PremiumCheck = (@escaping (Result<Bool, Error>) -> Void) -> Void
+    typealias UsageRead = (String, @escaping (Result<[String: Any], Error>) -> Void) -> Void
+    typealias UsageUpdate = (String, StudyAccessFeature, String, @escaping (Result<Void, Error>) -> Void) -> Void
     static let shared = StudyAccessManager()
+    private let userID: () -> String?
+    private let premium: PremiumCheck
+    private let readUsage: UsageRead
+    private let updateUsage: UsageUpdate
+    private let today: () -> String
 
-    private let db = Firestore.firestore()
-    private let dateField = "dailyUsageDate"
-
-    private init() {}
+    init(userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
+         premium: @escaping PremiumCheck = { IAPManager.shared.subscriptionStatus(completion: $0) },
+         readUsage: UsageRead? = nil, updateUsage: UsageUpdate? = nil,
+         today: @escaping () -> String = { StudyUsagePolicy.todayKey() }) {
+        self.userID = userID
+        self.premium = premium
+        self.today = today
+        self.readUsage = readUsage ?? { uid, completion in
+            Firestore.firestore().collection("users").document(uid).getDocument { snapshot, error in
+                if let error { completion(.failure(error)) }
+                else if let data = snapshot?.data() { completion(.success(data)) }
+                else { completion(.failure(StudyAccessError.unavailable)) }
+            }
+        }
+        self.updateUsage = updateUsage ?? { uid, feature, today, completion in
+            let database = Firestore.firestore()
+            let reference = database.collection("users").document(uid)
+            database.runTransaction({ transaction, errorPointer -> Any? in
+                do {
+                    guard Auth.auth().currentUser?.uid == uid else { throw StudyAIRequestError.accountChanged }
+                    let snapshot = try transaction.getDocument(reference)
+                    guard let data = snapshot.data() else { throw StudyAccessError.unavailable }
+                    let update = try StudyUsagePolicy.update(in: data, feature: feature, today: today)
+                    transaction.setData(update, forDocument: reference, merge: true)
+                } catch { errorPointer?.pointee = error as NSError }
+                return nil
+            }) { _, error in
+                if let error { completion(.failure(error)) } else { completion(.success(())) }
+            }
+        }
+    }
 
     func accessSnapshot(for feature: StudyAccessFeature, completion: @escaping (StudyAccessSnapshot) -> Void) {
-        IAPManager.shared.getSubscriptionStatus { isPremium in
-            if isPremium {
-                completion(StudyAccessSnapshot(isPremium: true, remainingFreeUses: feature.dailyFreeLimit, dailyLimit: feature.dailyFreeLimit))
-                return
-            }
-
-            guard let userId = Auth.auth().currentUser?.uid ?? (UserService.user.id.isEmpty ? nil : UserService.user.id) else {
-                completion(StudyAccessSnapshot(isPremium: false, remainingFreeUses: feature.dailyFreeLimit, dailyLimit: feature.dailyFreeLimit))
-                return
-            }
-
-            self.db.collection("users").document(userId).getDocument { snapshot, _ in
-                let data = snapshot?.data() ?? [:]
-                let today = Self.todayKey()
-                let storedDate = data[self.dateField] as? String
-                let currentCount = storedDate == today ? (data[feature.counterField] as? Int ?? 0) : 0
-                let remaining = max(0, feature.dailyFreeLimit - currentCount)
-                completion(StudyAccessSnapshot(isPremium: false, remainingFreeUses: remaining, dailyLimit: feature.dailyFreeLimit))
-            }
+        let requestedUserID = userID()
+        func denied(_ error: Error) -> StudyAccessSnapshot {
+            StudyAccessSnapshot(isPremium: false, remainingFreeUses: 0, dailyLimit: feature.dailyFreeLimit, errorMessage: error.localizedDescription)
         }
-    }
-
-    func recordSuccessfulUse(for feature: StudyAccessFeature, completion: (() -> Void)? = nil) {
-        IAPManager.shared.getSubscriptionStatus { isPremium in
-            guard !isPremium else {
-                completion?()
-                return
-            }
-
-            guard let userId = Auth.auth().currentUser?.uid ?? (UserService.user.id.isEmpty ? nil : UserService.user.id) else {
-                completion?()
-                return
-            }
-
-            let userRef = self.db.collection("users").document(userId)
-            userRef.getDocument { snapshot, _ in
-                let data = snapshot?.data() ?? [:]
-                let today = Self.todayKey()
-                let storedDate = data[self.dateField] as? String
-                let currentCount = storedDate == today ? (data[feature.counterField] as? Int ?? 0) : 0
-
-                var update: [String: Any] = [
-                    self.dateField: today,
-                    feature.counterField: currentCount + 1
-                ]
-
-                if storedDate != today {
-                    let otherField = feature == .generator ? StudyAccessFeature.grammar.counterField : StudyAccessFeature.generator.counterField
-                    update[otherField] = 0
-                }
-
-                userRef.setData(update, merge: true) { _ in
-                    completion?()
+        let callback = StudyCallback<StudyAccessSnapshot> { snapshot in
+            completion(self.userID() == requestedUserID ? snapshot : denied(StudyAIRequestError.accountChanged))
+        }
+        guard let uid = requestedUserID, !uid.isEmpty else { callback.finish(denied(StudyAIRequestError.signInRequired)); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { callback.finish(denied(StudyAccessError.unavailable)) }
+        premium { result in
+            guard self.userID() == uid else { callback.finish(denied(StudyAIRequestError.accountChanged)); return }
+            switch result {
+            case .failure: callback.finish(denied(StudyAccessError.unavailable))
+            case .success(true):
+                callback.finish(StudyAccessSnapshot(isPremium: true, remainingFreeUses: feature.dailyFreeLimit, dailyLimit: feature.dailyFreeLimit))
+            case .success(false):
+                self.readUsage(uid) { result in
+                    guard self.userID() == uid else { callback.finish(denied(StudyAIRequestError.accountChanged)); return }
+                    do {
+                        let data = try result.get()
+                        let count = try StudyUsagePolicy.count(in: data, feature: feature, today: self.today())
+                        callback.finish(StudyAccessSnapshot(isPremium: false, remainingFreeUses: feature.dailyFreeLimit - count, dailyLimit: feature.dailyFreeLimit))
+                    } catch { callback.finish(denied(StudyAccessError.unavailable)) }
                 }
             }
         }
     }
 
-    private static func todayKey() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: Date())
+    func recordSuccessfulUse(for feature: StudyAccessFeature, expectedUserID: String? = nil,
+                             completion: ((Result<Void, Error>) -> Void)? = nil) {
+        let requestedUserID = userID()
+        let callback = StudyCallback<Result<Void, Error>> { result in
+            completion?(self.userID() == requestedUserID ? result : .failure(StudyAIRequestError.accountChanged))
+        }
+        guard let uid = requestedUserID, !uid.isEmpty else { callback.finish(.failure(StudyAIRequestError.signInRequired)); return }
+        guard expectedUserID == nil || expectedUserID == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { callback.finish(.failure(StudyAccessError.unavailable)) }
+        premium { result in
+            guard self.userID() == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
+            switch result {
+            case .failure(let error): callback.finish(.failure(error))
+            case .success(true): callback.finish(.success(()))
+            case .success(false):
+                self.updateUsage(uid, feature, self.today()) { result in
+                    guard self.userID() == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
+                    callback.finish(result)
+                }
+            }
+        }
     }
 }
 
@@ -378,4 +454,207 @@ extension ImagePicker: UIImagePickerControllerDelegate {
 
 extension ImagePicker: UINavigationControllerDelegate {
 
+}
+
+// Generated and saved study material is untrusted. Reconstruct a small formatting
+// vocabulary instead of loading model-provided markup, attributes, or scripts.
+import WebKit
+
+enum StudyContentRenderer {
+    enum Format {
+        case html
+        case formulaText
+    }
+
+    static func escapedText(_ text: String) -> String {
+        text.replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&#39;")
+    }
+
+    static func sanitizedFragment(_ source: String, expandDetails: Bool = false) -> String {
+        let allowed: Set<String> = [
+            "p", "div", "span", "section", "article", "header", "footer", "main",
+            "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s",
+            "small", "mark", "sub", "sup", "br", "hr", "ul", "ol", "li", "blockquote",
+            "pre", "code", "table", "thead", "tbody", "tfoot", "tr", "th", "td",
+            "caption", "dl", "dt", "dd", "details", "summary"
+        ]
+        let suppressed: Set<String> = ["head", "script", "style", "iframe", "object", "template", "svg", "math", "noscript"]
+        var suppressionStack: [String] = []
+        var output = ""
+        var cursor = source.startIndex
+        // Scan each character at most a fixed number of times. Unclosed tags are
+        // escaped rather than handed to the browser's error-recovery parser.
+        while cursor < source.endIndex {
+            guard let opening = source[cursor...].firstIndex(of: "<") else {
+                if suppressionStack.isEmpty { output += escapedText(String(source[cursor...])) }
+                break
+            }
+            if suppressionStack.isEmpty { output += escapedText(String(source[cursor..<opening])) }
+            if source[opening...].hasPrefix("<!--") {
+                guard let commentEnd = source[opening...].range(of: "-->") else { break }
+                cursor = commentEnd.upperBound
+                continue
+            }
+            guard let closing = source[opening...].firstIndex(of: ">") else {
+                if suppressionStack.isEmpty { output += escapedText(String(source[opening...])) }
+                break
+            }
+            cursor = source.index(after: closing)
+            let rawToken = source[source.index(after: opening)..<closing]
+            guard rawToken.first?.isWhitespace != true else {
+                if suppressionStack.isEmpty { output += escapedText(String(source[opening..<cursor])) }
+                continue
+            }
+            var token = rawToken.trimmingCharacters(in: .whitespacesAndNewlines)
+            if token.hasPrefix("!") || token.hasPrefix("?") { continue }
+            let isClosing = token.hasPrefix("/")
+            if isClosing { token.removeFirst() }
+            guard let first = token.unicodeScalars.first,
+                  (65...90).contains(first.value) || (97...122).contains(first.value) else {
+                if suppressionStack.isEmpty { output += escapedText(String(source[opening..<cursor])) }
+                continue
+            }
+            let name = String(token.prefix { character in
+                character.unicodeScalars.count == 1 && character.unicodeScalars.allSatisfy {
+                    (65...90).contains($0.value) || (97...122).contains($0.value) || (48...57).contains($0.value)
+                }
+            }).lowercased()
+            let suffix = token.dropFirst(name.count)
+            guard !name.isEmpty, suffix.isEmpty || suffix.first?.isWhitespace == true || suffix.first == "/" else {
+                if suppressionStack.isEmpty { output += escapedText(String(source[opening..<cursor])) }
+                continue
+            }
+            if !suppressionStack.isEmpty {
+                if isClosing, let index = suppressionStack.lastIndex(of: name) {
+                    suppressionStack.removeSubrange(index...)
+                } else if !isClosing, suppressed.contains(name), !token.hasSuffix("/"), suppressionStack.count < 32 {
+                    suppressionStack.append(name)
+                }
+                continue
+            }
+            if suppressed.contains(name) {
+                if !isClosing, !token.hasSuffix("/") { suppressionStack.append(name) }
+                continue
+            }
+            guard allowed.contains(name) else { continue }
+            let safeName: String
+            if expandDetails && name == "details" { safeName = "section" }
+            else if expandDetails && name == "summary" { safeName = "h3" }
+            else { safeName = name }
+            if name == "br" || name == "hr" {
+                if !isClosing { output += "<\(safeName)>" }
+            } else {
+                output += isClosing ? "</\(safeName)>" : "<\(safeName)>"
+            }
+        }
+        return output
+    }
+
+    static func htmlDocument(content: String, format: Format, forPrint: Bool = false) -> String {
+        let body: String
+        switch format {
+        case .html:
+            body = sanitizedFragment(content, expandDetails: forPrint)
+        case .formulaText:
+            // TeX remains data: it is escaped into text, never JavaScript or HTML.
+            // If the pinned renderer cannot load, readable notation remains visible.
+            body = "<div class=\"formula-text\">\(escapedText(content))</div>"
+        }
+        let mathScripts: String
+        let scriptPolicy: String
+        let fontPolicy: String
+        if format == .formulaText {
+            scriptPolicy = "'nonce-studyai-math-configuration' https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
+            fontPolicy = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/"
+            mathScripts = #"""
+            <script nonce="studyai-math-configuration">
+            window.MathJax = {
+              tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], packages: ['base', 'ams', 'newcommand', 'configmacros'], maxMacros: 1000, maxBuffer: 10000},
+              loader: {load: []},
+              options: {enableMenu: false},
+              chtml: {fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/'}
+            };
+            </script>
+            <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+            """#
+        } else {
+            scriptPolicy = "'none'"
+            fontPolicy = "'none'"
+            mathScripts = ""
+        }
+        return """
+        <!doctype html><html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src \(scriptPolicy); style-src 'unsafe-inline'; img-src 'none'; font-src \(fontPolicy); connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'">
+        <title>Study material</title>
+        <style>
+        :root { color-scheme: light; }
+        body { margin: 20px; color: #282546; background: white; font: 18px/1.55 -apple-system, Helvetica, sans-serif; overflow-wrap: anywhere; }
+        h1,h2,h3,h4,h5,h6 { line-height: 1.25; }
+        p,div,section,article { margin-bottom: 12px; }
+        table { border-collapse: collapse; max-width: 100%; }
+        th,td { border: 1px solid #d7d1e6; padding: 8px; text-align: left; }
+        pre,code,.formula-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+        details { border: 1px solid #d7d1e6; border-radius: 12px; margin: 12px 0; padding: 14px; }
+        summary { cursor: pointer; font-weight: 700; }
+        @media print { body { margin: 0; font-size: 12pt; } section,details,tr { break-inside: avoid; } }
+        </style>\(mathScripts)</head><body>\(body)</body></html>
+        """
+    }
+
+    static func allowsNavigation(to url: URL?, isMainFrame: Bool, isInitialLoad: Bool) -> Bool {
+        isInitialLoad && isMainFrame && url?.absoluteString == "about:blank"
+    }
+}
+
+/// All navigation and browser state are isolated from generated study content.
+final class StudyContentWebView: WKWebView, WKNavigationDelegate {
+    var onHeightChange: ((CGFloat) -> Void)?
+    private var isInitialLoad = true
+    private var sizeObservation: NSKeyValueObservation?
+
+    init(content: String, format: StudyContentRenderer.Format) {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = format == .formulaText
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        configuration.dataDetectorTypes = []
+        super.init(frame: .zero, configuration: configuration)
+        navigationDelegate = self
+        allowsLinkPreview = false
+        scrollView.isScrollEnabled = true
+        sizeObservation = scrollView.observe(\.contentSize, options: [.new]) { [weak self] scrollView, _ in
+            self?.reportHeight(scrollView.contentSize.height)
+        }
+        loadHTMLString(StudyContentRenderer.htmlDocument(content: content, format: format), baseURL: nil)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let allowed = StudyContentRenderer.allowsNavigation(
+            to: navigationAction.request.url,
+            isMainFrame: navigationAction.targetFrame?.isMainFrame == true,
+            isInitialLoad: isInitialLoad && navigationAction.navigationType == .other
+        )
+        if allowed { isInitialLoad = false }
+        decisionHandler(allowed ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // This fixed application script is permitted while page scripts remain
+        // disabled. Model output is never interpolated into evaluated JavaScript.
+        evaluateJavaScript("document.documentElement.scrollHeight") { [weak self] value, _ in
+            self?.reportHeight(CGFloat((value as? NSNumber)?.doubleValue ?? 350))
+        }
+    }
+
+    private func reportHeight(_ height: CGFloat) {
+        guard height.isFinite else { return }
+        onHeightChange?(min(max(height, 350), 20_000))
+    }
 }

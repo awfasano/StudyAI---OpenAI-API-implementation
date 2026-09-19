@@ -44,10 +44,12 @@ class Collection {
   constructor(db, path, maximum = Infinity) { this.db = db; this.path = path; this.maximum = maximum; }
   doc(id) { return new Document(this.db, `${this.path}/${id}`); }
   limit(maximum) { return new Collection(this.db, this.path, maximum); }
+  get() { return this.db.runTransaction((tx) => tx.get(this)); }
 }
 class Document {
   constructor(db, path) { this.db = db; this.path = path; this.id = path.split("/").at(-1); }
   collection(path) { return new Collection(this.db, `${this.path}/${path}`); }
+  delete() { return this.db.runTransaction(async (tx) => tx.delete(this)); }
 }
 function snapshot(ref, rows) {
   return {ref, id: ref.id, exists: rows.has(ref.path), data: () => structuredClone(rows.get(ref.path))};

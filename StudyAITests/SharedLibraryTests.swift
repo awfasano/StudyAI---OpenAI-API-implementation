@@ -408,6 +408,85 @@ final class SharedLibraryTests: XCTestCase {
         XCTAssertFalse(store.isBusy)
     }
 
+    func testUnobservedAccountSwitchRejectsPrivateCardBeforeSendingRequest() async {
+        var uid: String? = "student-a"
+        let client = ImmediateLibraryClient(responses: [["library": libraryPayload(cardCount: 1), "cards": [cardPayload()]]])
+        let store = SharedLibraryStore(client: client, userID: { uid }, observeAuth: false)
+        await store.open(libraryID)
+        uid = "student-b"
+        let saved = await store.saveCard(libraryID: libraryID, cardID: uppercaseUUID, question: "A private draft", answer: "Private answer", unit: "Unit 2", expectedVersion: 1, requestID: UUID().uuidString)
+        XCTAssertFalse(saved)
+        XCTAssertEqual(client.requests.count, 1)
+        XCTAssertTrue(store.cards.isEmpty)
+        XCTAssertNil(store.library)
+        XCTAssertEqual(store.accountRevision, 1)
+    }
+
+    func testVersionedCardSaveAndDeleteSendCapturedVersionAndNormalizedRetryIdentity() async throws {
+        var versioned = cardPayload(); versioned["version"] = 3
+        let client = ImmediateLibraryClient(responses: [
+            ["card": versioned], ["library": libraryPayload(cardCount: 1), "cards": [versioned]],
+            ["deleted": true], ["library": libraryPayload(), "cards": [[String: Any]]()]
+        ])
+        let store = SharedLibraryStore(client: client, userID: { "student-a" }, observeAuth: false)
+        let saved = await store.saveCard(libraryID: libraryID, cardID: uppercaseUUID, question: "Why use a control?", answer: "To make a comparison.", unit: "Unit 3", expectedVersion: 2, requestID: uppercaseUUID)
+        XCTAssertTrue(saved)
+        XCTAssertEqual(client.requests[0].data["expectedVersion"] as? Int, 2)
+        XCTAssertEqual(client.requests[0].data["requestID"] as? String, uppercaseUUID.lowercased())
+        let captured = try XCTUnwrap(store.cards.first)
+        XCTAssertEqual(captured.currentVersion, 3)
+        let deleted = await store.deleteCard(libraryID: libraryID, cardID: uppercaseUUID, expectedVersion: captured.currentVersion)
+        XCTAssertTrue(deleted)
+        XCTAssertEqual(client.requests[2].data["cardID"] as? String, uppercaseUUID.lowercased())
+        XCTAssertEqual(client.requests[2].data["expectedVersion"] as? Int, 3)
+        XCTAssertTrue(store.cards.isEmpty)
+        let legacy = try SharedLibraryResponse.decode(SharedStudyCard.self, from: cardPayload())
+        XCTAssertEqual(legacy.currentVersion, 1)
+    }
+
+    func testMalformedLibraryAndCardValuesAreRejectedWithoutReplacingValidList() async {
+        var invalidCard = cardPayload(); invalidCard["version"] = 0
+        var oversizedCard = cardPayload(); oversizedCard["answer"] = String(repeating: "x", count: 2_001)
+        let client = ImmediateLibraryClient(responses: [
+            ["libraries": [libraryPayload()]],
+            ["libraries": [libraryPayload(cardCount: -1)]],
+            ["libraries": [libraryPayload(), libraryPayload()]],
+            ["library": libraryPayload(cardCount: 1), "cards": [invalidCard]],
+            ["library": libraryPayload(cardCount: 1), "cards": [oversizedCard]]
+        ])
+        let store = SharedLibraryStore(client: client, userID: { "student-a" }, observeAuth: false)
+        await store.refresh()
+        for _ in 0..<2 {
+            await store.refresh()
+            XCTAssertEqual(store.libraries.count, 1)
+            XCTAssertEqual(store.libraries.first?.cardCount, 0)
+            XCTAssertNotNil(store.errorMessage)
+        }
+        for _ in 0..<2 {
+            await store.open(libraryID)
+            XCTAssertNil(store.library)
+            XCTAssertTrue(store.cards.isEmpty)
+            XCTAssertNotNil(store.errorMessage)
+        }
+    }
+
+    func testCanceledTaskDropsSharedLibraryResponseAndInputValidationAvoidsTransport() async {
+        let started = expectation(description: "Library refresh started")
+        let client = ControlledLibraryClient { _ in started.fulfill() }
+        let store = SharedLibraryStore(client: client, userID: { "student-a" }, observeAuth: false)
+        let task = Task { await store.refresh() }
+        await fulfillment(of: [started], timeout: 2)
+        task.cancel()
+        client.succeed(request: 0, with: ["libraries": [libraryPayload()]])
+        await task.value
+        XCTAssertTrue(store.libraries.isEmpty)
+        XCTAssertFalse(store.isBusy)
+        XCTAssertNil(store.errorMessage)
+        let invalid = await store.saveCard(libraryID: libraryID, cardID: uppercaseUUID, question: "Question", answer: "Answer", unit: "", expectedVersion: 0)
+        XCTAssertFalse(invalid)
+        XCTAssertEqual(client.requests.count, 1)
+    }
+
     private func libraryPayload(id: String? = nil, cardCount: Int = 0, memberCount: Int = 1, isOwner: Bool = true) -> [String: Any] {
         var payload: [String: Any] = [
             "id": id ?? libraryID, "title": "Biology friends", "courseID": "ap-biology",

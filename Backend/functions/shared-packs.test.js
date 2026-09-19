@@ -22,6 +22,7 @@ function setup() {
 test("pack endpoints require auth and membership without revealing private content", async () => {
   const {packs, call, input, db} = setup();
   for (const action of Object.values(packs)) await rejects(action({data: {}}), "unauthenticated");
+  await rejects(call("list", "author", {libraryID: ["a".repeat(32)]}), "invalid-argument");
   const value = input();
   await call("save", "author", value);
   for (const action of Object.keys(packs)) await rejects(call(action, "outsider", value), "permission-denied");
@@ -119,7 +120,8 @@ test("delete removes pack content and reports, prevents resurrection, and librar
   assert.deepEqual((await call("list")).packs, []);
   assert.equal(db.value(`sharedLibraries/${libraryID}/packs/${value.packID}`).content, undefined);
   await libraries.deleteLibrary({auth: {uid: "owner"}, data: {libraryID}});
-  assert.equal([...db.rows.keys()].some((p) => p.startsWith(`sharedLibraries/${libraryID}`)), false);
+  assert.equal([...db.rows.keys()].some((p) => p.startsWith(`sharedLibraries/${libraryID}/`)), false);
+  assert.equal(db.value(`sharedLibraries/${libraryID}`).deleted, true);
 });
 
 test("membership removal revokes all pack operations and newer stored schemas cannot be overwritten", async () => {
@@ -142,4 +144,30 @@ test("pack and history limits reject creation without preventing existing edits"
   await rejects(call("save", "author", input()), "resource-exhausted");
   await call("save", "author", {...value, expectedVersion: 1, requestID: randomUUID()});
   assert.equal((await call("list")).packs.length, 30);
+});
+
+test("a resolved report accepts identical retries but cannot be overwritten by a competing resolution", async () => {
+  const {call, input} = setup(), value = input();
+  await call("save", "author", value);
+  const report = (await call("report", "peer", {packID: value.packID, expectedVersion: 1, requestID: randomUUID(), targetID: "pack", reason: "confusing", detail: "Clarify this."})).pack.reports[0];
+  const resolution = {packID: value.packID, expectedVersion: 1, reportID: report.id, resolution: "First accepted explanation"};
+  await call("resolve", "owner", resolution);
+  await call("resolve", "owner", resolution);
+  await rejects(call("resolve", "author", {...resolution, resolution: "Competing replacement"}), "failed-precondition");
+  assert.equal((await call("get", "peer", value)).pack.reports[0].resolution, resolution.resolution);
+});
+
+test("pack request size, failed access rate, and feedback history limits are bounded", async () => {
+  const {call, input, db, libraryID} = setup(), value = input();
+  await rejects(call("list", "author", {unused: "x".repeat(90001)}), "invalid-argument");
+  for (let index = 0; index < 60; index++) await rejects(call("get", "outsider", value), "permission-denied");
+  await rejects(call("get", "outsider", value), "resource-exhausted");
+  await call("save", "author", value);
+  const report = {packID: value.packID, expectedVersion: 1, requestID: randomUUID(), targetID: "pack", reason: "confusing", detail: "Initial report"};
+  await call("report", "peer", report);
+  for (let index = 1; index < 50; index++) await call("report", "peer", {...report, requestID: randomUUID(), detail: `Revision ${index}`});
+  await rejects(call("report", "peer", {...report, requestID: randomUUID(), detail: "One too many"}), "resource-exhausted");
+  assert.equal((await call("report", "peer", report)).pack.reports[0].detail, "Revision 49");
+  db.seed(`sharedLibraries/${libraryID}`, {deleted: true, ownerUID: "owner"});
+  await rejects(call("get", "author", value), "permission-denied");
 });

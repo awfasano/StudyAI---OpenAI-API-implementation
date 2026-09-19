@@ -3,58 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {randomUUID} = require("node:crypto");
 const makeService = require("./lib/shared-libraries");
-class HttpsError extends Error {
-  constructor(code, message) { super(message); this.code = code; }
-}
-// Serialized, staged transactions exercise rollback and authorization. This
-// deliberately remains a unit double, not a substitute for emulator integration.
-class MemoryDB {
-  constructor() { this.rows = new Map(); this.queue = Promise.resolve(); }
-  collection(path) { return new Collection(this, path); }
-  seed(path, data) { this.rows.set(path, structuredClone(data)); }
-  value(path) { return structuredClone(this.rows.get(path)); }
-  runTransaction(callback) {
-    const operation = this.queue.then(async () => {
-      const staged = new Map([...this.rows].map(([key, value]) => [key, structuredClone(value)]));
-      let didWrite = false;
-      const read = async (ref) => {
-        assert.equal(didWrite, false, "Firestore transactions require reads before writes");
-        if (ref instanceof Collection) {
-          const prefix = `${ref.path}/`;
-          const paths = [...staged.keys()].filter((p) => p.startsWith(prefix) && !p.slice(prefix.length).includes("/"));
-          return {docs: paths.slice(0, ref.maximum).map((path) => snapshot(new Document(this, path), staged))};
-        }
-        return snapshot(ref, staged);
-      };
-      const tx = {
-        get: read, getAll: (...refs) => Promise.all(refs.map(read)),
-        set: (ref, data) => { didWrite = true; staged.set(ref.path, structuredClone(data)); },
-        update: (ref, data) => {
-          didWrite = true; assert.ok(staged.has(ref.path));
-          staged.set(ref.path, {...staged.get(ref.path), ...structuredClone(data)});
-        },
-        delete: (ref) => { didWrite = true; staged.delete(ref.path); },
-      };
-      const result = await callback(tx);
-      this.rows = staged;
-      return result;
-    });
-    this.queue = operation.catch(() => {});
-    return operation;
-  }
-}
-class Collection {
-  constructor(db, path, maximum = Infinity) { this.db = db; this.path = path; this.maximum = maximum; }
-  doc(id) { return new Document(this.db, `${this.path}/${id}`); }
-  limit(maximum) { return new Collection(this.db, this.path, maximum); }
-}
-class Document {
-  constructor(db, path) { this.db = db; this.path = path; this.id = path.split("/").at(-1); }
-  collection(path) { return new Collection(this.db, `${this.path}/${path}`); }
-}
-function snapshot(ref, rows) {
-  return {ref, id: ref.id, exists: rows.has(ref.path), data: () => structuredClone(rows.get(ref.path))};
-}
+const {MemoryDB, HttpsError} = require("./test-support/memory-db");
 function setup(options = {}) {
   const db = new MemoryDB();
   let clock = 1_800_000_000_000;
@@ -164,7 +113,7 @@ test("leaving revokes access and preserves authored cards for remaining members"
   await rejects(call("leave", "owner", {libraryID: library.id}), "failed-precondition");
 });
 
-test("delete atomically removes cards/invite and all memberships, preserving unrelated libraries", async () => {
+test("delete revokes access and removes cards/invite and memberships, preserving unrelated libraries", async () => {
   const {create, call, card, db} = setup();
   const library = await create();
   const other = await create("student", {title: "Other library"});
@@ -172,7 +121,8 @@ test("delete atomically removes cards/invite and all memberships, preserving unr
   await call("saveCard", "student", card(library.id));
   await call("deleteLibrary", "owner", {libraryID: library.id});
   await call("deleteLibrary", "owner", {libraryID: library.id});
-  assert.equal([...db.rows.keys()].some((path) => path.startsWith(`sharedLibraries/${library.id}`)), false);
+  assert.equal([...db.rows.keys()].some((path) => path.startsWith(`sharedLibraries/${library.id}/`)), false);
+  assert.equal(db.value(`sharedLibraries/${library.id}`).deleted, true);
   await rejects(call("join", "student", {inviteCode: library.inviteCode}), "not-found");
   assert.deepEqual((await call("list", "owner")).libraries, []);
   assert.deepEqual((await call("list", "student")).libraries.map((l) => l.id), [other.id]);
@@ -259,4 +209,58 @@ test("supported AP courses create distinct libraries and cards keep optional uni
     assert.equal(library.courseID, courseID);
     assert.equal((await call("saveCard", "owner", card(library.id, {unit: "  Unit 1  "}))).card.unit, "Unit 1");
   }
+});
+
+test("versioned card retries preserve newer corrections and deleted cards cannot be resurrected", async () => {
+  const {create, call, card} = setup();
+  const library = await create();
+  const input = {...card(library.id), expectedVersion: 0, requestID: randomUUID()};
+  const first = (await call("saveCard", "owner", input)).card;
+  assert.equal(first.version, 1);
+  assert.equal((await call("saveCard", "owner", input)).card.version, 1);
+  await rejects(call("saveCard", "owner", {...input, answer: "Different retry content"}), "failed-precondition");
+  const edit = {...input, expectedVersion: 1, requestID: randomUUID(), answer: "Corrected answer"};
+  assert.equal((await call("saveCard", "owner", edit)).card.version, 2);
+  await rejects(call("saveCard", "owner", input), "aborted");
+  await rejects(call("deleteCard", "owner", {...input, expectedVersion: 1}), "aborted");
+  await call("deleteCard", "owner", {...input, expectedVersion: 2});
+  await call("deleteCard", "owner", {...input, expectedVersion: 2});
+  await rejects(call("saveCard", "owner", input), "failed-precondition");
+  await rejects(call("saveCard", "owner", card(library.id, {cardID: input.cardID})), "failed-precondition");
+  const detail = await call("get", "owner", {libraryID: library.id});
+  assert.deepEqual(detail.cards, []); assert.equal(detail.library.cardCount, 0);
+});
+
+test("card history and raw request limits prevent unbounded tombstones and oversized envelopes", async () => {
+  const {create, call, card, db} = setup();
+  const library = await create();
+  const path = `sharedLibraries/${library.id}`;
+  db.seed(path, {...db.value(path), cardHistoryCount: 1000});
+  await rejects(call("saveCard", "owner", card(library.id)), "resource-exhausted");
+  await rejects(call("list", "owner", {unused: "x".repeat(20001)}), "invalid-argument");
+  await rejects(call("saveCard", "owner", {...card(library.id), expectedVersion: 0}), "invalid-argument");
+});
+
+test("library cleanup failures revoke access immediately and owner retry resumes without resurrection", async () => {
+  const {create, call, card, db} = setup();
+  const requestID = randomUUID();
+  const library = await create("owner", {requestID});
+  await call("join", "student", {inviteCode: library.inviteCode});
+  await call("saveCard", "student", card(library.id));
+  const original = db.runTransaction.bind(db);
+  let failCleanup = true;
+  db.runTransaction = (callback) => {
+    if (failCleanup && db.value(`sharedLibraries/${library.id}`)?.deleted) {
+      failCleanup = false; return Promise.reject(new Error("Injected cleanup disconnect"));
+    }
+    return original(callback);
+  };
+  await assert.rejects(call("deleteLibrary", "owner", {libraryID: library.id}), /cleanup disconnect/);
+  assert.equal(db.value(`sharedLibraries/${library.id}`).deleted, true);
+  await rejects(call("get", "student", {libraryID: library.id}), "permission-denied");
+  await rejects(call("join", "student", {inviteCode: library.inviteCode}), "not-found");
+  await rejects(create("owner", {requestID}), "failed-precondition");
+  await rejects(call("deleteLibrary", "student", {libraryID: library.id}), "permission-denied");
+  await call("deleteLibrary", "owner", {libraryID: library.id});
+  assert.equal([...db.rows.keys()].some((path) => path.startsWith(`sharedLibraries/${library.id}/`)), false);
 });

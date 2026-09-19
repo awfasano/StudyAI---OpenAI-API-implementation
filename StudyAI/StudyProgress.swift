@@ -14,7 +14,9 @@ struct SavedStudyRound: Codable, Identifiable, Equatable {
     var sourceStudySet: ImportedStudySet? = nil
 
     var isValid: Bool {
-        guard !test.id.isEmpty, test.id.count <= 200, test.title.count <= 300,
+        guard !test.id.isEmpty, test.id.count <= 200, test.id.utf8.count <= 800,
+              test.title.count <= 300, test.title.utf8.count <= 1_200,
+              test.summary.utf8.count <= 8_000, test.courseID.utf8.count <= 200, updatedAt.timeIntervalSince1970.isFinite,
               !test.questions.isEmpty, test.questions.count <= 100, session.hasOriginalQuestions(of: test),
               Set(test.questions.map(\.id)).count == test.questions.count,
               !session.questions.isEmpty, session.questions.count <= test.questions.count,
@@ -24,9 +26,9 @@ struct SavedStudyRound: Codable, Identifiable, Equatable {
               session.selectedAnswers.allSatisfy({ id, index in session.questions.contains { $0.id == id && $0.options.indices.contains(index) } }) else { return false }
         if let sourceStudySet, sourceStudySet.practiceTest != test || (try? sourceStudySet.encodedDocument()) == nil { return false }
         return test.questions.allSatisfy {
-            !$0.id.isEmpty && !$0.prompt.isEmpty && $0.prompt.count <= 2_000 && $0.options.count == 4
-            && $0.options.allSatisfy { !$0.isEmpty && $0.count <= 1_000 }
-            && $0.options.indices.contains($0.correctOptionIndex) && $0.explanation.count <= 4_000
+            !$0.id.isEmpty && $0.id.utf8.count <= 800 && !$0.prompt.isEmpty && $0.prompt.count <= 2_000 && $0.prompt.utf8.count <= 8_000 && $0.options.count == 4
+            && $0.options.allSatisfy { !$0.isEmpty && $0.count <= 1_000 && $0.utf8.count <= 4_000 }
+            && $0.options.indices.contains($0.correctOptionIndex) && $0.explanation.count <= 4_000 && $0.explanation.utf8.count <= 16_000
         }
     }
 }
@@ -70,6 +72,7 @@ protocol StudyProgressSyncing {
 
 struct FirebaseStudyProgressSync: StudyProgressSyncing {
     func fetch(userID: String) async throws -> [StudyProgressDocument] {
+        guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
         let snapshot = try await Firestore.firestore().collection("users").document(userID).collection("studyProgress").order(by: "updatedAt", descending: true).limit(to: 500).getDocuments(source: .server)
         return snapshot.documents.compactMap { document in
             guard let text = document.data()["record"] as? String, text.utf8.count <= 700_000,
@@ -80,6 +83,7 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     }
 
     func upload(_ document: StudyProgressDocument, userID: String) async throws -> StudyProgressDocument {
+        guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
         let data = try JSONEncoder().encode(document)
         guard data.count <= 700_000, let text = String(data: data, encoding: .utf8) else { throw CocoaError(.fileWriteUnknown) }
         let database = Firestore.firestore()
@@ -87,6 +91,7 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
         let accepted: String = try await withCheckedThrowingContinuation { continuation in
             database.runTransaction({ transaction, errorPointer in
                 do {
+                    guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
                     let existing = try transaction.getDocument(reference)
                     if let oldText = existing.data()?["record"] as? String, let oldData = oldText.data(using: .utf8),
                        let old = try? JSONDecoder().decode(StudyProgressDocument.self, from: oldData), StudyProgressValidation.valid(old), old.id == document.id, old.updatedAt > document.updatedAt {
@@ -183,7 +188,9 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     private func load() {
         do {
             if FileManager.default.fileExists(atPath: file.path) {
-                let data = try Data(contentsOf: file)
+                let handle = try FileHandle(forReadingFrom: file)
+                defer { try? handle.close() }
+                let data = try handle.read(upToCount: 30_000_001) ?? Data()
                 guard data.count <= 30_000_000 else { throw CocoaError(.fileReadTooLarge) }
                 state = try JSONDecoder().decode(DiskState.self, from: data)
                 state.documents = state.documents.filter { valid($0.value) && $0.key == $0.value.id }
@@ -282,7 +289,8 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
                 guard let document = state.documents[id] else { continue }
                 let accepted = try await syncClient.upload(document, userID: uid)
                 guard revision == token, userID() == uid, !Task.isCancelled else { return }
-                guard accepted.id == id, valid(accepted) else { throw CocoaError(.coderReadCorrupt) }
+                guard accepted.id == id, valid(accepted),
+                      accepted == document || accepted.updatedAt > document.updatedAt else { throw CocoaError(.coderReadCorrupt) }
                 let beforeAcknowledgment = state
                 if state.documents[id] == document {
                     state.documents[id] = accepted
@@ -337,7 +345,9 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
 
 private enum StudyProgressValidation {
     static func valid(_ record: StudyProgressDocument) -> Bool {
-        guard record.id.count == record.kind.count + 65, ["round", "attempt", "set", "checkpoint"].contains(record.kind), record.updatedAt.timeIntervalSince1970.isFinite else { return false }
+        guard record.id.hasPrefix(record.kind + "-"), record.id.utf8.count == record.kind.utf8.count + 65,
+              record.id.suffix(64).utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+              ["round", "attempt", "set", "checkpoint"].contains(record.kind), record.updatedAt.timeIntervalSince1970.isFinite else { return false }
         guard let payload = record.payload else { return true }
         guard payload.count <= 450_000 else { return false }
         switch record.kind {

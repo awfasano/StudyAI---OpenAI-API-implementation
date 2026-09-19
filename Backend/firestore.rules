@@ -2,18 +2,36 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users collection - users can only read/write their own document
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function safeInitialAccount() {
+      let data = request.resource.data;
+      return !data.keys().hasAny(['tokensUsed', 'tokenBudget', 'lastRequest'])
+          && data.get('tokensRemaining', 0) == 0
+          && data.get('tokensMonthly', 0) == 0
+          && data.get('subscribed', false) == false
+          && data.get('subscriptionStatus', 'free') == 'free'
+          && data.get('plan', 'free') == 'free'
+          && data.get('stripeID', '') == ''
+          && data.get('receivedTokens', true) == true;
+    }
+
+    // Only the server can grant entitlements or change enforced AI accounting.
+    // Legacy daily counters remain informational client data, not authority.
     match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null && request.auth.uid == userId
-                    // Prevent users from modifying their own token balance or subscription status
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && safeInitialAccount();
+      allow update: if isOwner(userId)
                     && (!request.resource.data.diff(resource.data).affectedKeys()
-                        .hasAny(['tokensRemaining', 'tokensMonthly', 'subscribed']));
+                        .hasAny(['tokensRemaining', 'tokensMonthly', 'subscribed',
+                                 'tokensUsed', 'tokenBudget', 'lastRequest',
+                                 'subscriptionStatus', 'plan', 'stripeID', 'receivedTokens']));
 
       // Subcollections under user (Past Questions, etc.)
       match /{subcollection}/{docId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
     }
 
@@ -29,6 +47,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /sharedLibraryUsage/{document=**} {
+      allow read, write: if false;
+    }
+    match /aiUsage/{document=**} {
       allow read, write: if false;
     }
 

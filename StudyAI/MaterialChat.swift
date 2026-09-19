@@ -286,6 +286,7 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     }
 
     @discardableResult func send() async -> Bool {
+        guard !Task.isCancelled else { return false }
         // Also synchronize here in case auth changed before its listener ran.
         // Clearing happens before building a request, so another account's chat
         // can never be included in a new account's prompt.
@@ -317,11 +318,12 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
         }
         do {
             let payload = try await client.call(request)
-            guard requestGeneration == generation else { return false }
+            guard requestGeneration == generation, !Task.isCancelled else { return false }
             guard userID() == uid else { receiveAuthState(userID()); return false }
             let content: String
             do { content = try StudyAIResponse.content(from: payload) }
             catch { throw MaterialChatError.invalidResponse }
+            guard content.utf8.count <= 80_000 else { throw MaterialChatError.invalidResponse }
             var answer = MaterialChatLimits.bounded(content, characters: MaterialChatLimits.assistantCharacters, bytes: MaterialChatLimits.assistantBytes)
             guard !answer.isEmpty else { throw MaterialChatError.invalidResponse }
             if answer != content {
@@ -338,7 +340,7 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
             if draft.trimmingCharacters(in: .whitespacesAndNewlines) == question { draft = "" }
             return true
         } catch {
-            guard requestGeneration == generation else { return false }
+            guard requestGeneration == generation, !Task.isCancelled else { return false }
             guard userID() == uid else { receiveAuthState(userID()); return false }
             failedQuestion = question
             if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = question }

@@ -10,7 +10,7 @@ onInit(() => {
 });
 
 let openaiClient = null;
-const OPENAI_TIMEOUT_MS = 120000;
+const OPENAI_TIMEOUT_MS = 90000;
 
 /**
  * Returns a singleton OpenAI client instance (lazy-loads the SDK).
@@ -28,14 +28,13 @@ function getOpenAIClient() {
     const OpenAI = require("openai");
     openaiClient = new OpenAI({
       apiKey,
-      maxRetries: 2,
+      maxRetries: 0,
       timeout: OPENAI_TIMEOUT_MS,
     });
   }
   return openaiClient;
 }
 
-const DEFAULT_TOKEN_BUDGET = 100000;
 const STUDY_PLAN_TEXT_FORMAT = {
   type: "json_schema",
   name: "study_plan",
@@ -347,515 +346,18 @@ const PUBLIC_LIBRARY_STARTER_DECKS = [
   },
 ];
 
-/**
- * Converts chat-style roles to Responses API roles.
- * @param {string} role The incoming role.
- * @return {string} The normalized role.
- */
-function normalizeResponseRole(role) {
-  if (role === "assistant" || role === "system") {
-    return role;
+// Shared with tests: validation/error handling must use the production implementation.
+const aiHelpers = require("./lib/ai-helpers")(HttpsError);
+const {makeAssistantPayload, validateRequestData, toAIHttpsError} = aiHelpers;
+const aiService = require("./lib/ai-service")({getDB: () => db, getClient: getOpenAIClient, HttpsError, helpers: aiHelpers});
+const requestAIText = (options) => aiService.complete(options);
+const {validateDeckCards} = require("./lib/legacy-deck-validation")(HttpsError);
+function validateDocumentID(data, field) {
+  const value = data?.[field];
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
+    throw new HttpsError("invalid-argument", `Provide a valid ${field}.`);
   }
-  return "user";
-}
-
-/**
- * Converts incoming message content into Responses API content parts.
- * @param {*} content The incoming content value.
- * @return {Array<Object>} Normalized content parts.
- */
-function buildResponseInputContent(content) {
-  if (typeof content === "string") {
-    return content.trim() ? [{type: "input_text", text: content}] : [];
-  }
-
-  if (!Array.isArray(content)) {
-    return [];
-  }
-
-  return content.map((item) => {
-    if (!item || typeof item !== "object") {
-      return null;
-    }
-
-    if (
-      (item.type === "text" ||
-        item.type === "input_text" ||
-        item.type === "output_text") &&
-      typeof item.text === "string"
-    ) {
-      return {type: "input_text", text: item.text};
-    }
-
-    if (
-      item.type === "image_url" &&
-      item.image_url &&
-      typeof item.image_url === "object" &&
-      typeof item.image_url.url === "string"
-    ) {
-      const imagePart = {
-        type: "input_image",
-        image_url: item.image_url.url,
-      };
-
-      if (typeof item.image_url.detail === "string") {
-        imagePart.detail = item.image_url.detail;
-      }
-
-      return imagePart;
-    }
-
-    if (item.type === "input_image" && typeof item.image_url === "string") {
-      const imagePart = {
-        type: "input_image",
-        image_url: item.image_url,
-      };
-
-      if (typeof item.detail === "string") {
-        imagePart.detail = item.detail;
-      }
-
-      return imagePart;
-    }
-
-    return null;
-  }).filter(Boolean);
-}
-
-/**
- * Converts chat-style messages into Responses API input messages.
- * @param {Array<Object>} messages The incoming messages.
- * @return {Array<Object>} Normalized response input.
- */
-function buildResponseInputMessages(messages) {
-  if (!Array.isArray(messages)) {
-    return [];
-  }
-
-  return messages.map((message) => ({
-    role: normalizeResponseRole(message.role),
-    content: buildResponseInputContent(message.content),
-  })).filter((message) => message.content.length > 0);
-}
-
-/**
- * Extracts text from a Responses API content item.
- * @param {Object} contentItem The content item.
- * @return {string} The extracted text.
- */
-function extractResponseContentText(contentItem) {
-  if (typeof contentItem?.text === "string") {
-    return contentItem.text;
-  }
-
-  if (
-    contentItem &&
-    contentItem.text &&
-    typeof contentItem.text === "object" &&
-    typeof contentItem.text.value === "string"
-  ) {
-    return contentItem.text.value;
-  }
-
-  return "";
-}
-
-/**
- * Extracts assistant text from a Responses API payload.
- * @param {Object} response The OpenAI response.
- * @return {string} The assistant output text.
- */
-function extractTextFromResponse(response) {
-  if (typeof response.output_text === "string" && response.output_text.trim()) {
-    return response.output_text.trim();
-  }
-
-  if (!Array.isArray(response.output)) {
-    return "";
-  }
-
-  const parts = [];
-
-  for (const item of response.output) {
-    if (!item || item.type !== "message" || !Array.isArray(item.content)) {
-      continue;
-    }
-
-    for (const contentItem of item.content) {
-      const text = extractResponseContentText(contentItem);
-      if (
-        (contentItem.type === "output_text" || contentItem.type === "text") &&
-        text
-      ) {
-        parts.push(text);
-      }
-    }
-  }
-
-  return parts.join("\n").trim();
-}
-
-/**
- * Builds a structured details object for incomplete Responses API output.
- * @param {string} operation The calling function name.
- * @param {Object} response The provider response.
- * @return {Object} Serializable error details.
- */
-function buildIncompleteResponseDetails(operation, response) {
-  return {
-    provider: "openai",
-    operation,
-    status: typeof response?.status === "string" ? response.status : null,
-    reason: typeof response?.incomplete_details?.reason === "string" ?
-      response.incomplete_details.reason :
-      null,
-    responseId: typeof response?.id === "string" ? response.id : null,
-    usage: response?.usage || null,
-  };
-}
-
-/**
- * Extracts total token usage from a Responses API payload.
- * @param {Object} response The OpenAI response.
- * @return {number} Total consumed tokens.
- */
-function extractTokenUsage(response) {
-  if (
-    response &&
-    response.usage &&
-    typeof response.usage.total_tokens === "number"
-  ) {
-    return response.usage.total_tokens;
-  }
-
-  const inputTokens = response &&
-    response.usage &&
-    typeof response.usage.input_tokens === "number" ?
-      response.usage.input_tokens : 0;
-  const outputTokens = response &&
-    response.usage &&
-    typeof response.usage.output_tokens === "number" ?
-      response.usage.output_tokens : 0;
-
-  return inputTokens + outputTokens;
-}
-
-/**
- * Redacts secrets from provider error messages.
- * @param {*} message The incoming message.
- * @return {string} A sanitized error string.
- */
-function sanitizeErrorMessage(message) {
-  if (typeof message !== "string" || !message.trim()) {
-    return "Unknown error.";
-  }
-
-  return message.replace(/sk-[A-Za-z0-9_-]+/g, "[redacted]");
-}
-
-/**
- * Creates a structured error payload for Firebase callables.
- * @param {string} operation The operation name.
- * @param {*} error The raw error object.
- * @return {Object} Serializable error details.
- */
-function buildOpenAIErrorDetails(operation, error) {
-  return {
-    provider: "openai",
-    operation,
-    name: typeof error?.name === "string" ? error.name : null,
-    message: sanitizeErrorMessage(error?.message),
-    status: typeof error?.status === "number" ? error.status : null,
-    code: typeof error?.code === "string" ? error.code : null,
-    type: typeof error?.type === "string" ? error.type : null,
-    requestId: typeof error?.requestID === "string" ?
-      error.requestID :
-      (typeof error?.request_id === "string" ? error.request_id : null),
-  };
-}
-
-/**
- * Logs a structured provider failure.
- * @param {string} operation The operation name.
- * @param {*} error The raw error object.
- * @return {Object} The serialized error details.
- */
-function logOpenAIError(operation, error) {
-  const details = buildOpenAIErrorDetails(operation, error);
-  console.error(`${operation} error:`, JSON.stringify(details));
-
-  if (typeof error?.cause?.message === "string") {
-    console.error(
-        `${operation} cause:`,
-        sanitizeErrorMessage(error.cause.message),
-    );
-  }
-
-  if (error?.error && typeof error.error === "object") {
-    console.error(
-        `${operation} provider payload:`,
-        JSON.stringify(error.error),
-    );
-  }
-
-  return details;
-}
-
-/**
- * Converts provider failures into user-facing Firebase errors.
- * @param {string} operation The operation name.
- * @param {*} error The raw error object.
- * @return {HttpsError} The Firebase callable error.
- */
-function toAIHttpsError(operation, error) {
-  if (error instanceof HttpsError) {
-    return error;
-  }
-
-  const details = logOpenAIError(operation, error);
-  const message = details.message || "Unknown error.";
-  let code = "internal";
-  let publicMessage = `AI request failed: ${message}`;
-
-  if (details.status === 400) {
-    code = "invalid-argument";
-    publicMessage = `The AI request was rejected: ${message}`;
-  } else if (details.status === 401 || details.status === 403) {
-    code = "failed-precondition";
-    publicMessage =
-      "The AI service API key is invalid or missing permissions.";
-  } else if (details.status === 404) {
-    code = "not-found";
-    publicMessage = `The requested AI model was not found: ${message}`;
-  } else if (
-    details.status === 408 ||
-    details.code === "ETIMEDOUT" ||
-    details.code === "ECONNRESET" ||
-    /timed? out/i.test(message)
-  ) {
-    code = "deadline-exceeded";
-    publicMessage = "The AI service timed out. Please try again.";
-  } else if (details.status === 429) {
-    code = "resource-exhausted";
-    publicMessage =
-      "The AI service is rate-limited right now. Please try again soon.";
-  } else if (details.status && details.status >= 500) {
-    code = "unavailable";
-    publicMessage = "The AI service is temporarily unavailable.";
-  } else if (
-    /connection error|network|fetch failed|socket hang up/i.test(message) ||
-    details.code === "ECONNREFUSED" ||
-    details.code === "ENOTFOUND"
-  ) {
-    code = "unavailable";
-    publicMessage =
-      "The server could not reach the AI service. Please try again.";
-  }
-
-  return new HttpsError(code, publicMessage, details);
-}
-
-/**
- * Creates a stable assistant payload for the iOS client.
- * @param {string} text The assistant message.
- * @param {number} tokensConsumed The total tokens consumed.
- * @param {string|null} responseId The provider response id.
- * @return {Object} Serializable callable payload.
- */
-function makeAssistantPayload(text, tokensConsumed, responseId = null) {
-  return {
-    info: {
-      role: "assistant",
-      content: text,
-    },
-    content: text,
-    max_tokens: tokensConsumed,
-    responseId,
-  };
-}
-
-/**
- * Executes a text response request against the OpenAI Responses API.
- * @param {Object} options Request options.
- * @param {string} options.operation The calling function name.
- * @param {string} options.model The model name.
- * @param {Array<Object>} options.messages The input messages.
- * @param {number} options.maxOutputTokens The output token cap.
- * @param {string=} options.instructions Optional system instructions.
- * @return {Promise<Object>} The text, tokens, and response id.
- */
-async function requestAIText({
-  operation,
-  model,
-  messages,
-  maxOutputTokens,
-  instructions,
-  textFormat,
-  reasoning,
-}) {
-  const client = getOpenAIClient();
-  const input = buildResponseInputMessages(messages);
-
-  if (input.length === 0) {
-    throw new HttpsError(
-        "invalid-argument",
-        "The AI request had no valid message content.",
-    );
-  }
-
-  const request = {
-    model,
-    input,
-    max_output_tokens: maxOutputTokens,
-  };
-
-  if (typeof instructions === "string" && instructions.trim()) {
-    request.instructions = instructions;
-  }
-
-  if (textFormat && typeof textFormat === "object") {
-    request.text = {format: textFormat};
-  }
-
-  if (reasoning && typeof reasoning === "object") {
-    request.reasoning = reasoning;
-  }
-
-  try {
-    const response = await client.responses.create(request);
-    if (response?.status === "incomplete") {
-      const details = buildIncompleteResponseDetails(operation, response);
-      console.error(`${operation} incomplete response:`, JSON.stringify(details));
-
-      if (details.reason === "max_output_tokens") {
-        throw new HttpsError(
-            "resource-exhausted",
-            "The AI response hit the output token limit before it finished.",
-            details,
-        );
-      }
-
-      throw new HttpsError(
-          "unavailable",
-          "The AI response was incomplete. Please try again.",
-          details,
-      );
-    }
-
-    const text = extractTextFromResponse(response);
-
-    if (!text) {
-      const details = buildIncompleteResponseDetails(operation, response);
-      console.error(`${operation} empty response:`, JSON.stringify(details));
-      throw new HttpsError(
-          "internal",
-          "The AI service returned an empty response.",
-          details,
-      );
-    }
-
-    return {
-      text,
-      tokensConsumed: extractTokenUsage(response),
-      responseId: typeof response.id === "string" ? response.id : null,
-    };
-  } catch (error) {
-    throw toAIHttpsError(operation, error);
-  }
-}
-
-/**
- * Checks whether the user has enough tokens remaining.
- * @param {string} uid The user's Firebase UID.
- * @param {number} requestedTokens The number of tokens requested.
- */
-async function checkTokenBudget(uid, requestedTokens) {
-  const userRef = db.collection("users").doc(uid);
-  const userDoc = await userRef.get();
-
-  if (userDoc.exists) {
-    const userData = userDoc.data();
-    const tokensUsed = userData.tokensUsed || 0;
-    const tokenBudget = userData.tokenBudget || DEFAULT_TOKEN_BUDGET;
-
-    if (tokensUsed + requestedTokens > tokenBudget) {
-      throw new HttpsError(
-          "resource-exhausted",
-          "You have exceeded your token budget. " +
-          `Used: ${tokensUsed}, Budget: ${tokenBudget}.`,
-      );
-    }
-  }
-}
-
-/**
- * Records actual token usage after a successful OpenAI call.
- * @param {string} uid The user's Firebase UID.
- * @param {number} tokensConsumed The number of tokens consumed.
- */
-async function recordTokenUsage(uid, tokensConsumed) {
-  const userRef = db.collection("users").doc(uid);
-  await userRef.set(
-      {
-        tokensUsed: admin.firestore.FieldValue.increment(tokensConsumed),
-        lastRequest: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      {merge: true},
-  );
-}
-
-/**
- * Validates incoming request data.
- * @param {Object} data The request data object.
- * @param {Array<string>} requiredFields List of required field names.
- */
-function validateRequestData(data, requiredFields) {
-  if (!data || typeof data !== "object") {
-    throw new HttpsError(
-        "invalid-argument",
-        "Request data must be a non-null object.",
-    );
-  }
-
-  for (const field of requiredFields) {
-    if (data[field] === undefined || data[field] === null) {
-      throw new HttpsError(
-          "invalid-argument",
-          `Missing required field: "${field}".`,
-      );
-    }
-  }
-
-  if (data.message !== undefined && typeof data.message !== "string") {
-    throw new HttpsError(
-        "invalid-argument",
-        "\"message\" must be a string.",
-    );
-  }
-  if (data.model !== undefined && typeof data.model !== "string") {
-    throw new HttpsError(
-        "invalid-argument",
-        "\"model\" must be a string.",
-    );
-  }
-  if (data.max_tokens !== undefined && typeof data.max_tokens !== "number") {
-    throw new HttpsError(
-        "invalid-argument",
-        "\"max_tokens\" must be a number.",
-    );
-  }
-  if (data.system !== undefined && typeof data.system !== "string") {
-    throw new HttpsError(
-        "invalid-argument",
-        "\"system\" must be a string.",
-    );
-  }
-  if (data.imageData !== undefined && typeof data.imageData !== "string") {
-    throw new HttpsError(
-        "invalid-argument",
-        "\"imageData\" must be a base64 string.",
-    );
-  }
+  return value;
 }
 
 exports.getData = onCall(
@@ -872,7 +374,6 @@ exports.getData = onCall(
       validateRequestData(data, ["message", "model", "max_tokens", "system"]);
 
       const uid = request.auth.uid;
-      await checkTokenBudget(uid, data.max_tokens);
 
       const messages = [
         {role: "user", content: data.message},
@@ -880,6 +381,7 @@ exports.getData = onCall(
 
       try {
         const completion = await requestAIText({
+          uid,
           operation: "getData",
           model: data.model,
           instructions: data.system,
@@ -887,10 +389,6 @@ exports.getData = onCall(
           maxOutputTokens: data.max_tokens,
         });
         const tokensConsumed = completion.tokensConsumed;
-
-        recordTokenUsage(uid, tokensConsumed).catch((err) => {
-          console.error("Failed to record token usage:", err);
-        });
 
         return makeAssistantPayload(
             completion.text,
@@ -922,21 +420,17 @@ exports.getMessages = onCall(
       }
 
       const uid = request.auth.uid;
-      const maxTokens = data.max_tokens || 2000;
-      await checkTokenBudget(uid, maxTokens);
+      const maxTokens = data.max_tokens ?? 2000;
 
       try {
         const completion = await requestAIText({
+          uid,
           operation: "getMessages",
-          model: data.model || "gpt-5",
+          model: data.model ?? "gpt-4.1-mini",
           messages: data.messages,
           maxOutputTokens: maxTokens,
         });
         const tokensConsumed = completion.tokensConsumed;
-
-        recordTokenUsage(uid, tokensConsumed).catch((err) => {
-          console.error("Failed to record token usage:", err);
-        });
 
         return makeAssistantPayload(
             completion.text,
@@ -970,7 +464,6 @@ exports.getDataWithImage = onCall(
       }
 
       const uid = request.auth.uid;
-      await checkTokenBudget(uid, data.max_tokens);
 
       const userContent = [];
       if (data.message) {
@@ -992,6 +485,7 @@ exports.getDataWithImage = onCall(
 
       try {
         const completion = await requestAIText({
+          uid,
           operation: "getDataWithImage",
           model: data.model,
           instructions: data.system,
@@ -999,10 +493,6 @@ exports.getDataWithImage = onCall(
           maxOutputTokens: data.max_tokens,
         });
         const tokensConsumed = completion.tokensConsumed;
-
-        recordTokenUsage(uid, tokensConsumed).catch((err) => {
-          console.error("Failed to record token usage:", err);
-        });
 
         return makeAssistantPayload(
             completion.text,
@@ -1029,7 +519,6 @@ exports.getDataGrammar = onCall(
       validateRequestData(data, ["message", "max_tokens"]);
 
       const uid = request.auth.uid;
-      await checkTokenBudget(uid, data.max_tokens);
 
       const systemMessage =
         "Fix the grammar and spelling errors in the " +
@@ -1041,17 +530,14 @@ exports.getDataGrammar = onCall(
 
       try {
         const completion = await requestAIText({
+          uid,
           operation: "getDataGrammar",
-          model: data.model || "gpt-5-mini",
+          model: data.model ?? "gpt-5-mini",
           instructions: systemMessage,
           messages,
           maxOutputTokens: data.max_tokens,
         });
         const tokensConsumed = completion.tokensConsumed;
-
-        recordTokenUsage(uid, tokensConsumed).catch((err) => {
-          console.error("Failed to record token usage:", err);
-        });
 
         return makeAssistantPayload(
             completion.text,
@@ -1074,7 +560,7 @@ exports.shareDeck = onCall(
         );
       }
 
-      const {deckId} = request.data;
+      const deckId = validateDocumentID(request.data, "deckId");
       if (!deckId || typeof deckId !== "string") {
         throw new HttpsError(
             "invalid-argument",
@@ -1091,10 +577,7 @@ exports.shareDeck = onCall(
       }
 
       const deckData = deckDoc.data();
-      const cards = (deckData.cards || []).map((card) => ({
-        term: card.term || "",
-        definition: card.definition || "",
-      }));
+      const cards = validateDeckCards(deckData);
 
       const shareRef = db.collection("sharedDecks").doc();
       const expiresAt = new Date();
@@ -1128,7 +611,7 @@ exports.importSharedDeck = onCall(
         );
       }
 
-      const {shareId} = request.data;
+      const shareId = validateDocumentID(request.data, "shareId");
       if (!shareId || typeof shareId !== "string") {
         throw new HttpsError(
             "invalid-argument",
@@ -1154,9 +637,9 @@ exports.importSharedDeck = onCall(
       }
 
       const uid = request.auth.uid;
-      const cards = (shareData.cards || []).map((card) => ({
-        term: card.term || "",
-        definition: card.definition || "",
+      const cards = validateDeckCards(shareData).map((card) => ({
+        term: card.term,
+        definition: card.definition,
         mastered: false,
         interval: 1,
         easeFactor: 2.5,
@@ -1171,7 +654,8 @@ exports.importSharedDeck = onCall(
 
       const deckRef = db.collection("users").doc(uid)
           .collection("flashcardDecks").doc();
-      await deckRef.set({
+      const batch = db.batch();
+      batch.set(deckRef, {
         topic: shareData.topic || "",
         field: shareData.field || "",
         subject: shareData.subject || "",
@@ -1180,9 +664,10 @@ exports.importSharedDeck = onCall(
         cards: cards,
       });
 
-      await db.collection("sharedDecks").doc(shareId).update({
+      batch.update(db.collection("sharedDecks").doc(shareId), {
         importCount: admin.firestore.FieldValue.increment(1),
       });
+      await batch.commit();
 
       return {
         deckId: deckRef.id,
@@ -1203,12 +688,13 @@ exports.generateStudyPlan = onCall(
       }
 
       const data = request.data;
-      if (!data.subject || !data.topics || !data.examDate) {
+      if (!data || typeof data !== "object" || !data.subject || !data.topics || !data.examDate) {
         throw new HttpsError(
             "invalid-argument",
             "subject, topics, and examDate are required.",
         );
       }
+      validateRequestData(data, ["subject", "topics", "examDate"]);
 
       const uid = request.auth.uid;
       const examDate = new Date(data.examDate);
@@ -1217,9 +703,16 @@ exports.generateStudyPlan = onCall(
           1,
           Math.ceil((examDate - today) / (1000 * 60 * 60 * 24)),
       );
-      const dailyMinutes = data.dailyStudyMinutes || 60;
-      const topics = Array.isArray(data.topics) ?
-          data.topics : [data.topics];
+      const dailyMinutes = data.dailyStudyMinutes ?? 60;
+      const topics = Array.isArray(data.topics) ? data.topics : [data.topics];
+      const boundedText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+      if (!boundedText(data.subject, 80) || (data.field !== undefined && !boundedText(data.field, 80)) ||
+          (data.title !== undefined && !boundedText(data.title, 120)) ||
+          !Number.isFinite(examDate.getTime()) || examDate <= today || daysUntilExam > 30 ||
+          !Number.isInteger(dailyMinutes) || dailyMinutes < 15 || dailyMinutes > 180 ||
+          !topics.length || topics.length > 20 || !topics.every((topic) => boundedText(topic, 150))) {
+        throw new HttpsError("invalid-argument", "Use 1–20 short topics, a test date in the next 30 days, and 15–180 daily minutes.");
+      }
 
       const systemPrompt = `You are a study plan generator.
 Build a study plan that uses spaced repetition, balances the topics across ${daysUntilExam} days,
@@ -1245,22 +738,19 @@ Keep each day concise and practical.`;
 
       try {
         const completion = await requestAIText({
+          uid,
           operation: "generateStudyPlan",
-          model: data.model || "gpt-5-mini",
+          model: data.model ?? "gpt-5-mini",
           instructions: systemPrompt,
           messages: [
             {role: "user", content: userPrompt},
           ],
           maxOutputTokens: studyPlanMaxOutputTokens,
           textFormat: STUDY_PLAN_TEXT_FORMAT,
-          reasoning: {effort: "minimal"},
+          ...((data.model ?? "gpt-5-mini").startsWith("gpt-5") ? {reasoning: {effort: "minimal"}} : {}),
         });
         const reply = completion.text;
         const tokensConsumed = completion.tokensConsumed;
-
-        recordTokenUsage(uid, tokensConsumed).catch((err) => {
-          console.error("Failed to record token usage:", err);
-        });
 
         let parsedPlan;
         try {
@@ -1273,7 +763,6 @@ Keep each day concise and practical.`;
                 provider: "openai",
                 operation: "generateStudyPlan",
                 responseId: completion.responseId,
-                parseError: e instanceof Error ? e.message : String(e),
               },
           );
         }
@@ -1282,7 +771,13 @@ Keep each day concise and practical.`;
           parsedPlan :
           parsedPlan?.dailyPlan;
 
-        if (!Array.isArray(dailyPlan)) {
+        if (!Array.isArray(dailyPlan) || dailyPlan.length !== daysUntilExam || dailyPlan.some((day, index) =>
+          !day || day.dayNumber !== index + 1 || typeof day.date !== "string" ||
+          !Array.isArray(day.sessions) || day.sessions.length < 1 || day.sessions.length > 2 ||
+          day.sessions.some((session) => !session || !Number.isInteger(session.duration) || session.duration < 1 || session.duration > dailyMinutes ||
+            !["flashcard_review", "mc_practice", "concept_review", "practice_problems"].includes(session.type) ||
+            !boundedText(session.topic, 80) || !boundedText(session.description, 60)) ||
+          day.sessions.reduce((sum, session) => sum + session.duration, 0) > dailyMinutes)) {
           throw new HttpsError(
               "internal",
               "The AI study plan response had an invalid format.",
@@ -1331,6 +826,9 @@ exports.seedPublicLibraryIfEmpty = onCall(
             "unauthenticated",
             "You must be logged in to seed the public library.",
         );
+      }
+      if (request.auth.token?.admin !== true) {
+        throw new HttpsError("permission-denied", "Public starter material is managed by administrators.");
       }
 
       const markerRef = db.collection("appSeed").doc("publicLibrary");
@@ -1391,7 +889,7 @@ exports.publishDeck = onCall(
         );
       }
 
-      const {deckId} = request.data;
+      const deckId = validateDocumentID(request.data, "deckId");
       if (!deckId || typeof deckId !== "string") {
         throw new HttpsError(
             "invalid-argument",
@@ -1408,10 +906,7 @@ exports.publishDeck = onCall(
       }
 
       const deckData = deckDoc.data();
-      const cards = (deckData.cards || []).map((card) => ({
-        term: card.term || "",
-        definition: card.definition || "",
-      }));
+      const cards = validateDeckCards(deckData);
 
       if (cards.length === 0) {
         throw new HttpsError(
@@ -1427,7 +922,8 @@ exports.publishDeck = onCall(
           .filter(Boolean).join(" ") || "Anonymous";
 
       const publicRef = db.collection("publicDecks").doc();
-      await publicRef.set({
+      const batch = db.batch();
+      batch.set(publicRef, {
         ownerId: uid,
         ownerName: ownerName,
         sourceDeckId: deckId,
@@ -1441,9 +937,9 @@ exports.publishDeck = onCall(
       });
 
       // Mark the original deck as published
-      await db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc(deckId)
-          .update({publishedId: publicRef.id});
+      batch.update(db.collection("users").doc(uid)
+          .collection("flashcardDecks").doc(deckId), {publishedId: publicRef.id});
+      await batch.commit();
 
       return {
         publicDeckId: publicRef.id,
@@ -1462,7 +958,7 @@ exports.unpublishDeck = onCall(
         );
       }
 
-      const {publicDeckId} = request.data;
+      const publicDeckId = validateDocumentID(request.data, "publicDeckId");
       if (!publicDeckId || typeof publicDeckId !== "string") {
         throw new HttpsError(
             "invalid-argument",
@@ -1485,15 +981,19 @@ exports.unpublishDeck = onCall(
         );
       }
 
-      // Remove publishedId from original deck
-      const sourceDeckId = publicDoc.data().sourceDeckId;
-      if (sourceDeckId) {
-        await db.collection("users").doc(uid)
-            .collection("flashcardDecks").doc(sourceDeckId)
-            .update({publishedId: admin.firestore.FieldValue.delete()});
-      }
-
-      await db.collection("publicDecks").doc(publicDeckId).delete();
+      // Missing/deleted source material must never prevent removing a public copy.
+      await db.runTransaction(async (tx) => {
+        const ref = db.collection("publicDecks").doc(publicDeckId);
+        const current = await tx.get(ref);
+        if (!current.exists) return;
+        if (current.data().ownerId !== uid) throw new HttpsError("permission-denied", "You can only unpublish your own decks.");
+        const sourceDeckId = current.data().sourceDeckId;
+        const sourceRef = typeof sourceDeckId === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(sourceDeckId) ?
+          db.collection("users").doc(uid).collection("flashcardDecks").doc(sourceDeckId) : null;
+        const source = sourceRef ? await tx.get(sourceRef) : null;
+        if (source?.exists && source.data().publishedId === publicDeckId) tx.update(sourceRef, {publishedId: admin.firestore.FieldValue.delete()});
+        tx.delete(ref);
+      });
       return {success: true};
     },
 );
@@ -1508,7 +1008,7 @@ exports.importPublicDeck = onCall(
         );
       }
 
-      const {publicDeckId} = request.data;
+      const publicDeckId = validateDocumentID(request.data, "publicDeckId");
       if (!publicDeckId || typeof publicDeckId !== "string") {
         throw new HttpsError(
             "invalid-argument",
@@ -1526,9 +1026,9 @@ exports.importPublicDeck = onCall(
       const publicData = publicDoc.data();
       const uid = request.auth.uid;
 
-      const cards = (publicData.cards || []).map((card) => ({
-        term: card.term || "",
-        definition: card.definition || "",
+      const cards = validateDeckCards(publicData).map((card) => ({
+        term: card.term,
+        definition: card.definition,
         mastered: false,
         interval: 1,
         easeFactor: 2.5,
@@ -1543,7 +1043,8 @@ exports.importPublicDeck = onCall(
 
       const deckRef = db.collection("users").doc(uid)
           .collection("flashcardDecks").doc();
-      await deckRef.set({
+      const batch = db.batch();
+      batch.set(deckRef, {
         topic: publicData.topic || "",
         field: publicData.field || "",
         subject: publicData.subject || "",
@@ -1553,9 +1054,10 @@ exports.importPublicDeck = onCall(
       });
 
       // Increment import count on the public deck
-      await db.collection("publicDecks").doc(publicDeckId).update({
+      batch.update(db.collection("publicDecks").doc(publicDeckId), {
         importCount: admin.firestore.FieldValue.increment(1),
       });
+      await batch.commit();
 
       return {
         deckId: deckRef.id,
@@ -1587,17 +1089,4 @@ exports.sharedPackDelete = onCall(sharedLibraryOptions, sharedPacks.remove);
 exports.sharedPackReport = onCall(sharedLibraryOptions, sharedPacks.report);
 exports.sharedPackResolve = onCall(sharedLibraryOptions, sharedPacks.resolve);
 
-module.exports.__testing = {
-  normalizeResponseRole,
-  buildResponseInputContent,
-  buildResponseInputMessages,
-  extractResponseContentText,
-  extractTextFromResponse,
-  buildIncompleteResponseDetails,
-  extractTokenUsage,
-  sanitizeErrorMessage,
-  buildOpenAIErrorDetails,
-  toAIHttpsError,
-  makeAssistantPayload,
-  validateRequestData,
-};
+module.exports.__testing = aiHelpers;

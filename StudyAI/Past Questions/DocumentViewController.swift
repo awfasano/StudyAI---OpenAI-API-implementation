@@ -117,35 +117,23 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
 
     }
     
-    func createHTML(content:String) {
-        webView = WKWebView()
-        webView?.navigationDelegate = self
-        webView?.layer.cornerRadius = 24
-        webView?.layer.borderWidth = 2
-        webView?.layer.borderColor = AIcademyTheme.border.cgColor
-        webView?.clipsToBounds = true
-        webView?.loadHTMLString(content, baseURL: nil)
-        self.textStackView.addArrangedSubview(webView ?? WKWebView())
+    func createHTML(content: String) {
+        showWebContent(content, format: .html, border: AIcademyTheme.border)
     }
-    
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
 
-        
-        webView.evaluateJavaScript("document.documentElement.scrollHeight") { (height, error) in
-            if let err = error {
-                self.stackViewHgt.constant =  350
-            }
-            else {
-                guard let heightCGFloat = height as? CGFloat
-                else {
-                    self.stackViewHgt.constant =  350
-                    return
-                }
-                self.stackViewHgt.constant =  heightCGFloat + 75
-            }
+    private func showWebContent(_ content: String, format: StudyContentRenderer.Format, border: UIColor) {
+        let renderedView = StudyContentWebView(content: content, format: format)
+        renderedView.onHeightChange = { [weak self] height in
+            self?.stackViewHgt.constant = height + 75
         }
+        renderedView.layer.cornerRadius = 24
+        renderedView.layer.borderWidth = 2
+        renderedView.layer.borderColor = border.cgColor
+        renderedView.clipsToBounds = true
+        webView = renderedView
+        textStackView.addArrangedSubview(renderedView)
     }
-    
+
     func createTextField(content:String){
         let textView = UITextView(frame: .zero, textContainer: nil)
 
@@ -162,45 +150,10 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
         self.textStackView.addArrangedSubview(textView)
     }
     
-    func createRichTextView(content:String){
-        webView = WKWebView()
-        webView?.navigationDelegate = self
-        webView?.layer.cornerRadius = 24
-        webView?.layer.borderWidth = 2
-        webView?.layer.borderColor = AIcademyTheme.magenta.cgColor
-        webView?.clipsToBounds = true
-
-        
-        let str = """
-        <html>
-        <head>
-        <title>MathJax TeX Test Page</title>
-        <script>
-        MathJax = {
-          tex: {
-            inlineMath: [['$', '$'], ['\\(', '\\)']]
-          },
-          svg: {
-            fontCache: 'global'
-          }
-        };
-        </script>
-        <script type="text/javascript" id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-        </script>
-        </head>
-        <body>
-        <span style=\"font-family: helvetica; font-size: 28">\(content)</span>
-        </body>
-        </html>
-"""
-        webView?.loadHTMLString(str, baseURL: nil)
-        self.textStackView.addArrangedSubview(webView ?? WKWebView())
+    func createRichTextView(content: String) {
+        showWebContent(content, format: .formulaText, border: AIcademyTheme.magenta)
     }
-    
-    
-    
-    
+
     func heightForView(text:String, font:UIFont, width:CGFloat) -> CGFloat{
        let label:UILabel = UILabel(frame: CGRectMake(0, 0, width, CGFloat.greatestFiniteMagnitude))
        label.numberOfLines = 0
@@ -228,141 +181,80 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
         view.endEditing(true)
     }
     
-    func convertToPdfFileAndShare(str: String,type:String, docInfoNotNil: docInfo){
-        
+    func convertToPdfFileAndShare(str: String, type: String, docInfoNotNil: docInfo) {
         switch docInfoNotNil.docType {
-        case "html":
-            
+        case "html", "Latex":
             exportPDFHTML()
-            
-        case "Latex":
-
-            let str1 = """
-            <html>
-            <head>
-            <title>MathJax TeX Test Page</title>
-            <script>
-            MathJax = {
-              tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']]
-              },
-              svg: {
-                fontCache: 'global'
-              }
-            };
-            </script>
-            <script type="text/javascript" id="MathJax-script" async
-              src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-            </script>
-            </head>
-            <body>
-            <span style=\"font-family: helvetica; font-size: 20">\(str)</span>
-            </body>
-            </html>
-    """
-            
-            exportPDFHTML()
-            
         case "txt":
-            let fmt = UISimpleTextPrintFormatter(text: docInfoNotNil.text)
-            exportPDFText(fmt: fmt)
+            exportPDFText(fmt: UISimpleTextPrintFormatter(text: docInfoNotNil.text))
         default:
-            break
+            showExportError("This document format cannot be exported right now.")
         }
     }
-    
+
     func exportPDFText(fmt: UISimpleTextPrintFormatter) {
-        
-        // 2. Assign print formatter to UIPrintPageRenderer
-        let render = UIPrintPageRenderer()
-        render.addPrintFormatter(fmt, startingAtPageAt: 0)
-        
-        // 3. Assign paperRect and printableRect
-        let page = CGRect(x: 50, y: 50, width: 550, height: 750) // A4, 72 dpi
-        render.setValue(page, forKey: "paperRect")
-        render.setValue(page, forKey: "printableRect")
-        
-        // 4. Create PDF context and draw
-        let pdfData = NSMutableData()
-        UIGraphicsBeginPDFContextToData(pdfData, .zero, nil)
-        
-        for i in 0..<render.numberOfPages {
-            UIGraphicsBeginPDFPage();
-            render.drawPage(at: i, in: UIGraphicsGetPDFContextBounds())
-        }
-        
-        UIGraphicsEndPDFContext();
-        
-        // 5. Save PDF file
-        guard let outputURL = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false).appendingPathComponent("output").appendingPathExtension("pdf")
-            else { return }
-        
-        pdfData.write(to: outputURL, atomically: true)
-        
-        if FileManager.default.fileExists(atPath: outputURL.path){
-            
-            let url = URL(fileURLWithPath: outputURL.path)
-            let activityViewController: UIActivityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-            activityViewController.popoverPresentationController?.sourceView=self.view
-            
-            //If user on iPad
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                if activityViewController.responds(to: #selector(getter: UIViewController.popoverPresentationController)) {
-                }
+        exportPDF(using: fmt)
+    }
+
+    func exportPDFHTML() {
+        guard let document = docInformation else { return }
+        if document.docType == "Latex", let webView = webView as? StudyContentWebView {
+            guard !webView.isLoading else {
+                showExportError("Your document is still loading. Try exporting it again in a moment.")
+                return
             }
-            present(activityViewController, animated: true, completion: nil)
-        }
-        else {
+            // Only the isolated renderer's view may be printed. Its model-supplied
+            // content was escaped before the pinned formula library processed it.
+            exportPDF(using: webView.viewPrintFormatter())
+        } else {
+            // Rebuild an immutable sanitized copy. Expanding details into sections
+            // ensures every flashcard answer is included, even if closed onscreen.
+            let html = StudyContentRenderer.htmlDocument(content: document.text, format: .html, forPrint: true)
+            exportPDF(using: UIMarkupTextPrintFormatter(markupText: html))
         }
     }
-    
-    func exportPDFHTML() {
-        // 2. Assign print formatter to UIPrintPageRenderer
-        
-        let render = UIPrintPageRenderer()
-        guard let webViewNotNil = webView else {
+
+    private func exportPDF(using formatter: UIPrintFormatter) {
+        guard presentedViewController == nil else { return }
+        let renderer = UIPrintPageRenderer()
+        renderer.addPrintFormatter(formatter, startingAtPageAt: 0)
+        let paper = CGRect(x: 0, y: 0, width: 612, height: 792)
+        renderer.setValue(paper, forKey: "paperRect")
+        renderer.setValue(paper.insetBy(dx: 36, dy: 36), forKey: "printableRect")
+        let pageCount = renderer.numberOfPages
+        guard pageCount > 0 else {
+            showExportError("No pages were ready to export. Try again after the document finishes loading.")
             return
         }
-        
-        render.addPrintFormatter(webViewNotNil.viewPrintFormatter(), startingAtPageAt: 0)
-        
-        // 3. Assign paperRect and printableRect
-        let page = CGRect(x: 50, y: 50, width: 550, height: 750) // A4, 72 dpi
-        render.setValue(page, forKey: "paperRect")
-        render.setValue(page, forKey: "printableRect")
-        
-        // 4. Create PDF context and draw
-        let pdfData = NSMutableData()
-        UIGraphicsBeginPDFContextToData(pdfData, .zero, nil)
-        
-        for i in 0..<render.numberOfPages {
-            UIGraphicsBeginPDFPage();
-            render.drawPage(at: i, in: UIGraphicsGetPDFContextBounds())
+        let data = NSMutableData()
+        UIGraphicsBeginPDFContextToData(data, paper, nil)
+        for page in 0..<pageCount {
+            UIGraphicsBeginPDFPage()
+            renderer.drawPage(at: page, in: paper)
         }
-        
-        UIGraphicsEndPDFContext();
-        
-        // 5. Save PDF file
-        guard let outputURL = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false).appendingPathComponent("\(docInformation?.field ?? "")\(docInformation?.dateString ?? "output")").appendingPathExtension("pdf")
-            else { return }
-        
-        pdfData.write(to: outputURL, atomically: true)
-        
-        if FileManager.default.fileExists(atPath: outputURL.path){
-            
-            let url = URL(fileURLWithPath: outputURL.path)
-            let activityViewController: UIActivityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-            activityViewController.popoverPresentationController?.sourceView=self.view
-            
-            //If user on iPad
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                if activityViewController.responds(to: #selector(getter: UIViewController.popoverPresentationController)) {
-                }
-            }
-            present(activityViewController, animated: true, completion: nil)
+        UIGraphicsEndPDFContext()
+        // Never use generated content or remote metadata in filesystem paths.
+        let outputURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("StudyAI-\(UUID().uuidString).pdf")
+        do {
+            try (data as Data).write(to: outputURL, options: .atomic)
+        } catch {
+            showExportError("Your PDF couldn't be saved. " + error.localizedDescription)
+            return
         }
-        else {
+        let activity = UIActivityViewController(activityItems: [outputURL], applicationActivities: nil)
+        activity.popoverPresentationController?.sourceView = view
+        activity.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        activity.completionWithItemsHandler = { _, _, _, _ in
+            try? FileManager.default.removeItem(at: outputURL)
         }
+        present(activity, animated: true)
+    }
+
+    private func showExportError(_ message: String) {
+        let alert = UIAlertController(title: "Unable to Export PDF", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
 
     private func installHeaderIfNeeded() {

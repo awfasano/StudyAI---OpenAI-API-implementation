@@ -320,6 +320,7 @@ enum SourceStudyError: LocalizedError, Equatable {
     case signInRequired, emptySource, sourceTooLong, tooManyImages, invalidImage, invalidSelection
     case invalidResponse, unreadableSource, dailyLimit, accountChanged, invalidQuestionCount
     case questionCountMismatch(expected: Int, actual: Int)
+    case accessUnavailable(String)
 
     var errorDescription: String? {
         switch self {
@@ -334,6 +335,7 @@ enum SourceStudyError: LocalizedError, Equatable {
         case .invalidResponse: return "The study set wasn't complete enough to use. Your source is still here; try again."
         case .unreadableSource: return "There isn't enough readable material for this set. Try fewer questions, a clearer photo, or add more notes."
         case .dailyLimit: return "You've used today's free study sessions. Come back tomorrow or use Premium to keep creating."
+        case .accessUnavailable(let message): return message
         case .accountChanged: return "Your account changed. Add your study material again to continue."
         }
     }
@@ -391,35 +393,16 @@ struct FirebaseSourceStudyAccess: SourceStudyAccessChecking {
             StudyAccessManager.shared.accessSnapshot(for: .generator) { continuation.resume(returning: $0) }
         }
         guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
+        if let message = snapshot.errorMessage { throw SourceStudyError.accessUnavailable(message) }
         return snapshot
     }
 
     func recordSuccessfulGeneration(userID: String, access: StudyAccessSnapshot) async throws {
         guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
         guard !access.isPremium else { return }
-        // Use the existing generator counters, but bind the transaction to the
-        // original UID. The legacy recorder re-resolves the account mid-flight.
-        let reference = Firestore.firestore().collection("users").document(userID)
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let today = formatter.string(from: Date())
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            Firestore.firestore().runTransaction({ transaction, errorPointer -> Any? in
-                do {
-                    let data = try transaction.getDocument(reference).data() ?? [:]
-                    let isToday = data["dailyUsageDate"] as? String == today
-                    let count = isToday ? (data[StudyAccessFeature.generator.counterField] as? Int ?? 0) : 0
-                    var update: [String: Any] = ["dailyUsageDate": today, StudyAccessFeature.generator.counterField: count + 1]
-                    if !isToday { update[StudyAccessFeature.grammar.counterField] = 0 }
-                    transaction.setData(update, forDocument: reference, merge: true)
-                    return nil
-                } catch {
-                    errorPointer?.pointee = error as NSError
-                    return nil
-                }
-            }) { _, error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume() }
+            StudyAccessManager.shared.recordSuccessfulUse(for: .generator, expectedUserID: userID) { result in
+                continuation.resume(with: result)
             }
         }
     }
@@ -525,7 +508,7 @@ struct FirebaseSourceStudyHistory: SourceStudyHistorySaving {
 
     @discardableResult func generate() async -> Bool {
         receiveAuthState(userID())
-        guard !isGenerating, !isSaving, !isRecordingUsage else { return false }
+        guard !isGenerating, !isSaving, !isRecordingUsage, !Task.isCancelled else { return false }
         guard let uid = activeUserID else {
             errorMessage = SourceStudyError.signInRequired.localizedDescription
             return false
@@ -540,6 +523,7 @@ struct FirebaseSourceStudyHistory: SourceStudyHistorySaving {
             defer { if revision == token { isGenerating = false } }
             let permission = try await access.checkAccess(userID: uid)
             guard isCurrent(uid, token: token), !Task.isCancelled else { return false }
+            if let message = permission.errorMessage { throw SourceStudyError.accessUnavailable(message) }
             guard permission.canUseFeature else { throw SourceStudyError.dailyLimit }
             let response = try await client.call(request)
             guard isCurrent(uid, token: token), !Task.isCancelled else { return false }
@@ -572,7 +556,7 @@ struct FirebaseSourceStudyHistory: SourceStudyHistorySaving {
             }
             return isCurrent(uid, token: token)
         } catch {
-            guard isCurrent(uid, token: token) else { return false }
+            guard isCurrent(uid, token: token), !Task.isCancelled else { return false }
             errorMessage = SourceStudyError.message(for: error)
             return false
         }
@@ -580,7 +564,7 @@ struct FirebaseSourceStudyHistory: SourceStudyHistorySaving {
 
     @discardableResult func save() async -> Bool {
         receiveAuthState(userID())
-        guard !isSaving, !isGenerating, let result else { return false }
+        guard !isSaving, !isGenerating, !Task.isCancelled, let result else { return false }
         guard let uid = activeUserID else {
             saveError = SourceStudyError.signInRequired.localizedDescription
             return false
@@ -596,7 +580,7 @@ struct FirebaseSourceStudyHistory: SourceStudyHistorySaving {
             isSaved = true
             return true
         } catch {
-            guard isCurrent(uid, token: token) else { return false }
+            guard isCurrent(uid, token: token), !Task.isCancelled else { return false }
             saveError = "Couldn't confirm the save. Your study set is still here. Check your connection and try saving again."
             return false
         }

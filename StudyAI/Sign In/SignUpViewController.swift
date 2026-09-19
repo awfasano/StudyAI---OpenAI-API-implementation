@@ -25,6 +25,8 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
     @IBOutlet weak var specialCharacter: UILabel!
     private let formCard = UIView()
     private let titleLabel = UILabel()
+    private var isCreatingAccount = false
+    private var pendingProfileUserID: String?
     
     
     override func viewDidLoad() {
@@ -75,130 +77,146 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
         errorLabel.textColor = AIcademyTheme.magenta
     }
     
-    //clean password and make sure the two passwords are equal. Want to add a feature with a checkmark to know that the passwords match
     func validateFields() -> String? {
-        // Check that all fields are filled in
-        if firstNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" || lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" || emailTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" || passwordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" ||    confirmPasswordTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) == "" {
-            return "Please fill in all fields"
+        let namesAndEmail = [firstNameTextField.text, lastNameTextField.text, emailTextField.text]
+        let password = passwordTextField.text ?? ""
+        let confirmation = confirmPasswordTextField.text ?? ""
+        guard namesAndEmail.allSatisfy({ !($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
+              !password.isEmpty, !confirmation.isEmpty else {
+            return "Please fill in all fields."
         }
-        
-        let cleanedPassword = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanedPasswordConfirmed = (confirmPasswordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        
-
-        
-        if Utilities.isPasswordValid(cleanedPassword) == false{
-            return "Please type in a more secure password add at least 8 characters, a number, and a special character"
+        guard Utilities.isPasswordValid(password) else {
+            return "Please use at least 8 characters, a number, and a special character."
         }
-        
-        if cleanedPassword.elementsEqual(cleanedPasswordConfirmed){
-            return nil
-        }
-        
-        else {
-            return "passwords do not match"
-        }
+        return password == confirmation ? nil : "Passwords do not match."
     }
-    
+
+    private func setCreatingAccount(_ value: Bool) {
+        isCreatingAccount = value
+        signUpButton.isEnabled = !value
+        navigationItem.hidesBackButton = value
+    }
+
     @IBAction func signUpOnTapped(_ sender: Any) {
-        let error = validateFields()
-        
-        let indicator = Indicator()
-        
-        indicator.showIndicator()
-        if error != nil {
-            //there is an error, show error message
-            indicator.hideIndicator {
-                self.showError(error!)
+        guard !isCreatingAccount else { return }
+        let firstName = (firstNameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let lastName = (lastNameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if let pendingUserID = pendingProfileUserID {
+            guard let user = Auth.auth().currentUser, user.uid == pendingUserID else {
+                showError("The signed-in account changed. Return to sign in before continuing.")
+                return
             }
-            
+            guard !firstName.isEmpty, !lastName.isEmpty else {
+                showError("Please enter your first and last name.")
+                return
+            }
+            setCreatingAccount(true)
+            errorLabel.alpha = 0
+            let indicator = Indicator()
+            indicator.alert.title = "Saving your profile..."
+            indicator.showIndicator()
+            saveProfile(for: user, firstName: firstName, lastName: lastName, indicator: indicator)
+            return
         }
-        else{
-            // Create cleaned version of the data
-            let firstName = (firstNameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            let lastName = (lastNameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            let email = (emailTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            let password = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            
-            Auth.auth().createUser(withEmail: email, password: password) { (result, err) in
-                //check for erros
-                
-                if err != nil {
-                    //there was an error if inside this loop
-                    indicator.hideIndicator {
-                        self.showError("Error creating user")
-                    }
-
+        if let error = validateFields() {
+            showError(error)
+            return
+        }
+        let email = (emailTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = passwordTextField.text ?? ""
+        setCreatingAccount(true)
+        errorLabel.alpha = 0
+        let indicator = Indicator()
+        indicator.showIndicator()
+        let usesSession = AIcademyRuntime.usesSwiftUIRoot
+        if usesSession {
+            AIcademyAppSession.shared.beginRegistration(firstName: firstName, lastName: lastName, email: email)
+        }
+        Auth.auth().createUser(withEmail: email, password: password) { [weak self] result, error in
+            guard let user = result?.user, error == nil else {
+                indicator.hideIndicator {
+                    if usesSession { AIcademyAppSession.shared.registrationFailed() }
+                    self?.setCreatingAccount(false)
+                    self?.showError(error?.localizedDescription ?? "Unable to create your account. Please try again.")
                 }
-                else{
-                    let db = Firestore.firestore()
-                    let fireBaseUser = result?.user
-                    
-
-                    _  = User.init(id: fireBaseUser?.uid ?? "", firstName: firstName, lastName: lastName, email: email)
-                    
-                    //I want to document id and the UID to be the same because its just easier
-                    let newUserRef =  db.collection("users").document(result?.user.uid ?? "")
-                    let formatter = DateFormatter()
-                    formatter.dateFormat = "yyyy-MM-dd"
-
-                    newUserRef.setData(["firstName": firstName,
-                                        "lastName": lastName,
-                                        "email": email,
-                                        "uid": result?.user.uid ?? "",
-                                        "stripeID": "",
-                                        "subscribed": false,
-                                        "subscriptionStatus": "free",
-                                        "plan": "free",
-                                        "tokensRemaining": 0,
-                                        "tokensMonthly": 0,
-                                        "receivedTokens": true,
-                                        "dailyUsageDate": formatter.string(from: Date()),
-                                        "dailyGenerationCount": 0,
-                                        "dailyGrammarCount": 0
-                                       ]) { (error) in
-                        if error != nil {
-                            //show error message
-                            indicator.hideIndicator {
-                                self.showError("User data didn't save to database")
-                            }
-                        }
-                        else {
-                            result?.user.sendEmailVerification { err in
-                                if let err = err {
-                                    indicator.hideIndicator {
-                                        let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
-                                            
-                                        }
-                                        
-                                        let ac1 = UIAlertController(title: "Verification Email Not Sent", message: "Please resend it from User Settings so you can finish setting up your account.", preferredStyle: .alert)
-                                        ac1.addAction(cancel)
-                                        self.present(ac1, animated: true)
-                                    }
-                                }
-                                else {
-                                    indicator.hideIndicator {
-                                        let cancel = UIAlertAction(title: "OK", style: .cancel){ (action) in
-                                            
-                                        }
-                                        
-                                        let ac1 = UIAlertController(title: "Verification Email Sent", message: "Verify your email to finish setting up your account and keep access easy to restore.", preferredStyle: .alert)
-                                        ac1.addAction(cancel)
-                                        self.present(ac1, animated: true)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    indicator.hideIndicator {
-                        UserService.getCurrentUser()
-                        UserService.getCurrentUserSetRoot(x: self.view.center.x, y: self.view.center.y)
-                    }
+                return
+            }
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                indicator.hideIndicator {
+                    if usesSession { AIcademyAppSession.shared.registrationFailed() }
+                    self?.setCreatingAccount(false)
                 }
+                return
+            }
+            if usesSession {
+                indicator.hideIndicator {
+                    self?.setCreatingAccount(false)
+                    self?.passwordTextField.text = ""
+                    self?.confirmPasswordTextField.text = ""
+                    AIcademyAppSession.shared.finishAccountCreation(for: user, firstName: firstName, lastName: lastName, email: email)
+                }
+                return
+            }
+            guard let self else {
+                indicator.hideIndicator(completion: nil)
+                return
+            }
+            self.pendingProfileUserID = user.uid
+            self.emailTextField.isEnabled = false
+            self.passwordTextField.text = ""
+            self.confirmPasswordTextField.text = ""
+            self.passwordTextField.isEnabled = false
+            self.confirmPasswordTextField.isEnabled = false
+            self.signUpButton.setTitle("Retry saving profile", for: .normal)
+            self.saveProfile(for: user, firstName: firstName, lastName: lastName, indicator: indicator)
+        }
+    }
+
+    private func saveProfile(for user: FirebaseAuth.User, firstName: String, lastName: String, indicator: Indicator) {
+        guard Auth.auth().currentUser?.uid == user.uid else {
+            indicator.hideIndicator { [weak self] in self?.setCreatingAccount(false) }
+            return
+        }
+        let database = Firestore.firestore()
+        let document = database.collection("users").document(user.uid)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        let usageDate = formatter.string(from: Date())
+        // Transactions fail offline instead of queuing an unbounded profile write.
+        // A retry must preserve any existing subscription and usage information.
+        database.runTransaction({ transaction, errorPointer -> Any? in
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
+                return nil
+            }
+            do {
+                let snapshot = try transaction.getDocument(document)
+                let data = AIcademyAppSession.registrationProfileData(
+                    firstName: firstName, lastName: lastName, email: user.email ?? "",
+                    userID: user.uid, profileExists: snapshot.exists, dailyUsageDate: usageDate
+                )
+                transaction.setData(data, forDocument: document, merge: true)
+            } catch {
+                errorPointer?.pointee = error as NSError
+            }
+            return nil
+        }) { [weak self] _, error in
+            indicator.hideIndicator {
+                guard let self else { return }
+                self.setCreatingAccount(false)
+                guard Auth.auth().currentUser?.uid == user.uid else { return }
+                if let error {
+                    self.showError("Your account is created, but your profile couldn't be saved. Retry saving your profile. " + error.localizedDescription)
+                    return
+                }
+                self.pendingProfileUserID = nil
+                user.sendEmailVerification(completion: nil)
+                UserService.getCurrentUser()
+                self.transitionToHome()
             }
         }
     }
-    
+
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
       if textField == firstNameTextField {
         firstNameTextField.resignFirstResponder()
@@ -224,8 +242,8 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
     
     
     func textFieldDidEndEditing(_ textField: UITextField) {
-        let password = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let confirmPassword = (confirmPasswordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = (passwordTextField.text ?? "")
+        let confirmPassword = (confirmPasswordTextField.text ?? "")
 
         if textField == confirmPasswordTextField ||  textField == passwordTextField{
             eightCharacters.isHidden = true
@@ -255,8 +273,8 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
       }
     
     @objc private func textFieldDidChange(_ textField: UITextField) {
-        let password = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let confirmPassword = (confirmPasswordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = (passwordTextField.text ?? "")
+        let confirmPassword = (confirmPasswordTextField.text ?? "")
 
         if textField == confirmPasswordTextField ||  textField == passwordTextField{
             if Utilities.isPasswordValid(password) {
@@ -304,7 +322,7 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
             eightCharacters.isHidden = false
             numberPass.isHidden = false
             specialCharacter.isHidden = false
-            let password = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let password = (passwordTextField.text ?? "")
             
             let decimalCharacters = CharacterSet.decimalDigits
             let decimalRange = password.rangeOfCharacter(from: decimalCharacters)
@@ -333,8 +351,8 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
     }
     
     func chan (_ textField: UITextField) {
-        let password = (passwordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let confirmPassword = (confirmPasswordTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = (passwordTextField.text ?? "")
+        let confirmPassword = (confirmPasswordTextField.text ?? "")
 
         if textField == confirmPasswordTextField ||  textField == passwordTextField{
             if Utilities.isPasswordValid(password) {
@@ -363,27 +381,10 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
         errorLabel.alpha = 1
     }
     
-    //transitioning to the tabVC for the normal home view controller
-    func transitionToHome(){
-       let homeViewController = storyboard?.instantiateViewController(identifier: "MainVC")
-        if #available(iOS 15, *) {
-            UIApplication
-                .shared
-                .connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .flatMap { $0.windows }
-                .first {
-                    $0.rootViewController = homeViewController
-                    $0.makeKeyAndVisible()
-                    return true
-                }
-        }
-        else {
-            UIApplication.shared.windows.first?.rootViewController = homeViewController
-            UIApplication.shared.windows.first?.makeKeyAndVisible()
-        }
-
+    func transitionToHome() {
+        let window = view.window
+        let homeViewController = storyboard?.instantiateViewController(identifier: "MainVC")
+        window?.rootViewController = homeViewController
+        window?.makeKeyAndVisible()
     }
-    
-
 }

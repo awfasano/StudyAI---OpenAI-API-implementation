@@ -19,6 +19,7 @@ class PayWallViewController: UIViewController {
     private var monthlyPackage: Package?
     private var annualPackage: Package?
     private var selectedPackage: Package?
+    private var isBilling = false
 
     let buyButton : UIButton = {
         let button = UIButton()
@@ -139,48 +140,61 @@ class PayWallViewController: UIViewController {
 
     
     
+    private func setBilling(_ active: Bool) {
+        isBilling = active
+        buyButton.isEnabled = !active
+        restorePurchases.isEnabled = !active
+        monthlyButton.isEnabled = !active
+        annualButton.isEnabled = !active
+        navigationItem.rightBarButtonItem?.isEnabled = !active
+        isModalInPresentation = active
+    }
+
+    private func showBillingMessage(title: String, message: String) {
+        guard viewIfLoaded?.window != nil else { return }
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     @objc private func didTapBuyPremium() {
+        guard !isBilling else { return }
         guard let selectedPackage else {
-            let alert = UIAlertController(title: "Premium Unavailable", message: "A premium plan has not loaded yet. Give the App Store a moment, then try again.", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default))
-            present(alert, animated: true)
+            showBillingMessage(title: "Premium Unavailable", message: "A premium plan has not loaded yet. Give the App Store a moment, then try again.")
             return
         }
-
-        IAPManager.shared.buyPremium(package: selectedPackage) { success in
-            DispatchQueue.main.async {
-                if success {
-                    self.completePremiumFlow()
-                } else {
-                    let alert = UIAlertController(title: "Purchase Failed", message: "We were unable to complete the premium purchase right now.", preferredStyle: .alert)
-                    alert.addAction(UIAlertAction(title:"Dismiss",style: .cancel, handler: nil))
-                    self.present(alert, animated: true, completion: nil)
-                }
+        setBilling(true)
+        IAPManager.shared.purchase(package: selectedPackage) { [weak self] result in
+            guard let self else { return }
+            self.setBilling(false)
+            switch result {
+            case .success(true): self.completePremiumFlow()
+            case .success(false): self.showBillingMessage(title: "Premium Not Active", message: "The App Store finished without an active Premium entitlement. Try Restore Purchases or check your subscription in Settings.")
+            case .failure(StudyPurchaseError.cancelled): break
+            case .failure(let error): self.showBillingMessage(title: "Purchase Did Not Complete", message: error.localizedDescription)
             }
         }
     }
 
     @objc private func didTapRestore() {
+        guard !isBilling else { return }
+        setBilling(true)
         let indicator = Indicator()
         indicator.alert.title = "Restoring..."
         indicator.showIndicator()
-        IAPManager.shared.restorePurchases { [weak self] success in
+        IAPManager.shared.restore { [weak self] result in
             indicator.hideIndicator {
-                if success {
-                    let alert = UIAlertController(title: "Restored", message: "Your purchases have been restored.", preferredStyle: .alert)
-                    alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
-                        self?.completePremiumFlow()
-                    })
-                    self?.present(alert, animated: true)
-                } else {
-                    let alert = UIAlertController(title: "Nothing to Restore", message: "We could not find a previous premium purchase to restore.", preferredStyle: .alert)
-                    alert.addAction(UIAlertAction(title: "Dismiss", style: .cancel))
-                    self?.present(alert, animated: true)
+                guard let self else { return }
+                self.setBilling(false)
+                switch result {
+                case .success(true): self.completePremiumFlow()
+                case .success(false): self.showBillingMessage(title: "Nothing to Restore", message: "No active Premium purchase was found for this account.")
+                case .failure(let error): self.showBillingMessage(title: "Restore Did Not Complete", message: error.localizedDescription)
                 }
             }
         }
     }
-    
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         header.frame = CGRect(x: 22, y: view.safeAreaInsets.top + 18, width: view.width - 44, height: 180)
@@ -204,6 +218,7 @@ class PayWallViewController: UIViewController {
     }
     
     @objc private func  didTapClose() {
+        guard !isBilling else { return }
         dismiss(animated: true)
     }
 

@@ -76,3 +76,9 @@ The next update implements the seven requested priorities: persistent weak-spot 
 New native code includes `StudyProgress.swift`, `StudyProgressViews.swift`, `FreeResponseCoach.swift`, `FreeResponseCoachView.swift`, `SourceEvidence.swift`, `SourceEvidenceViews.swift`, `TestPrep.swift`, `TestPrepViews.swift`, `SharedStudyPack.swift`, and `SharedStudyPackViews.swift`. Related routes, quiz/flashcard sessions, source import, backend callables, tests, and inspected screenshots are committed together. The full development history is preserved in `/Users/awfasano/StudyAI-Backups/StudyAI-seven-study-features-2026-09-19.bundle` in addition to all earlier backups.
 
 Progress is account-scoped, saved locally first, and queued for the existing private Firestore user subcollection. Shared packs add new server callables; they remain undeployed. Source originals are opt-in and device-only, with explicit removal. Coach drafts/completed attempts are local per account in this version. The backup contains source and Git history, not a copy of users' private study data. This is a local Mac backup, not an off-device copy, remote push, or App Store release.
+
+## API and account audit
+
+The follow-up audit tightens the paid AI boundary, protects quota fields, adds transactional server usage accounting, and fixes account-switch, shared-edit, deletion, billing identity, history, and generated-HTML issues. `API_AUDIT.md` records the tested scope and remaining deployment, billing-policy, data-migration, and account-deletion work. It does not claim the deployed service has these fixes.
+
+Source, regression tests, rules, emulator coverage, and the audit report are preserved together on `codex/studyai-refresh`. Its additional recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-api-audit-2026-09-19.bundle`; earlier recovery copies remain untouched. This backup preserves code and Git history on this Mac, not private student data or an off-device copy.

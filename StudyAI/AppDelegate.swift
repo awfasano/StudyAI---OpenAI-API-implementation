@@ -17,6 +17,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         FirebaseApp.configure()
         Purchases.configure(withAPIKey: AppConfig.revenueCatAPIKey)
+        #if DEBUG
+        if !ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--preview-") }) { IAPManager.shared.start() }
+        #else
+        IAPManager.shared.start()
+        #endif
         
         ApplicationDelegate.shared.application(
                    application,

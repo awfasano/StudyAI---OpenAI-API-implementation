@@ -205,7 +205,10 @@ enum SharedPackError: LocalizedError {
     func cancelPending() { generation += 1; isBusy = false }
     private func perform(_ name: String, _ data: [String: Any], apply: (Any) throws -> Void) async -> Bool {
         receiveAuthState(userID())
-        guard !isBusy, !requiresReopen else { return false }
+        guard !isBusy, !requiresReopen, !Task.isCancelled else { return false }
+        guard SharedLibraryValidation.hex(libraryID, length: 32), APStudyCatalog.course(id: courseID) != nil else {
+            errorMessage = SharedPackError.invalidContent.localizedDescription; return false
+        }
         guard let uid = activeUserID else { errorMessage = SharedLibraryError.signInRequired.localizedDescription; return false }
         let token = generation
         var input = data; input["libraryID"] = libraryID
@@ -214,12 +217,12 @@ enum SharedPackError: LocalizedError {
         do {
             let response = try await client.call(name, data: input)
             receiveAuthState(userID())
-            guard token == generation, activeUserID == uid else { return false }
+            guard token == generation, activeUserID == uid, !Task.isCancelled else { return false }
             try apply(response)
             return true
         } catch {
             receiveAuthState(userID())
-            guard token == generation, activeUserID == uid else { return false }
+            guard token == generation, activeUserID == uid, !Task.isCancelled else { return false }
             let failure = error as NSError
             if failure.domain == FunctionsErrorDomain && failure.code == FunctionsErrorCode.permissionDenied.rawValue {
                 invalidate()
@@ -236,21 +239,30 @@ enum SharedPackError: LocalizedError {
     func refresh() async {
         _ = await perform("sharedPackList", [:]) { value in
             struct Response: Decodable { let packs: [SharedPackSummary] }
-            let result = try SharedLibraryResponse.decode(Response.self, from: value).packs
-            guard result.count <= 30, result.allSatisfy({ UUID(uuidString: $0.id) != nil && $0.version > 0 && (0...50).contains($0.cardCount) && (0...20).contains($0.questionCount) }) else { throw SharedPackError.invalidResponse }
+            let result = try SharedLibraryResponse.decode(Response.self, from: value, maximumBytes: 50_000).packs
+            guard result.count <= 30, Set(result.map { $0.id.lowercased() }).count == result.count,
+                  result.allSatisfy({ UUID(uuidString: $0.id) != nil && (1...1_000_000_000).contains($0.version)
+                      && (0...50).contains($0.cardCount) && (0...20).contains($0.questionCount)
+                      && (0...60).contains($0.reportCount) && $0.updatedAt.isFinite && $0.updatedAt >= 0 }) else { throw SharedPackError.invalidResponse }
+            for summary in result { try SharedPackContent.validateText(summary.title, max: 120) }
             packs = result
         }
     }
     func open(_ id: String) async {
         guard !isBusy else { return }
+        guard UUID(uuidString: id) != nil else { errorMessage = SharedPackError.invalidContent.localizedDescription; return }
         pack = nil
         _ = await perform("sharedPackGet", ["packID": id]) { try applyPack($0, expectedID: id) }
     }
     private func applyPack(_ value: Any, expectedID: String) throws {
         struct Response: Decodable { let pack: SharedStudyPack }
-        let result = try SharedLibraryResponse.decode(Response.self, from: value).pack
-        guard result.id == expectedID.lowercased(), result.version > 0, result.reports.count <= 60 else { throw SharedPackError.invalidResponse }
-        guard result.reports.allSatisfy({ ["open", "resolved"].contains($0.status) && ["confusing", "incorrect", "other"].contains($0.reason) && $0.version > 0 && $0.id.count == 64 && ($0.targetID == "pack" || UUID(uuidString: $0.targetID) != nil) }) else { throw SharedPackError.invalidResponse }
+        let result = try SharedLibraryResponse.decode(Response.self, from: value, maximumBytes: 450_000).pack
+        guard UUID(uuidString: result.id) != nil, result.id == expectedID.lowercased(), (1...1_000_000_000).contains(result.version),
+              result.reports.count <= 60, Set(result.reports.map(\.id)).count == result.reports.count,
+              (0...60).contains(result.reportCount), result.updatedAt.isFinite, result.updatedAt >= 0 else { throw SharedPackError.invalidResponse }
+        guard result.reports.allSatisfy({ ["open", "resolved"].contains($0.status) && ["confusing", "incorrect", "other"].contains($0.reason)
+            && (1...result.version).contains($0.version) && SharedLibraryValidation.hex($0.id, length: 64)
+            && ($0.targetID == "pack" || UUID(uuidString: $0.targetID) != nil) }) else { throw SharedPackError.invalidResponse }
         for report in result.reports {
             try SharedPackContent.validateText(report.detail, max: 500)
             try SharedPackContent.validateText(report.resolution, max: 500, optional: true)
@@ -260,6 +272,8 @@ enum SharedPackError: LocalizedError {
     }
     @discardableResult func save(_ draft: SharedPackDraft) async -> Bool {
         do {
+            guard UUID(uuidString: draft.id) != nil, UUID(uuidString: draft.requestID) != nil,
+                  (0...1_000_000_000).contains(draft.expectedVersion) else { throw SharedPackError.invalidContent }
             let content = try draft.content.payload()
             return await perform("sharedPackSave", ["packID": draft.id.lowercased(), "requestID": draft.requestID.lowercased(), "expectedVersion": draft.expectedVersion, "content": content]) {
                 try applyPack($0, expectedID: draft.id)
@@ -267,18 +281,25 @@ enum SharedPackError: LocalizedError {
         } catch { errorMessage = SharedPackError.message(error); return false }
     }
     @discardableResult func remove(_ target: SharedStudyPack) async -> Bool {
-        await perform("sharedPackDelete", ["packID": target.id, "expectedVersion": target.version]) { value in
+        guard UUID(uuidString: target.id) != nil, (1...1_000_000_000).contains(target.version) else { errorMessage = SharedPackError.invalidContent.localizedDescription; return false }
+        return await perform("sharedPackDelete", ["packID": target.id, "expectedVersion": target.version]) { value in
             guard (value as? [String: Any])?["deleted"] as? Bool == true else { throw SharedPackError.invalidResponse }
             pack = nil; packs.removeAll { $0.id == target.id }
         }
     }
     @discardableResult func report(pack target: SharedStudyPack, targetID: String, reason: String, detail: String, requestID: String) async -> Bool {
+        guard UUID(uuidString: target.id) != nil, UUID(uuidString: requestID) != nil,
+              (1...1_000_000_000).contains(target.version), ["confusing", "incorrect", "other"].contains(reason),
+              targetID == "pack" || target.content.cards.contains(where: { $0.id == targetID }) || target.content.questions.contains(where: { $0.id == targetID })
+        else { errorMessage = SharedPackError.invalidContent.localizedDescription; return false }
         do { try SharedPackContent.validateText(detail, max: 500) }
         catch { errorMessage = "Explain the issue in 1–500 characters."; return false }
         return await perform("sharedPackReport", ["packID": target.id, "expectedVersion": target.version, "targetID": targetID,
                                                    "reason": reason, "detail": detail, "requestID": requestID.lowercased()]) { try applyPack($0, expectedID: target.id) }
     }
     @discardableResult func resolve(pack target: SharedStudyPack, reportID: String, resolution: String) async -> Bool {
+        guard UUID(uuidString: target.id) != nil, (1...1_000_000_000).contains(target.version), SharedLibraryValidation.hex(reportID, length: 64)
+        else { errorMessage = SharedPackError.invalidContent.localizedDescription; return false }
         do { try SharedPackContent.validateText(resolution, max: 500) }
         catch { errorMessage = "Explain what was corrected or clarified in 1–500 characters."; return false }
         return await perform("sharedPackResolve", ["packID": target.id, "expectedVersion": target.version, "reportID": reportID, "resolution": resolution]) { try applyPack($0, expectedID: target.id) }

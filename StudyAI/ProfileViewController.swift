@@ -13,6 +13,7 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     private let profileHeaderTag = 8_701
     private let profilePlanPillTag = 8_702
     private var planSummary = "Plan: Free"
+    private var isProfileOperationInProgress = false
 
     private func buildSettings() -> [String: [String]] {
         ["User Settings":[
@@ -208,8 +209,10 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     }
 
     private func refreshPlanSummary() {
-        IAPManager.shared.getSubscriptionStatus { isPremium in
+        guard let userID = Auth.auth().currentUser?.uid else { return }
+        IAPManager.shared.getSubscriptionStatus { [weak self] isPremium in
             DispatchQueue.main.async {
+                guard let self, Auth.auth().currentUser?.uid == userID else { return }
                 self.planSummary = isPremium ? "Plan: Premium Active" : "Plan: Free"
                 self.settings = self.buildSettings()
                 self.tableView.reloadData()
@@ -252,18 +255,34 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         }
     }
 
+    private func beginProfileOperation(title: String) -> Indicator? {
+        guard !isProfileOperationInProgress else { return nil }
+        isProfileOperationInProgress = true
+        let indicator = Indicator()
+        indicator.alert.title = title
+        indicator.showIndicator()
+        return indicator
+    }
+
+    private func finishProfileOperation(_ indicator: Indicator, userID: String, allowSignedOut: Bool = false, completion: (() -> Void)? = nil) {
+        indicator.hideIndicator { [weak self] in
+            guard let self else { return }
+            self.isProfileOperationInProgress = false
+            let currentUserID = Auth.auth().currentUser?.uid
+            guard currentUserID == userID || (allowSignedOut && currentUserID == nil) else { return }
+            completion?()
+        }
+    }
+
     private func sendPasswordReset() {
         guard let user = Auth.auth().currentUser, let address = user.email, !address.isEmpty else {
             displayAlertviewController(title: "Unable to Reset Password", msg: "Sign in with an email account to request a password reset.")
             return
         }
-
-        let indicator = Indicator()
-        indicator.alert.title = "Sending reset email..."
-        indicator.showIndicator()
+        guard let indicator = beginProfileOperation(title: "Sending reset email...") else { return }
         Auth.auth().sendPasswordReset(withEmail: address) { [weak self] error in
-            indicator.hideIndicator {
-                guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
+            guard let self else { indicator.hideIndicator(completion: nil); return }
+            self.finishProfileOperation(indicator, userID: user.uid) {
                 if let error {
                     self.displayAlertviewController(title: "Unable to Send Email", msg: error.localizedDescription)
                 } else {
@@ -278,31 +297,29 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             displayAlertviewController(title: "Sign In Required", msg: "Sign in again to verify your email address.")
             return
         }
-
-        let indicator = Indicator()
-        indicator.alert.title = "Checking email verification..."
-        indicator.showIndicator()
+        guard let indicator = beginProfileOperation(title: "Checking email verification...") else { return }
         user.reload { [weak self] error in
+            guard let self else { indicator.hideIndicator(completion: nil); return }
             guard Auth.auth().currentUser?.uid == user.uid else {
-                indicator.hideIndicator(completion: nil)
+                self.finishProfileOperation(indicator, userID: user.uid)
                 return
             }
             if let error {
-                indicator.hideIndicator {
-                    self?.displayAlertviewController(title: "Unable to Verify Email", msg: error.localizedDescription)
+                self.finishProfileOperation(indicator, userID: user.uid) {
+                    self.displayAlertviewController(title: "Unable to Verify Email", msg: error.localizedDescription)
                 }
                 return
             }
             if user.isEmailVerified {
-                indicator.hideIndicator {
-                    self?.tableView.reloadData()
-                    self?.displayAlertviewController(title: "Email Verified", msg: "Your email address is already verified.")
+                self.finishProfileOperation(indicator, userID: user.uid) {
+                    self.tableView.reloadData()
+                    self.displayAlertviewController(title: "Email Verified", msg: "Your email address is already verified.")
                 }
                 return
             }
-            user.sendEmailVerification { error in
-                indicator.hideIndicator {
-                    guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
+            user.sendEmailVerification { [weak self] error in
+                guard let self else { indicator.hideIndicator(completion: nil); return }
+                self.finishProfileOperation(indicator, userID: user.uid) {
                     if let error {
                         self.displayAlertviewController(title: "Unable to Send Email", msg: error.localizedDescription)
                     } else {
@@ -313,110 +330,83 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         }
     }
 
-    func deleteAccount() {
-        guard let user = Auth.auth().currentUser else {
-            displayAlertviewController(title: "Sign In Required", msg: "Sign in again before deleting your account.")
+    private func deleteAccount(_ user: FirebaseAuth.User, indicator: Indicator) {
+        guard Auth.auth().currentUser?.uid == user.uid else {
+            finishProfileOperation(indicator, userID: user.uid)
             return
         }
-        let indicator = Indicator()
-        indicator.alert.title = "Deleting account..."
-        indicator.showIndicator()
         // Release follow-up: Auth deletion does not remove Firestore profile or
         // study history. Remote data cleanup needs a verified backend workflow.
         user.delete { [weak self] error in
-            indicator.hideIndicator {
-                guard let self else { return }
+            guard let self else { indicator.hideIndicator(completion: nil); return }
+            self.finishProfileOperation(indicator, userID: user.uid, allowSignedOut: error == nil) {
                 if let error {
                     self.displayAlertviewController(title: "Unable to Delete Account", msg: error.localizedDescription)
                     return
                 }
-                if AIcademyRuntime.usesSwiftUIRoot {
-                    AIcademyAppSession.shared.signOut()
-                } else {
-                    self.logOutUser()
-                }
+                self.logOutUser()
             }
         }
     }
-    
-    @objc func logOutUser(){
-        UserService.userListener?.remove()
 
-        let indicator = Indicator()
-        indicator.showIndicator()
-        do { try Auth.auth().signOut() }
-        catch { }
-        indicator.hideIndicator(completion: nil)
-
+    @objc func logOutUser() {
+        guard !isProfileOperationInProgress else { return }
         if AIcademyRuntime.usesSwiftUIRoot {
             AIcademyAppSession.shared.signOut()
             return
         }
+        do {
+            try Auth.auth().signOut()
+        } catch {
+            displayAlertviewController(title: "Unable to Sign Out", msg: error.localizedDescription)
+            return
+        }
+        UserService.reset()
+        KeychainHelper.shared.save(false, forKey: "premium")
+        let controller = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "firstVC")
+        let window = view.window
+        window?.rootViewController = controller
+        window?.makeKeyAndVisible()
+    }
 
-        let story = UIStoryboard(name: "Main", bundle:nil)
-        let vc = story.instantiateViewController(withIdentifier: "firstVC")
-        
-        if #available(iOS 15, *) {
-            UIApplication
-                .shared
-                .connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .flatMap { $0.windows }
-                .first {
-                    $0.rootViewController = vc
-                    $0.makeKeyAndVisible()
-                    return true
+    func promptForAnswer(fieldUpdating: String, field: String) {
+        guard !isProfileOperationInProgress, let user = Auth.auth().currentUser else { return }
+        let alert = UIAlertController(title: "Enter New \(fieldUpdating)", message: nil, preferredStyle: .alert)
+        alert.addTextField { $0.placeholder = fieldUpdating }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Submit", style: .default) { [weak self, weak alert] _ in
+            guard let self, Auth.auth().currentUser?.uid == user.uid,
+                  let answer = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !answer.isEmpty,
+                  let indicator = self.beginProfileOperation(title: "Updating your profile...") else { return }
+            let database = Firestore.firestore()
+            let document = database.collection("users").document(user.uid)
+            database.runTransaction({ transaction, errorPointer -> Any? in
+                guard Auth.auth().currentUser?.uid == user.uid else {
+                    errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
+                    return nil
                 }
-        }
-        else {
-            UIApplication.shared.windows.first?.rootViewController = vc
-            UIApplication.shared.windows.first?.makeKeyAndVisible()
-        }
-    }
-    
-    func promptForAnswer(fieldUpdating:String, field:String) {
-        let ac = UIAlertController(title: "Enter New \(fieldUpdating)", message: nil, preferredStyle: .alert)
-
-        ac.addTextField(configurationHandler: { textField in
-            textField.placeholder = "\(fieldUpdating)"
-            
-        })
-
-        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel)
-        let submitAction = UIAlertAction(title: "Submit", style: .default) { [unowned ac] _ in
-            let answer = ac.textFields?[0]
-            
-            let trimmedAnswer = answer?.text?.trimmingCharacters(in: .whitespacesAndNewlines)
-
-            if let trimmedAnswer, !trimmedAnswer.isEmpty {
-                    let db = Firestore.firestore()
-                    let UserRef =  db.collection("users").document(UserService.user.id)
-                    let indicator = Indicator()
-                    
-                    indicator.showIndicator()
-                    UserRef.updateData([field: trimmedAnswer]) { (error) in
-                        if error != nil {
-                            //show error message
-
-                            indicator.hideIndicator {
-                                self.displayAlertviewController(title: "Error", msg: "couldn't update your information")
-                            }
-                        }
-                        else {
-                            indicator.hideIndicator {
-                                self.displayAlertviewController(title: "Success!", msg: "Successfully updated your information")
-                            }
-                        }
+                do {
+                    _ = try transaction.getDocument(document)
+                    transaction.updateData([field: answer], forDocument: document)
+                } catch {
+                    errorPointer?.pointee = error as NSError
+                }
+                return nil
+            }) { [weak self] _, error in
+                guard let self else { indicator.hideIndicator(completion: nil); return }
+                self.finishProfileOperation(indicator, userID: user.uid) {
+                    if let error {
+                        self.displayAlertviewController(title: "Unable to Update Profile", msg: error.localizedDescription)
+                    } else {
+                        self.displayAlertviewController(title: "Profile Updated", msg: "Successfully updated your information.")
                     }
+                }
             }
-        }
-
-        ac.addAction(submitAction)
-        ac.addAction(cancelAction)
-        present(ac, animated: true)
+        })
+        present(alert, animated: true)
     }
-    
-    
+
     func promptForAnswerWithPassword(fieldUpdating: String, field: String, type: String, title: String) {
         if type == "password" {
             sendPasswordReset()
@@ -427,6 +417,7 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             return
         }
 
+        guard !isProfileOperationInProgress, let user = Auth.auth().currentUser, let currentEmail = user.email else { return }
         let isDeleting = type == "delete"
         let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
         alert.addTextField { textField in
@@ -443,19 +434,13 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         }
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: isDeleting ? "Delete Account" : "Update Email", style: isDeleting ? .destructive : .default) { [weak self, weak alert] _ in
-            guard let self, let alert else { return }
+            guard let self, let alert, Auth.auth().currentUser?.uid == user.uid else { return }
             let address = alert.textFields?[0].text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             // Spaces can be part of an existing password; do not trim them.
             let password = alert.textFields?[1].text ?? ""
             guard !address.isEmpty, !password.isEmpty else {
                 DispatchQueue.main.async {
                     self.displayAlertviewController(title: "Missing Information", msg: "Enter your email address and current password.")
-                }
-                return
-            }
-            guard let user = Auth.auth().currentUser, let currentEmail = user.email else {
-                DispatchQueue.main.async {
-                    self.displayAlertviewController(title: "Sign In Required", msg: "Sign in again before changing your account.")
                 }
                 return
             }
@@ -466,45 +451,60 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
                 return
             }
 
-            let indicator = Indicator()
-            indicator.alert.title = "Confirming your account..."
-            indicator.showIndicator()
+            guard let indicator = self.beginProfileOperation(title: "Confirming your account...") else { return }
             let credential = EmailAuthProvider.credential(withEmail: currentEmail, password: password)
             user.reauthenticate(with: credential) { [weak self] _, error in
+                guard let self else { indicator.hideIndicator(completion: nil); return }
                 guard Auth.auth().currentUser?.uid == user.uid else {
-                    indicator.hideIndicator(completion: nil)
+                    self.finishProfileOperation(indicator, userID: user.uid)
                     return
                 }
                 if let error {
-                    indicator.hideIndicator {
-                        self?.displayAlertviewController(title: "Unable to Confirm Account", msg: error.localizedDescription)
+                    self.finishProfileOperation(indicator, userID: user.uid) {
+                        self.displayAlertviewController(title: "Unable to Confirm Account", msg: error.localizedDescription)
                     }
                     return
                 }
                 if isDeleting {
-                    indicator.hideIndicator {
-                        self?.deleteAccount()
-                    }
+                    self.deleteAccount(user, indicator: indicator)
                     return
                 }
-                user.updateEmail(to: address) { error in
+                user.updateEmail(to: address) { [weak self] error in
+                    guard let self else { indicator.hideIndicator(completion: nil); return }
+                    guard Auth.auth().currentUser?.uid == user.uid else {
+                        self.finishProfileOperation(indicator, userID: user.uid)
+                        return
+                    }
                     if let error {
-                        indicator.hideIndicator {
-                            self?.displayAlertviewController(title: "Unable to Update Email", msg: error.localizedDescription)
+                        self.finishProfileOperation(indicator, userID: user.uid) {
+                            self.displayAlertviewController(title: "Unable to Update Email", msg: error.localizedDescription)
                         }
                         return
                     }
-                    Firestore.firestore().collection("users").document(user.uid)
-                        .updateData([field: address, "isVerifiable": false]) { error in
-                            indicator.hideIndicator {
-                                guard let self, Auth.auth().currentUser?.uid == user.uid else { return }
-                                if let error {
-                                    self.displayAlertviewController(title: "Profile Update Failed", msg: "Your sign-in email changed, but your profile could not be updated. " + error.localizedDescription)
-                                } else {
-                                    self.displayAlertviewController(title: "Email Updated", msg: "Your email address was successfully updated.")
-                                }
+                    let database = Firestore.firestore()
+                    let document = database.collection("users").document(user.uid)
+                    database.runTransaction({ transaction, errorPointer -> Any? in
+                        guard Auth.auth().currentUser?.uid == user.uid else {
+                            errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
+                            return nil
+                        }
+                        do {
+                            _ = try transaction.getDocument(document)
+                            transaction.updateData([field: address, "isVerifiable": false], forDocument: document)
+                        } catch {
+                            errorPointer?.pointee = error as NSError
+                        }
+                        return nil
+                    }) { [weak self] _, error in
+                        guard let self else { indicator.hideIndicator(completion: nil); return }
+                        self.finishProfileOperation(indicator, userID: user.uid) {
+                            if let error {
+                                self.displayAlertviewController(title: "Profile Update Failed", msg: "Your sign-in email changed, but your profile could not be updated. " + error.localizedDescription)
+                            } else {
+                                self.displayAlertviewController(title: "Email Updated", msg: "Your email address was successfully updated.")
                             }
                         }
+                    }
                 }
             }
         })

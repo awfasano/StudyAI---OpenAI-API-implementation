@@ -6,7 +6,6 @@
 //
 import UIKit
 import FirebaseAuth
-import FirebaseAuth
 import FirebaseFirestore
 
 class LoginViewController: UIViewController, UITextFieldDelegate {
@@ -19,6 +18,7 @@ class LoginViewController: UIViewController, UITextFieldDelegate {
     @IBOutlet weak var activityIndicator: UIActivityIndicatorView!
     private let formCard = UIView()
     private let titleLabel = UILabel()
+    private var isAuthenticating = false
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -63,88 +63,102 @@ class LoginViewController: UIViewController, UITextFieldDelegate {
         return true
     }
     
+    private func setAuthenticating(_ value: Bool) {
+        isAuthenticating = value
+        loginButton.isEnabled = !value
+        forgotButton.isEnabled = !value
+        navigationItem.hidesBackButton = value
+    }
+
     @IBAction func forgtoButtonOnTap(_ sender: Any) {
-        guard let emailText = emailTextField.text, !emailText.isEmpty else {
-            self.errorLabel.text = "Please enter your email address."
-            self.errorLabel.alpha = 1
+        guard !isAuthenticating else { return }
+        let email = (emailTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !email.isEmpty else {
+            errorLabel.text = "Please enter your email address."
+            errorLabel.alpha = 1
             return
         }
-        let email = emailText.trimmingCharacters(in: .whitespacesAndNewlines)
-
+        setAuthenticating(true)
+        errorLabel.alpha = 0
         let indicator = Indicator()
+        indicator.alert.title = "Sending reset email..."
         indicator.showIndicator()
-
-        Auth.auth().sendPasswordReset(withEmail: email) { (err) in
-            if let err = err {
-                indicator.hideIndicator {
-                    self.errorLabel.text = err.localizedDescription
+        Auth.auth().sendPasswordReset(withEmail: email) { [weak self] error in
+            indicator.hideIndicator {
+                guard let self else { return }
+                self.setAuthenticating(false)
+                if let error {
+                    self.errorLabel.text = error.localizedDescription
                     self.errorLabel.alpha = 1
-                }
-            }
-            else {
-                indicator.hideIndicator {
-                    
-                    let alertController = UIAlertController(title: "Reset Password Email Sent", message: "Please check your email for a resent link", preferredStyle: .alert)
-                    let action = UIAlertAction(title: "Ok", style: .default)
-                    alertController.addAction(action)
-                    self.present(alertController, animated: true, completion: nil)
+                } else {
+                    let alert = UIAlertController(title: "Reset Password Email Sent", message: "Please check your email for a password reset link.", preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .default))
+                    self.present(alert, animated: true)
                 }
             }
         }
     }
-    
+
     @IBAction func loginOnTap(_ sender: Any) {
-        guard let emailText = emailTextField.text, let passText = passwordTextField.text,
-              !emailText.isEmpty, !passText.isEmpty else {
-            self.errorLabel.text = "Please enter email and password."
-            self.errorLabel.alpha = 1
+        guard !isAuthenticating else { return }
+        let email = (emailTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let password = passwordTextField.text ?? ""
+        guard !email.isEmpty, !password.isEmpty else {
+            errorLabel.text = "Please enter email and password."
+            errorLabel.alpha = 1
             return
         }
-        let email = emailText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let password = passText.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        // Signing in the user
+        setAuthenticating(true)
+        errorLabel.alpha = 0
         let indicator = Indicator()
         indicator.showIndicator()
-        
-        Auth.auth().signIn(withEmail: email, password: password) { (result, error) in
-            
-            if error != nil {
+        Auth.auth().signIn(withEmail: email, password: password) { [weak self] result, error in
+            guard let user = result?.user, error == nil else {
                 indicator.hideIndicator {
-                    self.errorLabel.text = error!.localizedDescription
+                    guard let self else { return }
+                    self.setAuthenticating(false)
+                    self.errorLabel.text = error?.localizedDescription ?? "Unable to sign in. Please try again."
                     self.errorLabel.alpha = 1
                 }
+                return
             }
-            else{
-                
-                let db = Firestore.firestore()
-                
-                let ref = db.collection("users").document(result?.user.uid ?? "")
-                
-                ref.getDocument { snapshot, err in
-                    if let err = err {
-                        self.errorLabel.text = err.localizedDescription
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                indicator.hideIndicator { self?.setAuthenticating(false) }
+                return
+            }
+            // The SwiftUI session owns profile recovery and navigation for its root.
+            if AIcademyRuntime.usesSwiftUIRoot {
+                indicator.hideIndicator {
+                    self?.setAuthenticating(false)
+                    guard Auth.auth().currentUser?.uid == user.uid else { return }
+                    UserService.getCurrentUser()
+                }
+                return
+            }
+            Firestore.firestore().collection("users").document(user.uid).getDocument { snapshot, error in
+                indicator.hideIndicator {
+                    guard let self else { return }
+                    self.setAuthenticating(false)
+                    guard Auth.auth().currentUser?.uid == user.uid else { return }
+                    if let error {
+                        self.errorLabel.text = error.localizedDescription
                         self.errorLabel.alpha = 1
-                    }
-                    else {
-                        indicator.hideIndicator {
-                            UserService.getCurrentUser()
-                            UserService.getCurrentUserSetRoot(x: self.view.center.x, y: self.view.center.y)
-                        }
+                    } else if snapshot?.exists != true {
+                        self.errorLabel.text = "Your account is signed in, but its profile is missing. Finish setting up your profile before continuing."
+                        self.errorLabel.alpha = 1
+                    } else {
+                        UserService.getCurrentUser()
+                        self.transitionToHome()
                     }
                 }
             }
         }
     }
-    
-    func transitionToHome(){
 
-       let homeViewController = storyboard?.instantiateViewController(identifier: "MainVC")
-        view.window?.rootViewController = homeViewController
-        view.window?.makeKeyAndVisible()
-
+    func transitionToHome() {
+        let window = view.window
+        let homeViewController = storyboard?.instantiateViewController(identifier: "MainVC")
+        window?.rootViewController = homeViewController
+        window?.makeKeyAndVisible()
     }
-
-    
-    
 }

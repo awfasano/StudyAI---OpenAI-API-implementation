@@ -76,10 +76,20 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
     
     func makeCallToOpenAI(str:String){
         guard !isCorrecting else { return }
+        guard let requestedUserID = Auth.auth().currentUser?.uid else {
+            presentError(title: "Sign In Required", message: StudyAIRequestError.signInRequired.localizedDescription)
+            return
+        }
         isCorrecting = true
         fixGrammarButton.isEnabled = false
         StudyAccessManager.shared.accessSnapshot(for: .grammar) { snapshot in
             DispatchQueue.main.async {
+                guard Auth.auth().currentUser?.uid == requestedUserID else { self.finishCorrecting(); return }
+                if let message = snapshot.errorMessage {
+                    self.finishCorrecting()
+                    self.presentError(title: "Couldn't Check Access", message: message)
+                    return
+                }
                 guard snapshot.canUseFeature else {
                     self.finishCorrecting()
                     self.presentUsageLimitAlert(
@@ -96,6 +106,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
                 )
                 confirmAlert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in self.finishCorrecting() })
                 confirmAlert.addAction(UIAlertAction(title: "Fix It", style: .default) { _ in
+                    guard Auth.auth().currentUser?.uid == requestedUserID else { self.finishCorrecting(); return }
                     self.executeGrammarCall(str: str)
                 })
                 self.present(confirmAlert, animated: true)
@@ -109,12 +120,13 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
     }
 
     private func executeGrammarCall(str: String) {
-        let userID = Auth.auth().currentUser?.uid
+        guard let userID = Auth.auth().currentUser?.uid else { finishCorrecting(); return }
         let data: [String: Any] = ["message": str, "max_tokens": 3000]
         let indicator = Indicator()
         indicator.alert.title = "Correcting grammar..."
         indicator.showIndicator()
         MessageService.requestContent(endpoint: "getDataGrammar", data: data) { [weak self] result in
+            self?.finishCorrecting()
             guard let self, Auth.auth().currentUser?.uid == userID else {
                 indicator.hideIndicator(completion: nil)
                 return
@@ -130,11 +142,12 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
                 self.createTextView(content: content)
                 let title = String(str.prefix(35)) + (str.count > 35 ? "…" : "")
                 DocumentService.putDocument(subject: "English", field: "Grammar", text: content, question: str, docType: "txt", questionType: "Fix Grammar", questionTopic: title, indicator: indicator) { [weak self] saved in
-                    guard !saved else { return }
-                    self?.presentError(title: "Couldn't Save to History", message: "Your corrected text is still on this screen. Copy it before leaving, and check your connection.")
+                    guard !saved, Auth.auth().currentUser?.uid == userID else { return }
+                    self?.presentError(title: "Cloud Save Not Confirmed", message: "Your corrected text is still here, and a queued save may sync when you reconnect. Copy it before leaving.")
                 }
-                StudyAccessManager.shared.recordSuccessfulUse(for: .grammar) {
-                    DispatchQueue.main.async { self.refreshAccessButton() }
+                StudyAccessManager.shared.recordSuccessfulUse(for: .grammar, expectedUserID: userID) { _ in
+                    guard Auth.auth().currentUser?.uid == userID else { return }
+                    self.refreshAccessButton()
                 }
             }
         }

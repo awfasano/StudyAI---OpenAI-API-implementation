@@ -552,6 +552,20 @@ import UIKit
     }
     #endif
 
+    func testUnavailableAccessPreservesSourceAndShowsProfileRecoveryMessage() async {
+        let client = ImmediateSourceClient([])
+        let access = FakeSourceAccess()
+        access.snapshot = StudyAccessSnapshot(isPremium: false, remainingFreeUses: 0, dailyLimit: 3, errorMessage: "Reconnect to check study access.")
+        let store = makeStore(client, access: access)
+        store.draft.text = "Cell membranes control transport."
+        let result = await store.generate()
+        XCTAssertFalse(result)
+        XCTAssertEqual(store.errorMessage, "Reconnect to check study access.")
+        XCTAssertEqual(store.draft.text, "Cell membranes control transport.")
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertTrue(access.recordedUsers.isEmpty)
+    }
+
     private func makeStore(_ client: SourceStudyCalling, access: SourceStudyAccessChecking? = nil, history: SourceStudyHistorySaving? = nil) -> SourceStudyStore {
         SourceStudyStore(selection: selection, client: client, access: access ?? FakeSourceAccess(), history: history ?? FakeSourceHistory(), userID: { "alice" }, observeAuth: false)
     }

@@ -69,7 +69,7 @@ function buildResponseInputMessages(messages) {
     return [];
   }
 
-  return messages.map((message) => ({
+  return messages.filter((message) => message && typeof message === "object").map((message) => ({
     role: normalizeResponseRole(message.role),
     content: buildResponseInputContent(message.content),
   })).filter((message) => message.content.length > 0);
@@ -169,7 +169,8 @@ function buildOpenAIErrorDetails(operation, error) {
     provider: "openai",
     operation,
     name: typeof error?.name === "string" ? error.name : null,
-    message: sanitizeErrorMessage(error?.message),
+    // Provider messages can echo private prompts, images, or credentials.
+    message: "The AI service request failed.",
     status: typeof error?.status === "number" ? error.status : null,
     code: typeof error?.code === "string" ? error.code : null,
     type: typeof error?.type === "string" ? error.type : null,
@@ -185,20 +186,20 @@ function toAIHttpsError(operation, error) {
   }
 
   const details = buildOpenAIErrorDetails(operation, error);
-  const message = details.message || "Unknown error.";
+  const message = typeof error?.message === "string" ? error.message : "Unknown error.";
   let code = "internal";
-  let publicMessage = `AI request failed: ${message}`;
+  let publicMessage = "The AI request failed. Please try again.";
 
   if (details.status === 400) {
     code = "invalid-argument";
-    publicMessage = `The AI request was rejected: ${message}`;
+    publicMessage = "The AI request was rejected. Try a smaller request.";
   } else if (details.status === 401 || details.status === 403) {
     code = "failed-precondition";
     publicMessage =
       "The AI service API key is invalid or missing permissions.";
   } else if (details.status === 404) {
     code = "not-found";
-    publicMessage = `The requested AI model was not found: ${message}`;
+    publicMessage = "The requested study model is unavailable.";
   } else if (
     details.status === 408 ||
     details.code === "ETIMEDOUT" ||
@@ -240,7 +241,7 @@ function makeAssistantPayload(text, tokensConsumed, responseId = null) {
 }
 
 function validateRequestData(data, requiredFields) {
-  if (!data || typeof data !== "object") {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new HttpsError(
         "invalid-argument",
         "Request data must be a non-null object.",

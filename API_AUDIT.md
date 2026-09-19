@@ -1,0 +1,54 @@
+# API and account audit — September 19, 2026
+
+This audit covers the recovered iOS client, Firebase callable implementations, Firestore/Storage rules, provider requests, local persistence boundaries, and purchase identity. Fixes are local and must be reviewed and deployed together before they protect production. No live AI request, purchase, account change, or production deployment was performed.
+
+## AI request boundary
+
+All five paid endpoints (`getData`, `getMessages`, `getDataWithImage`, `getDataGrammar`, and the legacy `generateStudyPlan`) now use `Backend/functions/lib/ai-service.js`. Previously, model/output limits were supplied by the caller, one plan endpoint skipped the allowance check, concurrent requests could each pass the same budget check, and usage recording ran without being awaited. Incomplete paid responses were not counted. The production helper functions also duplicated the helper file under test; the endpoints now use that tested implementation directly.
+
+The common boundary enforces:
+
+- An explicit model allowlist retaining the models used by this app: `gpt-4.1-mini`, `gpt-4o-mini`, `gpt-4o`, `gpt-5-mini`, and `gpt-5`.
+- 1–24 well-formed messages, 128,000 combined text UTF-8 bytes, up to three inline JPEG/PNG/WebP images of at most 1 MiB each, and 1–12,000 output tokens. External image URLs and malformed content are rejected. Existing generated 20-question sets fit these limits.
+- A private server-owned `aiUsage/<uid>` ledger with transactional reservations, at most two simultaneous requests and ten requests per minute per account. Reservations include a conservative input estimate plus the output cap. Actual provider token usage replaces that estimate, including incomplete or empty responses.
+- An existing profile with nonnegative integral quota values. Zero allowance is respected. Invalid quota data fails closed. On first use the ledger reads the old `tokensUsed`; the default lifetime allowance remains 100,000 unless the server-managed profile specifies `tokenBudget`.
+- A 90-second provider timeout and no automatic SDK retries. The client uses 120 seconds. Firestore settlement is awaited before success is returned. Explicit provider rejections release the reservation; uncertain failures, missing usage, and abandoned reservations retain a conservative charge. Reservations abandoned for ten minutes are converted to usage on the next accepted reservation. They are not silently refunded when a crashed request might have consumed tokens.
+
+Responses explicitly use `store: false`; raw provider messages, nested error payloads, and parser excerpts are not returned/logged as diagnostic text. The provider contract distinguishes stored responses, total usage, and an output cap that includes reasoning tokens: [official Responses API reference](https://developers.openai.com/api/reference/cli/resources/responses/methods/create). This setting does not promise zero provider retention or cancel an already accepted request.
+
+Image reservations are model-specific: 50,000 tokens for high/auto `gpt-4o-mini` images (3,000 for low detail), and 12,000 per image for the other supported models. Compressed file size is not a token estimate. These conservative bounds were checked against the current [official vision tokenization rules](https://developers.openai.com/api/docs/guides/images-vision#tile-based-image-tokenization), and a regression test rejects an image request whose allowance cannot cover that model's cost. Large requests can therefore require fewer images or a larger server-managed allowance even if their upload byte count is small.
+
+The legacy plan endpoint also bounds dates to the next 30 days, 1–20 topics, 15–180 daily minutes, and validates returned day/session counts and durations. It only supplies reasoning options to compatible models.
+
+## Other audited paths
+
+| Boundary | What was checked or corrected |
+| --- | --- |
+| Firestore profile | Initial quota/entitlement forgery and later updates/deletes of protected fields are rejected. Existing own-user progress/history access remains available. The AI ledger is inaccessible through client SDKs. |
+| Storage | Own-file deletion no longer incorrectly requires an upload payload. Ownership and size limits are exercised against the local Storage emulator. These recovered file rules do not impose an image-only content-type policy. |
+| Shared libraries/cards/packs | Membership, version conflicts, retries, stale editors, private feedback, and deletion races. Updated card clients submit versions; legacy requests without versions retain last-write-wins behavior on live cards. Deleted identities retain tombstones so delayed requests cannot recreate removed content. Large library deletion revokes access atomically and cleans payloads in smaller operations. |
+| Native account transitions | Capture the account that started a request, reject stale success/errors and delayed authentication callbacks, preserve editable work after failures, and clear account-bound content when identity changes. |
+| AI response parsing | Generated sets, coach feedback, chat, and generic responses enforce shape and size limits; evidence quotes are checked against submitted text. Provider text is untrusted content. |
+| Legacy generated HTML/math | Rebuild ordinary HTML with an attribute-free formatting allowlist, disable its JavaScript and remote content, use nonpersistent web storage, and prevent navigation. Math escapes model text and permits only a pinned MathJax 3.2.2 script with restricted configuration/CSP. Exports sanitize content and use unique PDF paths. |
+| Offline progress | Check cloud acknowledgments and conflict data before discarding queued local changes. Source originals remain outside cloud progress and shared packs. |
+| Billing/access | Account-bound RevenueCat identity and asynchronous callbacks; unavailable access checks do not grant free allowance. Daily usage updates are transactional and account-specific. Live receipt/restore behavior still needs sandbox validation. |
+| Legacy public deck endpoints | Null/invalid IDs and malformed stored cards are rejected. Publishing/import writes are atomic; a deleted original deck cannot prevent unpublishing its public copy. Seeding public starter material requires an administrator. These endpoints are not used by the current native study paths. |
+| Attached material UI | The deck-chat source button had an 18-point tappable text area despite an outer height modifier. Its label now has an explicit 44-point touch target, and regression coverage waits for the source sheet and checks its actual study text. |
+
+## Remaining release work
+
+1. **Deploy the reviewed functions and rules together.** These local changes say nothing about what is currently deployed. Existing cloud `tokenBudget`, `tokensUsed`, and entitlement fields were previously client-writable: review/backfill them from trusted records before trusting them for migration. Do not deploy only the client and assume server protections exist.
+2. **Reconcile product allowances and billing on the server.** The enforced lifetime token ceiling is still separate from the app's daily/Premium presentation. Daily counters remain informational client data, and a verified billing webhook/entitlement service is still required. RevenueCat account transfer and restoration behavior must be checked with existing anonymous subscribers before release.
+3. **AI request retries are not exactly-once.** There is no persisted response cache/idempotency contract. A deliberate retry after a lost response can create another paid request; a timeout can retain its conservative allowance charge. Add reconciliation and a privacy-aware request lifecycle before claiming seamless retry or precise billing. Legacy public-deck creation/import retries can also produce duplicate copies.
+4. **Account deletion cleanup remains incomplete.** Removing Firebase Authentication access is not a complete erasure of study history, local downloads, private source retention, memberships, contributed packs, reports, purchase identity, or server usage records. This needs one tested lifecycle rather than isolated UI changes. Library deletion retains an owner/time tombstone. If its payload cleanup is interrupted, access stays revoked but cleanup needs an owner retry or administrator follow-up; there is no scheduled cleanup worker.
+5. **App Check and rollout controls remain release work.** Per-account limits do not prevent someone creating many accounts. Verify App Check, intended origins/platform access, monitoring, and capacity against a test project before enabling enforcement for existing users.
+6. **Validate real services and devices.** Live AI output quality, authenticated saved-history round trips, two-device progress/conflict behavior, interrupted networks, physical iPhone/iPad layouts, and Apple/RevenueCat purchases were not exercised here.
+7. **Track model availability before release.** The retained legacy `gpt-5`/`gpt-5-mini` models have a December 11, 2026 shutdown listed in the [official deprecation schedule](https://developers.openai.com/api/docs/deprecations). The newer study tools use `gpt-4.1-mini`. A tested replacement for the older grammar/plan defaults is still needed before that date; this audit does not silently switch those model families.
+
+Longer-term data limits also remain: personal generated history uses one Firestore document per subject, so enough saved sets can reach its 1 MiB cap; saves report failure without clearing the result. Progress fetches only the newest 500 entities and uses client timestamps for mutable conflicts, so clock skew can affect the winning edit. Coach history and source retention remain device-specific. These limits need an explicit migration/pagination policy rather than a silent rewrite during an API audit.
+
+Legacy math typesetting still depends on loading the pinned MathJax script/fonts from jsDelivr; escaped TeX remains readable if that resource is unavailable. Bundling the renderer for complete offline typesetting is separate work. AI-generated scripts, event handlers, images, styles, iframes, and external links are not preserved as executable content.
+
+The refreshed production dependency audit reports zero high/critical findings and eight moderate findings in the existing Firebase/Google Cloud transitive UUID chain. No breaking SDK upgrade was applied. A limited tracked-source scan found no OpenAI secret-like tokens or private-key blocks; this is not a full historical secret scan. Local audit data is in ignored `artifacts/api-audit-dependencies.json`.
+
+The verified local results are 194 native unit tests, all 21 UI flows across the broad and final targeted runs, 52 backend unit tests, and 17 emulator scenarios (18 TAP tests). Debug and Release simulator builds pass. Exact run evidence and the resolved UI failure are recorded in `VALIDATION.md`.

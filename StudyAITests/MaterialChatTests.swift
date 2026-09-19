@@ -298,6 +298,36 @@ final class MaterialChatTests: XCTestCase {
         XCTAssertTrue(answer.hasSuffix("[Reply shortened. Ask me to continue.]"))
     }
 
+    func testCanceledTaskDropsLateRepliesAndErrorsWithoutRecordingTurn() async {
+        for fails in [false, true] {
+            let started = expectation(description: "Cancellable chat started")
+            let client = ControlledMaterialChatClient { _ in started.fulfill() }
+            let store = makeStore(client)
+            store.draft = "Keep my draft"
+            let task = Task { await store.send() }
+            await fulfillment(of: [started], timeout: 2)
+            task.cancel()
+            client.finish(0, fails ? .failure(URLError(.timedOut)) : .success(reply("Late answer")))
+            let result = await task.value
+            XCTAssertFalse(result)
+            XCTAssertTrue(store.messages.isEmpty)
+            XCTAssertEqual(store.draft, "Keep my draft")
+            XCTAssertNil(store.errorMessage)
+            XCTAssertFalse(store.isSending)
+        }
+    }
+
+    func testImplausiblyLargeReplyIsRejectedBeforeAppendingConversation() async {
+        let client = ImmediateMaterialChatClient([.success(reply(String(repeating: "x", count: 80_001)))])
+        let store = makeStore(client)
+        store.draft = "Explain this material"
+        let result = await store.send()
+        XCTAssertFalse(result)
+        XCTAssertTrue(store.messages.isEmpty)
+        XCTAssertEqual(store.errorMessage, MaterialChatError.invalidResponse.localizedDescription)
+        XCTAssertTrue(store.canRetry)
+    }
+
     private func makeStore(_ client: MaterialChatCalling) -> MaterialChatStore {
         MaterialChatStore(context: context, client: client, userID: { "student-a" }, observeAuth: false)
     }

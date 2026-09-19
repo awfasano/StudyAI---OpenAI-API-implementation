@@ -213,6 +213,53 @@ import XCTest
         XCTAssertTrue(store.attempts.isEmpty)
         XCTAssertEqual(store.activeUserID, "beta")
     }
+    func testRegressingOrConflictingAcknowledgmentKeepsLocalProgressQueued() async throws {
+        for conflictingSameDate in [false, true] {
+            let sync = MemoryProgressSync()
+            let store = StudyProgressStore(directory: directory(), userID: { "student" }, observeAuth: false, sync: sync, automaticallySync: false)
+            let date = Date(timeIntervalSince1970: 1_800_000_000)
+            let local = finished(test, correct: true, date: date)
+            let older = finished(test, correct: false, date: conflictingSameDate ? date : date.addingTimeInterval(-100), id: local.attemptID)
+            let payload = try JSONEncoder().encode(older)
+            sync.acknowledgment = { document in
+                StudyProgressDocument(id: document.id, kind: document.kind, updatedAt: older.updatedAt, payload: payload)
+            }
+            XCTAssertTrue(store.saveRound(local))
+            await store.synchronize()
+            XCTAssertEqual(store.savedRound(for: test), local)
+            XCTAssertEqual(store.pendingCount, 1)
+            XCTAssertNotNil(store.errorMessage)
+            sync.acknowledgment = nil
+            sync.records = [:]
+            await store.synchronize()
+            XCTAssertEqual(store.pendingCount, 0)
+            XCTAssertEqual(store.savedRound(for: test), local)
+        }
+    }
+
+    func testMalformedRoundTextAndTimestampCannotEnterSavedProgress() {
+        let store = StudyProgressStore(directory: directory(), userID: { nil }, observeAuth: false, sync: nil)
+        let question = APTestQuestion(id: "bad", unitNumber: 1, prompt: "a" + String(repeating: "\u{0301}", count: 4_001), options: ["A", "B", "C", "D"], correctOptionIndex: 0, explanation: "Explanation")
+        let malformed = APPracticeTest(id: "invalid", title: "Invalid", courseID: test.courseID, summary: "", questions: [question])
+        XCTAssertFalse(store.saveRound(finished(malformed, correct: true)))
+        XCTAssertFalse(store.saveRound(finished(test, correct: true, date: Date(timeIntervalSince1970: .infinity))))
+        XCTAssertTrue(store.rounds.isEmpty)
+    }
+
+    func testOversizedLocalFileIsPreservedAndNeverOverwrittenByNewRound() throws {
+        let path = directory()
+        try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
+        let file = path.appendingPathComponent(StudyProgressDocument.key("account", "student") + ".json")
+        XCTAssertTrue(FileManager.default.createFile(atPath: file.path, contents: Data()))
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.truncate(atOffset: 30_000_001)
+        try handle.close()
+        let store = StudyProgressStore(directory: path, userID: { "student" }, observeAuth: false, sync: nil)
+        XCTAssertNotNil(store.errorMessage)
+        XCTAssertFalse(store.saveRound(finished(test, correct: true)))
+        XCTAssertEqual(try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, 30_000_001)
+    }
+
 }
 
 private final class MemoryProgressSync: StudyProgressSyncing {
@@ -220,6 +267,7 @@ private final class MemoryProgressSync: StudyProgressSyncing {
     var fails = false
     var onFetch: (@MainActor () -> Void)?
     var onUpload: (@MainActor () -> Void)?
+    var acknowledgment: ((StudyProgressDocument) -> StudyProgressDocument)?
     func fetch(userID: String) async throws -> [StudyProgressDocument] {
         if fails { throw URLError(.notConnectedToInternet) }
         let callback = onFetch; onFetch = nil
@@ -231,7 +279,7 @@ private final class MemoryProgressSync: StudyProgressSyncing {
         let callback = onUpload; onUpload = nil
         await callback?()
         records[document.id] = document
-        return document
+        return acknowledgment?(document) ?? document
     }
 }
 

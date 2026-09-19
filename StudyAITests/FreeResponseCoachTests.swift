@@ -249,12 +249,13 @@ import XCTest
     }
 
     func testHistoryIsBoundedAndChangingCourseKeepsCompletedAttempts() async throws {
+        var uid: String? = "student-a"
         let history = CoachTestHistory()
         history.byUser["student-a"] = (0..<30).map { _ in FreeResponseAttempt(promptID: prompt.id, answer: answer, feedback: feedback()) }
         let oldestID = history.byUser["student-a"]?.first?.id
         let client = CoachTestClient()
         client.payload = try payload(feedback())
-        let store = makeStore(client: client, history: history)
+        let store = makeStore(client: client, history: history, userID: { uid })
         XCTAssertEqual(store.attempts.count, 30)
         store.draft = answer + " Extra explanation."
         let result = await store.submit()
@@ -264,6 +265,7 @@ import XCTest
         store.selectPrompt(id: FreeResponseCatalog.prompts[1].id)
         XCTAssertTrue(store.promptAttempts.isEmpty)
         XCTAssertEqual(store.attempts.count, 30)
+        uid = nil
         store.receiveAuthState(nil)
         XCTAssertTrue(store.attempts.isEmpty)
     }
@@ -320,6 +322,79 @@ import XCTest
         XCTAssertTrue(result)
         XCTAssertNil(try disk.loadDraft(promptID: prompt.id, userID: "student-a"))
         XCTAssertEqual(try disk.load(userID: "student-a").count, 1)
+    }
+
+    func testLateAuthCallbackNeverLoadsPreviousAccountsPrivateHistoryOrDraft() {
+        var uid: String? = "student-a"
+        let history = CoachTestHistory()
+        history.byUser["student-a"] = [FreeResponseAttempt(promptID: prompt.id, answer: answer, feedback: feedback())]
+        history.draftsByUser["student-a"] = [prompt.id: "Private A draft"]
+        let store = makeStore(history: history, userID: { uid })
+        XCTAssertFalse(store.attempts.isEmpty)
+        uid = "student-b"
+        store.receiveAuthState(uid)
+        store.draft = "Private B draft"
+        store.receiveAuthState("student-a")
+        XCTAssertTrue(store.attempts.isEmpty)
+        XCTAssertEqual(store.draft, "Private B draft")
+        store.selectPrompt(id: FreeResponseCatalog.prompts[1].id)
+        XCTAssertTrue(store.attempts.isEmpty)
+        XCTAssertTrue(store.draft.isEmpty)
+    }
+
+    func testUnreadableHistoryIsKeptWhenNewFeedbackArrives() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let disk = FreeResponseDiskHistory(directory: directory)
+        try disk.save([FreeResponseAttempt(promptID: prompt.id, answer: answer, feedback: feedback())], userID: "student-a")
+        let file = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil).first)
+        let original = Data("unreadable old history".utf8)
+        try original.write(to: file)
+        let client = CoachTestClient()
+        client.payload = try payload(feedback())
+        let store = FreeResponseCoachStore(client: client, access: CoachTestAccess(), history: disk, userID: { "student-a" }, observeAuth: false)
+        store.draft = answer
+        let success = await store.submit()
+        XCTAssertTrue(success)
+        XCTAssertNotNil(store.latestAttempt)
+        XCTAssertNotNil(store.historyMessage)
+        XCTAssertEqual(store.draft, answer)
+        XCTAssertEqual(try Data(contentsOf: file), original)
+    }
+
+    func testCanceledTaskCannotRecordFeedbackOrExposeLateFailure() async throws {
+        for fails in [false, true] {
+            let client = CoachTestClient()
+            client.suspended = true
+            let access = CoachTestAccess()
+            let store = makeStore(client: client, access: access)
+            store.draft = answer
+            let task = Task { await store.submit() }
+            await waitForClient(client)
+            task.cancel()
+            if fails { client.fail(networkFailure) } else { client.resume(try payload(feedback())) }
+            let result = await task.value
+            XCTAssertFalse(result)
+            XCTAssertTrue(store.attempts.isEmpty)
+            XCTAssertTrue(access.records.isEmpty)
+            XCTAssertEqual(store.draft, answer)
+            XCTAssertNil(store.errorMessage)
+            XCTAssertFalse(store.isSending)
+        }
+    }
+
+    func testUnavailableAccessShowsRecoveryMessageBeforeQuotaAndDoesNotCallAI() async {
+        let access = CoachTestAccess()
+        access.snapshot = StudyAccessSnapshot(isPremium: false, remainingFreeUses: 0, dailyLimit: 3, errorMessage: "Reconnect to check study access.")
+        let client = CoachTestClient()
+        let store = makeStore(client: client, access: access)
+        store.draft = answer
+        let result = await store.submit()
+        XCTAssertFalse(result)
+        XCTAssertEqual(store.errorMessage, "Reconnect to check study access.")
+        XCTAssertTrue(client.requests.isEmpty)
+        let previous = FreeResponseAttempt(promptID: prompt.id, answer: String(repeating: "x", count: 6_001), feedback: feedback())
+        XCTAssertThrowsError(try FreeResponseRequest.build(prompt: prompt, answer: answer, previous: previous))
     }
 
     private func makeStore(client: CoachTestClient? = nil, access: CoachTestAccess? = nil,

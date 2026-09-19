@@ -532,6 +532,7 @@ struct AIcademyLoginView: View {
             }
         }
         .navigationTitle("Sign In")
+        .navigationBarBackButtonHidden(isLoading)
         .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if isLoading {
@@ -549,6 +550,7 @@ struct AIcademyLoginView: View {
     }
 
     private func signIn() {
+        guard !isLoading else { return }
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password
 
@@ -575,6 +577,7 @@ struct AIcademyLoginView: View {
     }
 
     private func sendPasswordReset() {
+        guard !isLoading else { return }
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedEmail.isEmpty else {
@@ -705,6 +708,7 @@ struct AIcademySignUpView: View {
     }
 
     private func createAccount() {
+        guard !isLoading else { return }
         let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1418,13 +1422,17 @@ struct AIcademyProfileHubView: View {
     }
 
     private func restorePurchases() {
+        guard !isRestoring, let userID = Auth.auth().currentUser?.uid else { return }
         restoreMessage = ""
         isRestoring = true
-        IAPManager.shared.restorePurchases { success in
-            DispatchQueue.main.async {
-                isRestoring = false
-                session.refreshPremium()
-                restoreMessage = success ? "Premium has been restored on this account." : "We couldn't find a previous Premium purchase to restore right now."
+        IAPManager.shared.restore { result in
+            isRestoring = false
+            guard Auth.auth().currentUser?.uid == userID else { return }
+            session.refreshPremium()
+            switch result {
+            case .success(true): restoreMessage = "Premium has been restored on this account."
+            case .success(false): restoreMessage = "No active Premium purchase was found for this account."
+            case .failure(let error): restoreMessage = "Restore did not complete. " + error.localizedDescription
             }
         }
     }

@@ -1,6 +1,6 @@
 "use strict";
 const {createHash} = require("node:crypto");
-const LIMITS = Object.freeze({packs: 30, packHistory: 100, cards: 50, questions: 20, bytes: 80000, reports: 60});
+const LIMITS = Object.freeze({packs: 30, packHistory: 100, cards: 50, questions: 20, bytes: 80000, reports: 60, reportRevisions: 50});
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
@@ -56,7 +56,8 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
       const uid = request.auth?.uid;
       if (typeof uid !== "string" || !uid || uid.includes("/")) fail("unauthenticated", "Sign in to use class study packs.");
       const data = request.data;
-      if (!data || typeof data !== "object" || Array.isArray(data) || !/^[a-f0-9]{32}$/.test(data.libraryID || "")) fail("invalid-argument", "Choose a valid library.");
+      if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.libraryID !== "string" || !/^[a-f0-9]{32}$/.test(data.libraryID)) fail("invalid-argument", "Choose a valid library.");
+      if (Buffer.byteLength(JSON.stringify(data)) > LIMITS.bytes + 10000) fail("invalid-argument", "This study pack request is too large.");
       const db = getDB();
       const usage = db.collection("sharedLibraryUsage").doc(`packs-${hash(uid)}`);
       await db.runTransaction(async (tx) => {
@@ -69,7 +70,7 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
       const ref = db.collection("sharedLibraries").doc(data.libraryID);
       return db.runTransaction(async (tx) => {
         const library = (await tx.get(ref)).data();
-        if (!library?.memberUIDs?.includes(uid)) fail("permission-denied", "This library is not available to your account.");
+        if (library?.deleted || !library?.memberUIDs?.includes(uid)) fail("permission-denied", "This library is not available to your account.");
         return action({tx, ref, library, uid, data});
       });
     };
@@ -142,12 +143,13 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
       if (retry.fingerprint !== fingerprint) fail("failed-precondition", "This retry already submitted different feedback.");
       return {pack: detail(uuid(data.packID), pack, library, uid)};
     }
+    if (accepted.length >= LIMITS.reportRevisions) fail("resource-exhausted", "You have reached this pack's feedback revision limit.");
     version(data, pack);
     if (targetID !== "pack" && ![...pack.content.cards, ...pack.content.questions].some((item) => item.id === targetID)) fail("invalid-argument", "That item is no longer in the pack.");
     if (!reports[key] && Object.keys(reports).length >= LIMITS.reports) fail("resource-exhausted", "This pack has reached its feedback limit.");
     reports[key] = {createdByUID: uid, targetID, reason: data.reason, detail: message, version: pack.version,
       status: "open", resolution: "", requestID, fingerprint,
-      acceptedRequests: [...accepted, {id: requestID, fingerprint}].slice(-50)};
+      acceptedRequests: [...accepted, {id: requestID, fingerprint}]};
     pack.reports = reports;
     tx.set(packRef, pack);
     return {pack: detail(uuid(data.packID), pack, library, uid)};
@@ -159,6 +161,10 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
     if (typeof data.reportID !== "string" || !/^[a-f0-9]{64}$/.test(data.reportID) || !reportKey) fail("not-found", "That feedback changed. Refresh before resolving it.");
     const resolution = string(data.resolution, 500);
     version(data, pack);
+    if (pack.reports[reportKey].status === "resolved") {
+      if (pack.reports[reportKey].resolution !== resolution) fail("failed-precondition", "This feedback was already resolved. Refresh before continuing.");
+      return {pack: detail(uuid(data.packID), pack, library, uid)};
+    }
     pack.reports[reportKey].status = "resolved";
     pack.reports[reportKey].resolution = resolution;
     tx.set(packRef, pack);

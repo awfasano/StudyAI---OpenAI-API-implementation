@@ -6,7 +6,9 @@ const LIMITS = Object.freeze({
   librariesPerUser: 20,
   membersPerLibrary: 30,
   cardsPerLibrary: 200,
+  cardHistoryPerLibrary: 1000,
   requestsPerMinute: 60,
+  requestBytes: 20000,
   title: 80,
   question: 500,
   answer: 2000,
@@ -73,7 +75,7 @@ module.exports = function sharedLibraries({
   }
 
   function member(library, uid) {
-    if (!library || !Array.isArray(library.memberUIDs) ||
+    if (!library || library.deleted || !Array.isArray(library.memberUIDs) ||
         !library.memberUIDs.includes(uid)) {
       // Same response for missing libraries and nonmembership avoids disclosing
       // whether an arbitrary library ID exists.
@@ -100,6 +102,7 @@ module.exports = function sharedLibraries({
       question: card.question,
       answer: card.answer,
       unit: card.unit || "",
+      version: card.version || 1,
       canEdit: card.createdByUID === uid || library.ownerUID === uid,
     };
   }
@@ -107,7 +110,7 @@ module.exports = function sharedLibraries({
   // Fixed-window limits are server-owned and transactional, including failed
   // invite attempts. Auth state alone never grants library membership.
   async function rateLimit(db, uid) {
-    const ref = db.collection("sharedLibraryUsage").doc(uid);
+    const ref = db.collection("sharedLibraryUsage").doc(`libraries-${hash(uid)}`);
     const minute = Math.floor(now() / 60000);
     await db.runTransaction(async (tx) => {
       const snapshot = await tx.get(ref);
@@ -129,6 +132,9 @@ module.exports = function sharedLibraries({
       const data = request.data == null ? {} : request.data;
       if (typeof data !== "object" || Array.isArray(data)) {
         fail("invalid-argument", "Send a library request object.");
+      }
+      if (Buffer.byteLength(JSON.stringify(data)) > LIMITS.requestBytes) {
+        fail("invalid-argument", "This library request is too large.");
       }
       const db = getDB();
       await rateLimit(db, uid);
@@ -153,6 +159,7 @@ module.exports = function sharedLibraries({
       const existing = await tx.get(ref);
       if (existing.exists) {
         const saved = existing.data();
+        if (saved.deleted) fail("failed-precondition", "This library was deleted. Create a new library instead.");
         if (saved.ownerUID !== uid || saved.title !== title || saved.courseID !== data.courseID) {
           fail("failed-precondition", "This request already created a different library.");
         }
@@ -190,6 +197,7 @@ module.exports = function sharedLibraries({
       const snapshot = await tx.get(ref);
       if (!snapshot.exists) fail("not-found", "That invitation code is no longer available.");
       const library = snapshot.data();
+      if (library.deleted) fail("not-found", "That invitation code is no longer available.");
       if (library.memberUIDs.includes(uid)) return {library: summary(id, library, uid)};
       const memberships = db.collection("sharedLibraryMemberships").doc(uid);
       const membershipSnapshot = await tx.get(memberships);
@@ -215,7 +223,7 @@ module.exports = function sharedLibraries({
       if (!ids.length) return {libraries: []};
       const refs = ids.slice(0, LIMITS.librariesPerUser).map((id) => db.collection("sharedLibraries").doc(id));
       const snapshots = await tx.getAll(...refs);
-      const libraries = snapshots.filter((s) => s.exists && s.data().memberUIDs.includes(uid))
+      const libraries = snapshots.filter((s) => s.exists && !s.data().deleted && s.data().memberUIDs.includes(uid))
           .map((s) => summary(s.id, s.data(), uid))
           .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
       return {libraries};
@@ -229,8 +237,8 @@ module.exports = function sharedLibraries({
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
       member(library, uid);
-      const cards = await tx.get(ref.collection("cards").limit(LIMITS.cardsPerLibrary));
-      const ordered = cards.docs.sort((a, b) => a.data().createdAt - b.data().createdAt || a.id.localeCompare(b.id));
+      const cards = await tx.get(ref.collection("cards").limit(LIMITS.cardHistoryPerLibrary + 1));
+      const ordered = cards.docs.filter((s) => !s.data().deleted).sort((a, b) => a.data().createdAt - b.data().createdAt || a.id.localeCompare(b.id));
       return {library: summary(id, library, uid), cards: ordered.map((s) => cardSummary(s.id, s.data(), library, uid))};
     });
   });
@@ -241,6 +249,12 @@ module.exports = function sharedLibraries({
     const question = text(data.question, "Question", LIMITS.question);
     const answer = text(data.answer, "Answer", LIMITS.answer);
     const unit = text(data.unit, "Unit", LIMITS.unit, true);
+    const versioned = data.expectedVersion !== undefined || data.requestID !== undefined;
+    if (versioned && (!Number.isSafeInteger(data.expectedVersion) || data.expectedVersion < 0)) {
+      fail("invalid-argument", "Use the card version you opened.");
+    }
+    const requestID = versioned ? uuid(data.requestID, "Request ID") : null;
+    const fingerprint = hash(JSON.stringify([question, answer, unit]));
     const ref = db.collection("sharedLibraries").doc(id);
     const cardRef = ref.collection("cards").doc(cardID);
     return db.runTransaction(async (tx) => {
@@ -248,11 +262,23 @@ module.exports = function sharedLibraries({
       const library = snapshot.exists ? snapshot.data() : null;
       member(library, uid);
       const previous = await tx.get(cardRef);
+      const saved = previous.exists ? previous.data() : null;
       if (previous.exists && previous.data().createdByUID !== uid && library.ownerUID !== uid) {
         fail("permission-denied", "You can edit your own cards. The library owner can edit all cards.");
       }
+      if (saved?.deleted) fail("failed-precondition", "This card was deleted. Add a new card instead.");
+      if (versioned && saved?.lastRequestID === requestID && saved.lastRequestUID === uid) {
+        if (saved.lastContentHash !== fingerprint) fail("failed-precondition", "This retry already saved different card content.");
+        return {card: cardSummary(cardID, saved, library, uid)};
+      }
+      if (versioned && data.expectedVersion !== (saved ? saved.version || 1 : 0)) {
+        fail("aborted", "This card changed. Refresh it before saving.");
+      }
       if (!previous.exists && library.cardCount >= LIMITS.cardsPerLibrary) {
         fail("resource-exhausted", "This library has reached its 200-card limit.");
+      }
+      if (!previous.exists && (library.cardHistoryCount ?? library.cardCount) >= LIMITS.cardHistoryPerLibrary) {
+        fail("resource-exhausted", "This library has reached its card history limit. Start a new library.");
       }
       const timestamp = now();
       const card = {
@@ -260,9 +286,12 @@ module.exports = function sharedLibraries({
         createdByUID: previous.exists ? previous.data().createdByUID : uid,
         createdAt: previous.exists ? previous.data().createdAt : timestamp,
         updatedAt: timestamp,
+        version: (saved ? saved.version || 1 : 0) + 1,
+        ...(versioned ? {lastRequestID: requestID, lastRequestUID: uid, lastContentHash: fingerprint} : {}),
       };
       tx.set(cardRef, card);
-      tx.update(ref, {cardCount: library.cardCount + (previous.exists ? 0 : 1), updatedAt: timestamp});
+      tx.update(ref, {cardCount: library.cardCount + (previous.exists ? 0 : 1),
+        cardHistoryCount: (library.cardHistoryCount ?? library.cardCount) + (previous.exists ? 0 : 1), updatedAt: timestamp});
       return {card: cardSummary(cardID, card, library, uid)};
     });
   });
@@ -281,7 +310,11 @@ module.exports = function sharedLibraries({
       if (card.data().createdByUID !== uid && library.ownerUID !== uid) {
         fail("permission-denied", "You can delete your own cards. The library owner can delete all cards.");
       }
-      tx.delete(cardRef);
+      if (card.data().deleted) return {deleted: true};
+      if (data.expectedVersion !== undefined && (!Number.isSafeInteger(data.expectedVersion) || data.expectedVersion !== (card.data().version || 1))) {
+        fail("aborted", "This card changed. Refresh it before deleting.");
+      }
+      tx.set(cardRef, {deleted: true, createdByUID: card.data().createdByUID, version: (card.data().version || 1) + 1, updatedAt: now()});
       tx.update(ref, {cardCount: Math.max(0, library.cardCount - 1), updatedAt: now()});
       return {deleted: true};
     });
@@ -294,13 +327,13 @@ module.exports = function sharedLibraries({
     return db.runTransaction(async (tx) => {
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
-      if (library && library.ownerUID === uid) {
+      if (library && !library.deleted && library.ownerUID === uid) {
         fail("failed-precondition", "As the owner, delete the library instead of leaving it.");
       }
       const membershipSnapshot = await tx.get(memberships);
       const ids = membershipSnapshot.exists ? membershipSnapshot.data().libraryIDs : [];
       // Leaving is idempotent even after another member deletes the library.
-      if (library && library.memberUIDs.includes(uid)) {
+      if (library && !library.deleted && library.memberUIDs.includes(uid)) {
         tx.update(ref, {memberUIDs: library.memberUIDs.filter((m) => m !== uid), updatedAt: now()});
       }
       const remaining = ids.filter((value) => value !== id);
@@ -313,14 +346,13 @@ module.exports = function sharedLibraries({
   const deleteLibrary = callable(async (db, uid, data) => {
     const id = libraryID(data.libraryID);
     const ref = db.collection("sharedLibraries").doc(id);
-    return db.runTransaction(async (tx) => {
+    const mayClean = await db.runTransaction(async (tx) => {
       const snapshot = await tx.get(ref);
-      if (!snapshot.exists) return {deleted: true};
+      if (!snapshot.exists) return false;
       const library = snapshot.data();
       if (library.ownerUID !== uid) fail("permission-denied", "Only the owner can delete this library.");
-      const cards = await tx.get(ref.collection("cards").limit(LIMITS.cardsPerLibrary + 1));
-      const packs = await tx.get(ref.collection("packs").limit(101));
-      if (cards.docs.length > LIMITS.cardsPerLibrary || packs.docs.length > 100 || library.memberUIDs.length > LIMITS.membersPerLibrary) {
+      if (library.deleted) return true;
+      if (library.memberUIDs.length > LIMITS.membersPerLibrary) {
         fail("failed-precondition", "This library needs support before it can be deleted.");
       }
       const membershipRefs = library.memberUIDs.map((id) => db.collection("sharedLibraryMemberships").doc(id));
@@ -331,12 +363,23 @@ module.exports = function sharedLibraries({
         if (remaining.length) tx.set(membership.ref, {libraryIDs: remaining});
         else tx.delete(membership.ref);
       }
-      for (const card of cards.docs) tx.delete(card.ref);
-      for (const pack of packs.docs) tx.delete(pack.ref);
       tx.delete(db.collection("sharedLibraryInvites").doc(hash(library.inviteCode)));
-      tx.delete(ref);
-      return {deleted: true};
+      // Revoke every route before cleanup. A retained private tombstone prevents
+      // a delayed create request from resurrecting this deterministic ID.
+      tx.set(ref, {deleted: true, ownerUID: uid, deletedAt: now()});
+      return true;
     });
+    if (!mayClean) return {deleted: true};
+    // Separate single-document commits avoid the 10 MiB transaction limit for
+    // large pack report histories. Retrying deletion resumes interrupted cleanup.
+    for (const collection of ["cards", "packs"]) {
+      while (true) {
+        const documents = await ref.collection(collection).limit(20).get();
+        if (!documents.docs.length) break;
+        await Promise.all(documents.docs.map((doc) => doc.ref.delete()));
+      }
+    }
+    return {deleted: true};
   });
 
   return {create, join, list, get, saveCard, deleteCard, leave, deleteLibrary};

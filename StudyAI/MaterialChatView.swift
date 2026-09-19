@@ -119,7 +119,10 @@ import SwiftUI
             if store.context.isTruncated {
                 Text("This chat uses the beginning of this long material. Open an individual card or question to focus on a later section.").font(.caption).foregroundColor(.secondary)
             }
-            Button("View attached material") { showingSource = true }.font(.subheadline.weight(.semibold)).frame(minHeight: 36)
+            Button { composerFocused = false; showingSource = true } label: {
+                Text("View attached material").font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44).contentShape(Rectangle())
+            }.buttonStyle(.plain)
                 .disabled(store.context.body.isEmpty).accessibilityIdentifier("chat.viewMaterial")
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(uiColor: AIcademyTheme.cyan).opacity(0.1), in: RoundedRectangle(cornerRadius: 22))
@@ -166,6 +169,7 @@ import SwiftUI
                 VStack(alignment: .leading, spacing: 16) {
                     Text(store.context.title).font(.system(.title2, design: .rounded).weight(.bold))
                     Text(MaterialSourcePreview.readable(store.context.body)).font(.body).textSelection(.enabled)
+                        .accessibilityIdentifier("chat.sourceBody")
                 }.padding(22).frame(maxWidth: 650).frame(maxWidth: .infinity, alignment: .leading)
             }.navigationTitle("Attached material").navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingSource = false } } }

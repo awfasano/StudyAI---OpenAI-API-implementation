@@ -31,6 +31,7 @@ final class _DocumentService {
     weak var delegate: reloadDelegate?
     var listener: ListenerRegistration?
     private var listeningUserID: String?
+    private var listenerGeneration = UUID()
     private var loadingIndicator: Indicator?
 
     // Firestore manages connection suspension itself. Removing the listener in the
@@ -38,6 +39,7 @@ final class _DocumentService {
     func movedTobackground() {}
 
     func reset() {
+        listenerGeneration = UUID()
         loadingIndicator?.hideIndicator(completion: nil)
         loadingIndicator = nil
         listener?.remove()
@@ -59,13 +61,14 @@ final class _DocumentService {
         }
         reset()
         listeningUserID = userID
+        let generation = listenerGeneration
         let indicator = Indicator()
         loadingIndicator = indicator
         indicator.showIndicator()
 
         listener = db.collection("users").document(userID).collection("Past Questions").addSnapshotListener { [weak self] snapshot, error in
             guard let self, Auth.auth().currentUser?.uid == userID,
-                  self.listeningUserID == userID else {
+                  self.listeningUserID == userID, self.listenerGeneration == generation else {
                 indicator.hideIndicator(completion: nil)
                 return
             }
@@ -73,7 +76,10 @@ final class _DocumentService {
                 self.listener?.remove()
                 self.listener = nil
                 self.updated = false
-                indicator.hideIndicator { self.delegate?.reload(success: false) }
+                indicator.hideIndicator {
+                    guard self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
+                    self.delegate?.reload(success: false)
+                }
                 return
             }
 
@@ -90,7 +96,10 @@ final class _DocumentService {
             }
             self.fields = fields
             self.updated = true
-            indicator.hideIndicator { self.delegate?.reload(success: true) }
+            indicator.hideIndicator {
+                guard self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
+                self.delegate?.reload(success: true)
+            }
         }
     }
 
@@ -102,7 +111,8 @@ final class _DocumentService {
         // Let the user read the generated result while Firestore persists it. Offline
         // writes may wait for connectivity; they must not keep a blocking spinner up.
         indicator.hideIndicator(completion: nil)
-        guard let userID = Auth.auth().currentUser?.uid, !subject.isEmpty, !field.isEmpty else {
+        guard let userID = Auth.auth().currentUser?.uid,
+              LegacyHistoryValidation.isValid(subject: subject, field: field, text: text, question: question ?? "", docType: docType, questionType: questionType, questionTopic: questionTopic) else {
             DispatchQueue.main.async {
                 if let completion { completion(false) } else { self.delegate?.reload(success: false) }
             }
@@ -116,22 +126,30 @@ final class _DocumentService {
             "questionType": questionType, "questionTopic": questionTopic
         ]
         let ref = db.collection("users").document(userID).collection("Past Questions").document(subject)
+        let callback = StudyCallback<Bool> { confirmed in
+            let isCurrentAccount = Auth.auth().currentUser?.uid == userID
+            if let completion { completion(isCurrentAccount && confirmed) }
+            else if isCurrentAccount { self.delegate?.reload(success: confirmed) }
+        }
+        // Firestore may queue an offline write indefinitely. A false result means
+        // cloud confirmation is unavailable; it does not cancel that queued write.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { callback.finish(false) }
         ref.setData([UUID().uuidString: entry], merge: true) { error in
-            guard Auth.auth().currentUser?.uid == userID else { return }
-            if self.listener == nil { self.updated = false }
-            if let completion { completion(error == nil) } else { self.delegate?.reload(success: error == nil) }
+            if Auth.auth().currentUser?.uid == userID, self.listener == nil { self.updated = false }
+            callback.finish(error == nil)
         }
     }
 
     func deletePastQuestion(doc: docInfo) {
-        guard let userID = Auth.auth().currentUser?.uid, !doc.subject.isEmpty else {
+        guard let userID = Auth.auth().currentUser?.uid,
+              LegacyHistoryValidation.isDocumentID(doc.subject), LegacyHistoryValidation.isFieldName(doc.id) else {
             delegate?.reload(success: false)
             return
         }
         let ref = db.collection("users").document(userID).collection("Past Questions").document(doc.subject)
         // Snapshot listeners immediately reflect Firestore's locally queued delete.
         // Offline writes must not put a blocking overlay over the entire app.
-        ref.updateData([doc.id: FieldValue.delete()]) { error in
+        ref.updateData([FieldPath([doc.id]): FieldValue.delete()]) { error in
             guard Auth.auth().currentUser?.uid == userID else { return }
             if error == nil, let index = self.fields[doc.subject]?[doc.field]?.firstIndex(where: { $0.id == doc.id }) {
                 self.fields[doc.subject]?[doc.field]?.remove(at: index)
@@ -167,5 +185,26 @@ final class _DocumentService {
     func randomString(length: Int) -> String {
         let letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         return String((0..<length).map { _ in letters.randomElement()! })
+    }
+}
+
+/// Bounds one legacy history entry; the subject collection retains its original
+/// map schema so recovered saved sets remain readable.
+enum LegacyHistoryValidation {
+    static func isDocumentID(_ value: String) -> Bool {
+        isFieldName(value) && !value.contains("/") && value != "." && value != ".."
+    }
+    static func isFieldName(_ value: String) -> Bool {
+        !value.isEmpty && value.utf8.count <= 1_500 && !value.unicodeScalars.contains(where: { $0.value == 0 }) &&
+        !(value.hasPrefix("__") && value.hasSuffix("__"))
+    }
+    static func isValid(subject: String, field: String, text: String, question: String,
+                        docType: String, questionType: String, questionTopic: String) -> Bool {
+        isDocumentID(subject) && !field.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        ["html", "Latex", "txt"].contains(docType) &&
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.utf8.count <= 256_000 &&
+        question.utf8.count <= 128_000 && field.utf8.count <= 1_000 &&
+        questionType.utf8.count <= 1_000 && questionTopic.utf8.count <= 8_000 &&
+        [field, text, question, questionType, questionTopic].allSatisfy { value in !value.unicodeScalars.contains(where: { $0.value == 0 }) }
     }
 }

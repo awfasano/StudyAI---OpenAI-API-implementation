@@ -75,14 +75,13 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     var keys:[String] = []
     var question = ""
 
-    let flashcardString = "create flashcards in Javascript, HTML, and CSS that flip on click. Do not include any text before <!DOCTYPE html> or after the </html>. Width 500px and height of 500px with <br> between cards. The cards should have a vocab word on one side and a definition on the other."
+    let flashcardString = "Create flashcards using semantic HTML only: <details><summary>Vocabulary word</summary><p>Definition and example</p></details>. Each card reveals the answer when tapped. Use no JavaScript, CSS, attributes, or remote resources. Return only the HTML body content."
     
     let mcString = """
-    Write mutliple choice questions in Javascript and HTML
-    where the correct answers are shown after the users presses a submit
-    button.  Do not include an text before the <!DOCTYPE html> tag or
-    after the </html> tag.  Each questions should have 4 possible
-    answers.
+    Write multiple choice questions using semantic HTML only. Each question
+    has four options in an ordered list, followed by <details><summary>Show
+    answer</summary><p>Correct answer and explanation</p></details>. Use no
+    JavaScript, CSS, attributes, or remote resources. Return only HTML body content.
     """
     
     let mathDitionary:[String:[String]] = [
@@ -146,7 +145,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     let englishDitionary:[String:[String]] = [
         "Vocab List (20 Words)":["Write a 20 word vocab list with definitions "],
         "5 Multiple Choice":["Write five multiple choice questions about "],
-        "5 Flashcards":["Write five flashcards about ","written using only HTML and JavaScript designed to fit a mobile device."],
+        "5 Flashcards":["Write five flashcards about ","using semantic HTML details and summary elements, with no JavaScript, CSS, attributes, or remote resources."],
         "Essay Topics":["Write three comprehensive essay topics on "],
         "Free Response + Essay":["Write an example free response question on the example of ", ", and a comprehensive essay that answers all parts of this essay."],
         "Explain Concept":["Write a detailed explanation of "],
@@ -242,14 +241,14 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         refreshAccessButton()
     }
     
-    func createHTML(content:String) {
-        
-        let webView1 = WKWebView()
-        webView1.navigationDelegate = self
-        webView1.loadHTMLString(content, baseURL: nil)
-        self.textStackView.addArrangedSubview(webView1)
+    func createHTML(content: String) {
+        let webView = StudyContentWebView(content: content, format: .html)
+        webView.onHeightChange = { [weak self] height in
+            self?.stackViewHgt.constant = height + 75
+        }
+        textStackView.addArrangedSubview(webView)
     }
-    
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
 
         
@@ -400,9 +399,16 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
 
     func makeCallToOpenAI(str: String, system: String) {
         guard !isGenerating else { return }
+        guard let requestedUserID = Auth.auth().currentUser?.uid else { presentGenerationError(StudyAIRequestError.signInRequired); return }
         setGenerating(true)
         StudyAccessManager.shared.accessSnapshot(for: .generator) { snapshot in
             DispatchQueue.main.async {
+                guard Auth.auth().currentUser?.uid == requestedUserID else { self.setGenerating(false); return }
+                if let message = snapshot.errorMessage {
+                    self.setGenerating(false)
+                    self.presentGenerationError(NSError(domain: "StudyAccess", code: 1, userInfo: [NSLocalizedDescriptionKey: message]))
+                    return
+                }
                 guard snapshot.canUseFeature else {
                     self.setGenerating(false)
                     self.presentUsageLimitAlert(
@@ -416,6 +422,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                 let alert = UIAlertController(title: "Create Study Material", message: snapshot.confirmMessage(for: modelName), preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in self.setGenerating(false) })
                 alert.addAction(UIAlertAction(title: "Generate", style: .default) { _ in
+                    guard Auth.auth().currentUser?.uid == requestedUserID else { self.setGenerating(false); return }
                     self.executeOpenAICall(str: str, system: system, maxTokens: maxTokens)
                 })
                 self.present(alert, animated: true)
@@ -432,7 +439,11 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
 
     func executeOpenAICall(str: String, system: String, maxTokens: Int) {
-        let userID = Auth.auth().currentUser?.uid
+        guard let userID = Auth.auth().currentUser?.uid else {
+            setGenerating(false)
+            presentGenerationError(StudyAIRequestError.signInRequired)
+            return
+        }
         let topic = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let questionType = [apCourse?.title, questionTypesForDatabse].compactMap { $0 }.joined(separator: " · ")
         let data: [String: Any] = ["message": str, "model": gptType, "max_tokens": maxTokens, "system": system]
@@ -440,6 +451,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         indicator.alert.title = "Creating your study material..."
         indicator.showIndicator()
         MessageService.requestContent(endpoint: "getData", data: data) { [weak self] result in
+            self?.setGenerating(false)
             guard let self, Auth.auth().currentUser?.uid == userID else {
                 indicator.hideIndicator(completion: nil)
                 return
@@ -471,65 +483,42 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                     self.createTextField(content: content)
                 }
                 DocumentService.putDocument(subject: self.subject ?? "", field: self.field ?? "", text: content, question: str, docType: documentType, questionType: questionType, questionTopic: topic, indicator: indicator) { [weak self] saved in
-                    guard !saved else { return }
+                    guard !saved, Auth.auth().currentUser?.uid == userID else { return }
                     self?.showSaveError()
                 }
-                StudyAccessManager.shared.recordSuccessfulUse(for: .generator) {
-                    DispatchQueue.main.async { self.refreshAccessButton() }
+                StudyAccessManager.shared.recordSuccessfulUse(for: .generator, expectedUserID: userID) { _ in
+                    guard Auth.auth().currentUser?.uid == userID else { return }
+                    self.refreshAccessButton()
                 }
             }
         }
     }
 
     private func presentGenerationError(_ error: Error) {
-        let message = error is StudyAIRequestError ? error.localizedDescription : "We couldn't create your study material. Check your connection and try again. Your topic is still here."
+        let message = (error is StudyAIRequestError || (error as NSError).domain == "StudyAccess") ? error.localizedDescription : "We couldn't create your study material. Check your connection and try again. Your topic is still here."
         let alert = UIAlertController(title: "Couldn't Generate", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
 
     private func showSaveError() {
-        let alert = UIAlertController(title: "Couldn't Save to History", message: "Your study material is still on this screen. Copy any text you want to keep before leaving, and check your connection.", preferredStyle: .alert)
+        let alert = UIAlertController(title: "Cloud Save Not Confirmed", message: "Your material is still here, and a queued save may sync when you reconnect. Copy any text you want to keep before leaving.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
 
-    func createRichTextView(content:String){
-        let webView1 = WKWebView()
-        webView1.navigationDelegate = self
-        webView1.layer.cornerRadius = 24
-        webView1.layer.borderWidth = 2
-        webView1.layer.borderColor = (uiColor ?? AIcademyTheme.border).cgColor
-        webView1.clipsToBounds = true
-
-        let str = """
-        <html>
-        <head>
-        <title>MathJax TeX Test Page</title>
-        <script>
-        MathJax = {
-          tex: {
-            inlineMath: [['$', '$'], ['\\(', '\\)']]
-          },
-          svg: {
-            fontCache: 'global'
-          }
-        };
-        </script>
-        <script type="text/javascript" id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
-        </script>
-        </head>
-        <body>
-        <span style=\"font-family: helvetica; font-size: 38">\(content)</span>
-        </body>
-        </html>
-"""
-        webView1.loadHTMLString(str, baseURL: nil)
-        self.textStackView.addArrangedSubview(webView1)
-        
+    func createRichTextView(content: String) {
+        let webView = StudyContentWebView(content: content, format: .formulaText)
+        webView.onHeightChange = { [weak self] height in
+            self?.stackViewHgt.constant = height + 75
+        }
+        webView.layer.cornerRadius = 24
+        webView.layer.borderWidth = 2
+        webView.layer.borderColor = (uiColor ?? AIcademyTheme.border).cgColor
+        webView.clipsToBounds = true
+        textStackView.addArrangedSubview(webView)
     }
-    
+
     func setDoneOnKeyboard(textView:UITextView) {
         let keyboardToolbar = UIToolbar()
         keyboardToolbar.sizeToFit()

@@ -205,7 +205,12 @@ final class StudyAIUITests: XCTestCase {
         XCTAssertTrue(app.buttons["chat.signIn"].exists)
         screenshot(app, name: "Material chat sign in")
         tap(app.buttons["chat.viewMaterial"], in: app)
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Card 1\nQuestion:")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Attached material"].waitForExistence(timeout: 5))
+        let source = app.staticTexts["chat.sourceBody"]
+        XCTAssertTrue(source.waitForExistence(timeout: 5))
+        XCTAssertTrue(source.label.contains("Card 1"))
+        XCTAssertTrue(source.label.contains("Question:"))
+        XCTAssertTrue(source.label.contains("A mutation replaces an amino acid"))
         screenshot(app, name: "Attached AP study material")
         tap(app.navigationBars["Attached material"].buttons["Done"], in: app)
         tap(app.buttons["chat.signIn"], in: app)

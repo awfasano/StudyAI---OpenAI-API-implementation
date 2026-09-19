@@ -146,6 +146,7 @@ struct FreeResponseRequest {
             "practice_criteria": prompt.criteria.map { ["id": $0.id, "title": $0.title, "detail": $0.detail] },
             "student_answer": answer]
         if let previous, previous.promptID == prompt.id {
+            guard FreeResponseLimits.valid(previous.answer, characters: FreeResponseLimits.answerCharacters) else { throw FreeResponseError.answerTooLong }
             reference["earlier_answer"] = previous.answer
         }
         let data = try JSONSerialization.data(withJSONObject: reference, options: [.sortedKeys])
@@ -191,6 +192,7 @@ enum FreeResponseError: LocalizedError, Equatable {
     }
     static func message(for error: Error) -> String {
         if let error = error as? FreeResponseError { return error.localizedDescription }
+        if let sourceError = error as? SourceStudyError, case .accessUnavailable(let message) = sourceError { return message }
         let ns = error as NSError
         if ns.domain == FunctionsErrorDomain, let code = FunctionsErrorCode(rawValue: ns.code) {
             if code == .unauthenticated || code == .permissionDenied { return "Please sign in again before requesting feedback." }
@@ -324,6 +326,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
     private var revision = 0
     private var authListener: AuthStateDidChangeListenerHandle?
     private var loadingDraft = true
+    private var historyReadable = true
 
     init(courseID: String? = nil, client: FreeResponseCalling? = nil, access: SourceStudyAccessChecking? = nil,
          history: FreeResponseHistoryPersisting? = nil, userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
@@ -349,6 +352,13 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
     deinit { if let authListener { Auth.auth().removeStateDidChangeListener(authListener) } }
 
     func receiveAuthState(_ callbackID: String?) {
+        if callbackID != userID() {
+            if activeUserID != userID() { receiveAuthState(userID()) }
+            // A queued sign-out/sign-in transition invalidates earlier AI work,
+            // but cannot replace the current account's draft or local history.
+            cancelPending()
+            return
+        }
         guard callbackID != activeUserID else { return }
         revision += 1
         accountRevision += 1
@@ -366,6 +376,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
         loadingDraft = false
     }
     func selectPrompt(id: String) {
+        guard userID() == activeUserID else { receiveAuthState(userID()); return }
         guard !isSending, !isRecordingUsage, let selected = FreeResponseCatalog.prompt(id: id), selected.id != prompt.id else { return }
         prompt = selected
         loadingDraft = true
@@ -375,6 +386,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
         errorMessage = nil
     }
     func reviseLatest() {
+        guard userID() == activeUserID else { receiveAuthState(userID()); return }
         guard !isSending, !isRecordingUsage, let latestAttempt else { return }
         draft = latestAttempt.answer
         errorMessage = nil
@@ -398,7 +410,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
     private func loadCurrentDraft() {
         isDraftSaved = false
         draftSaveMessage = nil
-        guard !isPreview, let uid = activeUserID else { return }
+        guard !isPreview, let uid = activeUserID, userID() == uid else { return }
         do {
             if let saved = try history.loadDraft(promptID: prompt.id, userID: uid) {
                 guard FreeResponseLimits.valid(saved, characters: FreeResponseLimits.answerCharacters, allowEmpty: true) else { throw FreeResponseError.storageUnavailable }
@@ -408,9 +420,13 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
         } catch { draftSaveMessage = "The saved draft couldn't be opened. Existing local data has been kept." }
     }
     private func loadHistory() {
-        guard let uid = activeUserID else { return }
+        historyReadable = false
+        // Auth callbacks are queued onto the main actor. A delayed callback must
+        // never reopen another account's private local files.
+        guard let uid = activeUserID, userID() == uid else { return }
         do { attempts = try history.load(userID: uid) }
         catch { historyMessage = "Earlier attempts couldn't be opened on this device. New feedback can still be used in this session." }
+        if historyMessage == nil { historyReadable = true }
     }
     private func isCurrent(_ uid: String, revision expected: Int) -> Bool {
         if userID() != activeUserID { receiveAuthState(userID()) }
@@ -418,6 +434,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
     }
 
     @discardableResult func submit() async -> Bool {
+        guard !Task.isCancelled else { return false }
         if userID() != activeUserID { receiveAuthState(userID()); return false }
         guard !isSending, !isRecordingUsage else { return false }
         guard let uid = activeUserID else { errorMessage = FreeResponseError.signInRequired.localizedDescription; return false }
@@ -437,6 +454,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
         do {
             let permission = try await access.checkAccess(userID: uid)
             guard isCurrent(uid, revision: token), !Task.isCancelled else { return false }
+            if let message = permission.errorMessage { throw SourceStudyError.accessUnavailable(message) }
             guard permission.canUseFeature else { throw FreeResponseError.dailyLimit }
             let payload = try await client.call(request)
             guard isCurrent(uid, revision: token), !Task.isCancelled else { return false }
@@ -446,6 +464,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
             if attempts.count > FreeResponseLimits.historyCount { attempts.removeFirst(attempts.count - FreeResponseLimits.historyCount) }
             historyMessage = nil
             do {
+                guard historyReadable else { throw FreeResponseError.storageUnavailable }
                 try history.save(attempts, userID: uid)
                 if draft == answer { draft = "" }
             }
@@ -461,7 +480,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
             }
             return isCurrent(uid, revision: token)
         } catch {
-            guard isCurrent(uid, revision: token) else { return false }
+            guard isCurrent(uid, revision: token), !Task.isCancelled else { return false }
             errorMessage = FreeResponseError.message(for: error)
             return false
         }

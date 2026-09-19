@@ -71,9 +71,10 @@ final class _UserService {
         indicator.showIndicator()
         // A one-time read cannot over-release the dispatch group on profile changes,
         // which the former snapshot listener used to do during sign-in.
+        let requestID = loadID
         db.collection("users").document(authUser.uid).getDocument { [weak self] snapshot, _ in
             indicator.hideIndicator {
-                guard let self, self.auth.currentUser?.uid == authUser.uid,
+                guard let self, self.loadID == requestID, self.auth.currentUser?.uid == authUser.uid,
                       let data = snapshot?.data() else { return }
                 self.user = User(data: data)
                 self.user.id = authUser.uid

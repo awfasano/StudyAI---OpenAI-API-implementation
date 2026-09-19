@@ -212,7 +212,7 @@ private struct SharedLibraryDetailView: View {
         .alert("Delete this card?", isPresented: $confirmCardDeletion, presenting: removingCard) { card in
             Button("Cancel", role: .cancel) { removingCard = nil }
             Button("Delete", role: .destructive) {
-                Task { _ = await store.deleteCard(libraryID: libraryID, cardID: card.id) }
+                Task { _ = await store.deleteCard(libraryID: libraryID, cardID: card.id, expectedVersion: card.currentVersion) }
                 removingCard = nil
             }
         } message: { _ in Text("It will be removed from the library for every member.") }
@@ -242,11 +242,14 @@ private struct CardDraft: Identifiable {
     var question: String
     var answer: String
     var unit: String
+    let expectedVersion: Int
+    var requestID = UUID().uuidString
     init(card: SharedStudyCard? = nil) {
         id = card?.id ?? UUID().uuidString
         question = card?.question ?? ""
         answer = card?.answer ?? ""
         unit = card?.unit ?? ""
+        expectedVersion = card?.currentVersion ?? 0
     }
 }
 
@@ -270,7 +273,7 @@ private struct SharedCardEditor: View {
                 Section {
                     Button {
                         Task {
-                            if await store.saveCard(libraryID: libraryID, cardID: draft.id, question: draft.question, answer: draft.answer, unit: draft.unit) { dismiss() }
+                            if await store.saveCard(libraryID: libraryID, cardID: draft.id, question: draft.question, answer: draft.answer, unit: draft.unit, expectedVersion: draft.expectedVersion, requestID: draft.requestID) { dismiss() }
                         }
                     } label: { HStack { Text("Save card"); Spacer(); if store.isBusy { ProgressView() } } }
                         .disabled(!valid || store.isBusy)
@@ -279,6 +282,9 @@ private struct SharedCardEditor: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(store.isBusy) } }
         }.navigationViewStyle(.stack).interactiveDismissDisabled(store.isBusy)
         .onAppear { store.errorMessage = nil }
+        .onChange(of: draft.question) { _ in if !store.isBusy { draft.requestID = UUID().uuidString } }
+        .onChange(of: draft.answer) { _ in if !store.isBusy { draft.requestID = UUID().uuidString } }
+        .onChange(of: draft.unit) { _ in if !store.isBusy { draft.requestID = UUID().uuidString } }
     }
 }
 

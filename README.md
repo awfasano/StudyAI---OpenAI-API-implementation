@@ -79,6 +79,8 @@ See `VALIDATION.md` for the completed checks and `RECOVERY.md` for source/archiv
 
 The seven requested study features are implemented locally: weak-spot review, the AP free-response coach, test-tomorrow prep, source-linked explanations, shared class packs, daily study mixes, and offline/resumable progress. See [STUDY_FEATURES.md](STUDY_FEATURES.md) for entry points, behavior, privacy, and release limits. The earlier product rationale is in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
 
+The subsequent [API and account audit](API_AUDIT.md) adds server request bounds and atomic AI allowance reservations, protects quota fields, fixes account-switch/retry races, and restricts generated HTML. Its local code, rules, and client changes must be validated and deployed together; they do not describe the currently deployed service.
+
 ## Before an App Store update
 
 This is a local development recovery, not a deployed release. No production functions, security rules, App Store settings, user accounts, or purchases were changed by the recovery work.
@@ -86,8 +88,8 @@ This is a local development recovery, not a deployed release. No production func
 The following existing release gaps need explicit verification/remediation:
 
 1. Run authenticated generation (including photos and notes), cloud history and saved-study-set round trips, password reset, and interrupted-registration checks against a test Firebase project. Simulator UI checks use offline samples and isolated Debug previews; they do not validate live AI output.
-2. Reconcile Firebase's lifetime `tokensUsed`/`tokenBudget` enforcement with the app's daily/Premium access model. The preserved rules currently allow changes to those budget fields; do not treat the copied rules as a hardened deployment. Review and test server-owned entitlements and quotas together.
-3. Verify RevenueCat offerings, entitlement identity/restore behavior, cancellation, and renewals in Apple's sandbox. Existing RevenueCat setup uses an anonymous customer identity.
+2. Reconcile the server's lifetime token allowance with the app's daily/Premium access model. The audited local rules protect quota/entitlement fields and accounting uses a private `aiUsage` ledger. Review historical cloud balances that were client-writable, and test server-owned billing and quotas together before deploying these changes.
+3. Verify RevenueCat offerings, entitlement identity/restore behavior, cancellation, and renewals in Apple's sandbox. The audited client binds RevenueCat to Firebase identity; migration from existing anonymous subscribers and RevenueCat transfer settings still need validation.
 4. Account deletion removes Firebase Authentication access, but the recovered implementation still needs a server-side cleanup flow for saved Firestore/Storage data.
 5. Confirm release metadata and signing in App Store Connect. The recovered Xcode version is older than the published 2.1 version; set an appropriate next version/build only when preparing the actual release.
 6. Compare any cloud-only uncommitted source with this recovery and perform a device/iPad review. The recovered Git branch has not been proven byte-for-byte equivalent to the released binary.

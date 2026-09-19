@@ -162,6 +162,64 @@ import FirebaseFunctions
         XCTAssertTrue(session.submit()); XCTAssertEqual(session.score, 1)
     }
 
+    func testListRejectsDuplicateIdentifiersNegativeReportsAndInvalidTitles() async throws {
+        let valid = try packObject(content: validContent())
+        var negative = valid; negative["reportCount"] = -1
+        var badTitle = valid; badTitle["title"] = "<script>wrong</script>"
+        let client = PackImmediateClient([
+            .success(["packs": [valid]]), .success(["packs": [valid, valid]]),
+            .success(["packs": [negative]]), .success(["packs": [badTitle]])
+        ])
+        let store = makeStore(client)
+        await store.refresh()
+        let original = store.packs
+        XCTAssertEqual(original.count, 1)
+        for _ in 0..<3 {
+            await store.refresh()
+            XCTAssertEqual(store.packs, original)
+            XCTAssertNotNil(store.errorMessage)
+        }
+    }
+
+    func testReportResponseSupportsBoundedUnicodeAndRejectsDuplicateOrFutureReports() async throws {
+        let text = String(repeating: "🧬", count: 500)
+        let reports: [[String: Any]] = (0..<60).map { index in
+            ["id": String(format: "%064x", index), "targetID": "pack", "reason": "confusing", "detail": text,
+             "status": "resolved", "version": 1, "resolution": text, "canResolve": true]
+        }
+        var valid = try packObject(content: validContent()); valid["reports"] = reports
+        var duplicate = valid; duplicate["reports"] = [reports[0], reports[0]]
+        var futureReport = reports[0]; futureReport["version"] = 2
+        var future = valid; future["reports"] = [futureReport]
+        let client = PackImmediateClient([.success(["pack": valid]), .success(["pack": duplicate]), .success(["pack": future])])
+        let store = makeStore(client)
+        await store.open(packID)
+        XCTAssertEqual(store.pack?.reports.count, 60)
+        for _ in 0..<2 {
+            await store.open(packID)
+            XCTAssertNil(store.pack)
+            XCTAssertNotNil(store.errorMessage)
+        }
+    }
+
+    func testCanceledPackResponseAndMalformedRequestDoNotPublishOrCallAgain() async throws {
+        let started = expectation(description: "Pack read started")
+        let client = PackHoldingClient { started.fulfill() }
+        let store = makeStore(client)
+        let task = Task { await store.open(packID) }
+        await fulfillment(of: [started], timeout: 2)
+        task.cancel()
+        client.complete(try payload(content: validContent()))
+        await task.value
+        XCTAssertNil(store.pack)
+        XCTAssertNil(store.errorMessage)
+        XCTAssertFalse(store.isBusy)
+        var draft = SharedPackDraft(); draft.content = validContent(); draft.expectedVersion = -1
+        let saved = await store.save(draft)
+        XCTAssertFalse(saved)
+        XCTAssertEqual(client.calls, 1)
+    }
+
     private func makeStore(_ client: SharedLibraryCalling) -> SharedStudyPackStore {
         SharedStudyPackStore(libraryID: libraryID, courseID: "ap-biology", client: client, userID: { "alice" }, observeAuth: false)
     }

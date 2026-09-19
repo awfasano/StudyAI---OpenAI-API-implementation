@@ -153,7 +153,7 @@ test("sanitizeErrorMessage and buildOpenAIErrorDetails redact secrets", () => {
         provider: "openai",
         operation: "getData",
         name: "APIError",
-        message: "Request failed with [redacted] and more text",
+        message: "The AI service request failed.",
         status: 429,
         code: "rate_limit",
         type: "invalid_request_error",

@@ -256,6 +256,40 @@ final class SharedLibraryTests: XCTestCase {
         XCTAssertNil(store.errorMessage)
     }
 
+    func testAccountRevisionChangesForActualIdentityResetsIncludingDirectAccountSwitch() async {
+        var uid: String? = "student-a"
+        let client = ImmediateLibraryClient(responses: [
+            ["library": libraryPayload(cardCount: 1), "cards": [cardPayload()]]
+        ])
+        let store = SharedLibraryStore(client: client, userID: { uid }, observeAuth: false)
+        await store.open(libraryID)
+        XCTAssertEqual(store.accountRevision, 0)
+
+        store.receiveAuthState("student-a")
+        store.resetForAccountChange()
+        XCTAssertEqual(store.accountRevision, 0, "The initial/repeated same-account callback must not dismiss a private sheet.")
+        XCTAssertEqual(store.cards.count, 1)
+
+        uid = "student-b"
+        store.resetForAccountChange()
+        XCTAssertEqual(store.accountRevision, 1, "A direct account switch must invalidate copied routes even though isSignedIn stays true.")
+        XCTAssertTrue(store.isSignedIn)
+        XCTAssertNil(store.library)
+        XCTAssertTrue(store.cards.isEmpty)
+        store.receiveAuthState("student-b")
+        XCTAssertEqual(store.accountRevision, 1)
+
+        uid = nil
+        store.resetForAccountChange()
+        XCTAssertEqual(store.accountRevision, 2)
+        store.resetForAccountChange()
+        XCTAssertEqual(store.accountRevision, 2)
+        uid = "student-a"
+        store.resetForAccountChange()
+        XCTAssertEqual(store.accountRevision, 3)
+        XCTAssertTrue(store.cards.isEmpty)
+    }
+
     func testDelayedAuthTransitionsInvalidateRequestEvenWhenCurrentUserAlreadyMatchesAgain() async {
         let started = expectation(description: "Request before delayed auth callbacks started")
         let client = ControlledLibraryClient { _ in started.fulfill() }

@@ -311,21 +311,12 @@ struct AIcademyRootView: View {
 
     var body: some View {
         Group {
-            if Self.previewShell {
-                AIcademyMainShellView()
-            } else {
-            switch session.authState {
-            case .loading:
-                AIcademyLoadingView()
-            case .signedOut:
-                AIcademyAuthRootView()
-            case .pendingRegistration:
-                NavigationView { AIcademySignUpView() }
-                    .navigationViewStyle(.stack)
-            case .signedIn:
-                AIcademyMainShellView()
-            }
-        }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--preview-material-chat") { MaterialChatPreviewView() }
+            else { mainContent }
+            #else
+            mainContent
+            #endif
         }
         .environmentObject(session)
         .alert("Account", isPresented: Binding(
@@ -333,6 +324,19 @@ struct AIcademyRootView: View {
             set: { if !$0 { session.authError = nil } }
         )) { Button("OK") { session.authError = nil } } message: {
             Text(session.authError ?? "")
+        }
+    }
+
+    @ViewBuilder private var mainContent: some View {
+        if Self.previewShell { AIcademyMainShellView() }
+        else {
+            switch session.authState {
+            case .loading: AIcademyLoadingView()
+            case .signedOut: AIcademyAuthRootView()
+            case .pendingRegistration:
+                NavigationView { AIcademySignUpView() }.navigationViewStyle(.stack)
+            case .signedIn: AIcademyMainShellView()
+            }
         }
     }
 

@@ -131,6 +131,7 @@ private struct SharedLibraryDetailView: View {
     @State private var editingCard: CardDraft?
     @State private var practice: PracticeDeckRoute?
     @State private var share: InviteShare?
+    @State private var chat: StudyMaterialContext?
     @State private var removingCard: SharedStudyCard?
     @State private var confirmCardDeletion = false
     @State private var confirmRemoval = false
@@ -149,6 +150,11 @@ private struct SharedLibraryDetailView: View {
                     } label: { Label("Practice this library", systemImage: "play.fill").frame(maxWidth: .infinity) }
                         .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
                         .disabled(store.cards.isEmpty || store.isBusy)
+                    Button {
+                        chat = .cards(store.cards.map(\.practiceCard), title: library.title, sourceLabel: library.courseTitle + " · Classmate library")
+                    } label: { Label("Chat with this material", systemImage: "bubble.left.and.bubble.right.fill").frame(maxWidth: .infinity) }
+                        .buttonStyle(AIcademyOutlineButtonStyle()).disabled(store.cards.isEmpty || store.isBusy)
+                        .accessibilityIdentifier("shared.chat")
                     HStack {
                         Button { editingCard = CardDraft() } label: { Label("Add card", systemImage: "plus") }
                         Spacer()
@@ -172,6 +178,10 @@ private struct SharedLibraryDetailView: View {
                             if !card.unit.isEmpty { Text(card.unit).font(.caption.weight(.bold)).foregroundColor(.secondary) }
                             Text(card.question).font(.system(.headline, design: .rounded))
                             DisclosureGroup("Answer") { Text(card.answer).font(.body).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8) }
+                            Button {
+                                chat = .cards([card.practiceCard], title: library.title, sourceLabel: library.courseTitle + " · " + card.unit)
+                            } label: { Label("Ask Carlisle about this", systemImage: "sparkles") }
+                                .frame(minHeight: 44).disabled(store.isBusy)
                             if card.canEdit {
                                 HStack {
                                     Button("Edit") { editingCard = CardDraft(card: card) }
@@ -194,6 +204,7 @@ private struct SharedLibraryDetailView: View {
         .sheet(item: $editingCard) { draft in SharedCardEditor(store: store, libraryID: libraryID, draft: draft) }
         .sheet(item: $practice) { deck in StudyPracticeSessionView(cards: deck.cards, title: deck.title, subtitle: deck.subtitle) }
         .sheet(item: $share) { invite in LibraryShareSheet(text: invite.text) }
+        .sheet(item: $chat) { MaterialChatView(context: $0) }
         .alert("Delete this card?", isPresented: $confirmCardDeletion, presenting: removingCard) { card in
             Button("Cancel", role: .cancel) { removingCard = nil }
             Button("Delete", role: .destructive) {
@@ -207,6 +218,18 @@ private struct SharedLibraryDetailView: View {
                 if let library = store.library { Task { if await store.removeMembership(library) { dismiss() } } }
             }
         } message: { Text(store.library?.isOwner == true ? "All shared cards and access for every member will be removed." : "You’ll need an invite to join again. Cards you contributed stay in the library.") }
+        .onChange(of: store.accountRevision) { _ in
+            // These routes hold value snapshots, separate from the store's
+            // cleared data. They must not survive a change of account.
+            practice = nil
+            chat = nil
+            share = nil
+            editingCard = nil
+            removingCard = nil
+            confirmCardDeletion = false
+            confirmRemoval = false
+            dismiss()
+        }
     }
 }
 

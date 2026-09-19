@@ -8,6 +8,7 @@
 import UIKit
 import WebKit
 import PDFKit
+import SwiftUI
 
 class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewDelegate {
     @IBOutlet weak var stackViewHgt: NSLayoutConstraint!
@@ -34,6 +35,11 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
             return
         }
         
+        if !docInfoNotNil.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let chat = UIBarButtonItem(title: "Ask AI", style: .plain, target: self, action: #selector(askAboutDocument))
+            chat.accessibilityIdentifier = "document.chat"
+            navigationItem.rightBarButtonItems = (navigationItem.rightBarButtonItems ?? []) + [chat]
+        }
         switch docInfoNotNil.docType {
         case "html":
             createHTML(content:docInfoNotNil.text)
@@ -47,6 +53,15 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
         // Do any additional setup after loading the view.
     }
     
+    @objc private func askAboutDocument() {
+        guard let document = docInformation else { return }
+        view.endEditing(true)
+        let host = UIHostingController(rootView: MaterialChatView(context: .savedDocument(document), onClose: { [weak self] in
+            self?.dismiss(animated: true)
+        }))
+        present(host, animated: true)
+    }
+
     @IBAction func downloadOnTap(_ sender: Any) {
         guard let docInfoNotNil = docInformation else {
             let alertController = UIAlertController(title: "Error", message: "Getting your information", preferredStyle: .alert)

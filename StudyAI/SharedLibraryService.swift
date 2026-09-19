@@ -95,6 +95,9 @@ struct FirebaseSharedLibraryClient: SharedLibraryCalling {
     @Published private(set) var cards: [SharedStudyCard] = []
     @Published private(set) var isBusy = false
     @Published private(set) var isSignedIn = false
+    /// Changes even for a direct signed-in account switch, so views can discard
+    /// copied private cards, editor drafts, and invitation sheets.
+    @Published private(set) var accountRevision = 0
     @Published var errorMessage: String?
     private let client: SharedLibraryCalling
     private let userID: () -> String?
@@ -122,7 +125,7 @@ struct FirebaseSharedLibraryClient: SharedLibraryCalling {
     }
 
     func resetForAccountChange() {
-        resetState(to: userID())
+        receiveAuthState(userID())
     }
 
     func receiveAuthState(_ callbackUserID: String?) {
@@ -139,6 +142,7 @@ struct FirebaseSharedLibraryClient: SharedLibraryCalling {
         errorMessage = nil
         isBusy = false
         isSignedIn = uid != nil
+        accountRevision += 1
     }
 
     private func perform(_ name: String, data: [String: Any], apply: (Any) throws -> Void) async -> Bool {

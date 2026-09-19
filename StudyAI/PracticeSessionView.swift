@@ -125,6 +125,7 @@ struct StudyPracticeSessionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var session: StudyPracticeSession
+    @State private var chat: StudyMaterialContext?
     private let title: String
     private let subtitle: String
     private let usesDetailedCards: Bool
@@ -186,6 +187,7 @@ struct StudyPracticeSessionView: View {
             }
         }
         .navigationViewStyle(.stack)
+        .sheet(item: $chat) { MaterialChatView(context: $0) }
         .tint(teal)
         .onChange(of: session.currentIndex) { _ in
             accessibilityFocus = session.isComplete ? .summary : .card
@@ -310,6 +312,13 @@ struct StudyPracticeSessionView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Save this card for another round and move to the next card.")
                 .accessibilityIdentifier("practice.reviewAgain")
+
+                Button {
+                    chat = .cards([card], title: title, sourceLabel: "Current practice card · " + subtitle)
+                } label: { Label("Ask about this card", systemImage: "bubble.left.and.bubble.right") }
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .accessibilityIdentifier("practice.chat")
             } else {
                 Button { revealAnswer() } label: {
                     actionLabel("Reveal answer", icon: "arrow.turn.down.right", prominent: true)

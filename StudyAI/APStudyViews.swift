@@ -16,6 +16,7 @@ struct APStudyHomeView: View {
     @State private var generalStudy = false
     @State private var practice: PracticeDeckRoute?
     @State private var generator: APGeneratorRoute?
+    @State private var showingTests = false
     @State private var topic = ""
     @FocusState private var topicFocused: Bool
     private var course: APStudyCourse { APStudyCatalog.course(id: courseID) ?? APStudyCatalog.biology }
@@ -32,6 +33,13 @@ struct APStudyHomeView: View {
         }
         .sheet(item: $practice) { deck in StudyPracticeSessionView(cards: deck.cards, title: deck.title, subtitle: deck.subtitle) }
         .sheet(item: $generator) { route in APGeneratorSheet(route: route) }
+        .sheet(isPresented: $showingTests) {
+            NavigationView {
+                APPracticeTestLibraryView(initialCourseID: course.id)
+                    .navigationTitle("AP mini-tests").navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingTests = false } } }
+            }.navigationViewStyle(.stack)
+        }
         .tint(Color(uiColor: AIcademyTheme.cyan))
     }
 
@@ -60,6 +68,10 @@ struct APStudyHomeView: View {
                     } label: { HStack { Text("Start a recall round"); Spacer(); Image(systemName: "play.fill") } }
                         .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
                         .accessibilityIdentifier("ap.startPractice")
+                    Button { showingTests = true } label: {
+                        HStack { Label("Take a ready-made mini-test", systemImage: "checklist"); Spacer(); Image(systemName: "arrow.right") }
+                            .font(.subheadline.weight(.bold)).frame(minHeight: 44)
+                    }.accessibilityIdentifier("ap.takeTest")
                 }.padding(22).background(course.accent, in: RoundedRectangle(cornerRadius: 26))
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -104,15 +116,17 @@ struct APLibraryHubView: View {
     var body: some View {
         VStack(spacing: 0) {
             Picker("Library collection", selection: $section) {
-                Text("AP starters").tag(0)
-                Text("Classmates").tag(1)
-                Text("My work").tag(2)
+                Text("Tests").tag(0)
+                Text("Decks").tag(1)
+                Text("Classmates").tag(2)
+                Text("My work").tag(3)
             }.pickerStyle(.segmented).padding(.horizontal, 22).padding(.vertical, 12)
                 .accessibilityIdentifier("library.collection")
             switch section {
-            case 1: SharedLibrariesView()
-            case 2: AIcademyHistoryHubView()
-            default: APStarterLibraryView()
+            case 1: APStarterLibraryView()
+            case 2: SharedLibrariesView()
+            case 3: AIcademyHistoryHubView()
+            default: APPracticeTestLibraryView()
             }
         }
     }
@@ -121,6 +135,7 @@ struct APLibraryHubView: View {
 struct APStarterLibraryView: View {
     @State private var selectedCourse: APStudyCourse?
     @State private var search = ""
+    @State private var showingTests = false
     private var results: [APStudyCourse] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return APStudyCatalog.courses.filter { course in
@@ -134,6 +149,8 @@ struct APStarterLibraryView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("A little head start.").font(.system(.largeTitle, design: .rounded).weight(.heavy))
                 Text("Explore AP starter decks. Every card asks you to explain, connect, or work something out.").font(.subheadline).foregroundColor(.secondary)
+                Button { showingTests = true } label: { Label("Browse ready-made AP tests", systemImage: "checklist").frame(maxWidth: .infinity) }
+                    .buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("library.browseTests")
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundColor(.secondary)
                     TextField("Find a course or topic", text: $search).submitLabel(.search).accessibilityIdentifier("library.search")
@@ -161,6 +178,13 @@ struct APStarterLibraryView: View {
             }.padding(22).frame(maxWidth: 650).frame(maxWidth: .infinity)
         }.foregroundColor(Color(uiColor: AIcademyTheme.ink)).background(AIcademySwiftUIBackground())
             .sheet(item: $selectedCourse) { course in APStarterDeckView(course: course) }
+            .sheet(isPresented: $showingTests) {
+                NavigationView {
+                    APPracticeTestLibraryView()
+                        .navigationTitle("AP mini-tests").navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingTests = false } } }
+                }.navigationViewStyle(.stack)
+            }
     }
 }
 
@@ -169,6 +193,7 @@ private struct APStarterDeckView: View {
     let course: APStudyCourse
     @State private var practice: PracticeDeckRoute?
     @State private var unit = 0
+    @State private var chat: StudyMaterialContext?
     private var cards: [APStudyCard] { unit == 0 ? course.starterCards : course.cards(inUnit: unit) }
     var body: some View {
         NavigationView {
@@ -185,12 +210,19 @@ private struct APStarterDeckView: View {
                     } label: { Label("Practice \(cards.count) cards", systemImage: "play.fill").frame(maxWidth: .infinity) }
                         .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan)).disabled(cards.isEmpty)
                         .accessibilityIdentifier("library.practice")
+                    Button {
+                        chat = .cards(cards.map(\.practiceCard), title: course.title, sourceLabel: unit == 0 ? "AP starter deck · all units" : "AP starter deck · Unit \(unit)")
+                    } label: { Label("Chat with this material", systemImage: "bubble.left.and.bubble.right.fill").frame(maxWidth: .infinity) }
+                        .buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("library.chat")
                     ForEach(cards) { card in
                         VStack(alignment: .leading, spacing: 10) {
                             Text("UNIT \(card.unitNumber) · \(card.skill)").font(.caption.weight(.bold)).foregroundColor(Color(uiColor: AIcademyTheme.cyan))
                             Text(card.topic).font(.system(.headline, design: .rounded))
                             Text(card.question).font(.subheadline)
                             DisclosureGroup("Reason it through") { Text(card.answer).font(.subheadline).padding(.top, 8) }
+                            Button {
+                                chat = .cards([card.practiceCard], title: card.topic, sourceLabel: "\(course.shortTitle) · Unit \(card.unitNumber)")
+                            } label: { Label("Ask Carlisle about this", systemImage: "sparkles") }.frame(minHeight: 44)
                         }.padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 24))
                     }
                     APSourceNote(course: course)
@@ -199,6 +231,7 @@ private struct APStarterDeckView: View {
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }.navigationViewStyle(.stack).tint(Color(uiColor: AIcademyTheme.cyan))
             .sheet(item: $practice) { deck in StudyPracticeSessionView(cards: deck.cards, title: deck.title, subtitle: deck.subtitle) }
+            .sheet(item: $chat) { material in MaterialChatView(context: material) }
     }
 }
 

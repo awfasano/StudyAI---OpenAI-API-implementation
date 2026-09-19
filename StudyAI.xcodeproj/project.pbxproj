@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19400000000000000000007 /* MaterialChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000007; };
+		F19400000000000000000006 /* APPracticeTestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000006; };
+		F19400000000000000000005 /* StudyMaterialContextBuilders.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000005; };
+		F19400000000000000000004 /* MaterialChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000004; };
+		F19400000000000000000003 /* MaterialChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000003; };
+		F19400000000000000000002 /* APPracticeTestViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000002; };
+		F19400000000000000000001 /* APPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000001; };
 		F19200000000000000000006 /* SharedLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000006; };
 		F19200000000000000000005 /* APStudyCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000005; };
 		F19200000000000000000004 /* SharedLibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19100000000000000000004; };
@@ -119,6 +126,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19300000000000000000007 /* MaterialChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/MaterialChatTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000006 /* APPracticeTestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/APPracticeTestTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000005 /* StudyMaterialContextBuilders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/StudyMaterialContextBuilders.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000004 /* MaterialChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/MaterialChatView.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000003 /* MaterialChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/MaterialChat.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000002 /* APPracticeTestViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/APPracticeTestViews.swift"; sourceTree = SOURCE_ROOT; };
+		F19300000000000000000001 /* APPracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/APPracticeTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19100000000000000000006 /* SharedLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/SharedLibraryTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19100000000000000000005 /* APStudyCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/APStudyCatalogTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19100000000000000000004 /* SharedLibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/SharedLibraryViews.swift"; sourceTree = SOURCE_ROOT; };
@@ -270,6 +284,13 @@
 			isa = PBXGroup;
 			children = (
 				F19000000000000000000003 /* PracticeSessionTests.swift */,
+				F19300000000000000000001 /* APPracticeTests.swift */,
+				F19300000000000000000002 /* APPracticeTestViews.swift */,
+				F19300000000000000000003 /* MaterialChat.swift */,
+				F19300000000000000000004 /* MaterialChatView.swift */,
+				F19300000000000000000005 /* StudyMaterialContextBuilders.swift */,
+				F19300000000000000000006 /* APPracticeTestTests.swift */,
+				F19300000000000000000007 /* MaterialChatTests.swift */,
 				F19000000000000000000001 /* PracticeSessionView.swift */,
 				F19100000000000000000006 /* SharedLibraryTests.swift */,
 				F19100000000000000000005 /* APStudyCatalogTests.swift */,
@@ -618,6 +639,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F19400000000000000000001 /* APPracticeTests.swift in Sources */,
+				F19400000000000000000002 /* APPracticeTestViews.swift in Sources */,
+				F19400000000000000000003 /* MaterialChat.swift in Sources */,
+				F19400000000000000000004 /* MaterialChatView.swift in Sources */,
+				F19400000000000000000005 /* StudyMaterialContextBuilders.swift in Sources */,
 				F19000000000000000000002 /* PracticeSessionView.swift in Sources */,
 				F19200000000000000000004 /* SharedLibraryViews.swift in Sources */,
 				F19200000000000000000003 /* SharedLibraryService.swift in Sources */,
@@ -665,6 +691,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F19400000000000000000006 /* APPracticeTestTests.swift in Sources */,
+				F19400000000000000000007 /* MaterialChatTests.swift in Sources */,
 				F19000000000000000000004 /* PracticeSessionTests.swift in Sources */,
 				F19200000000000000000006 /* SharedLibraryTests.swift in Sources */,
 				F19200000000000000000005 /* APStudyCatalogTests.swift in Sources */,

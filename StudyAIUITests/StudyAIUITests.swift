@@ -22,6 +22,14 @@ final class StudyAIUITests: XCTestCase {
         element.tap()
     }
 
+    private func tapAlertButton(_ label: String, in app: XCUIApplication) {
+        let buttons = app.alerts.buttons.matching(NSPredicate(format: "label == %@", label))
+        XCTAssertTrue(buttons.firstMatch.waitForExistence(timeout: 5))
+        // iOS 26 exposes an outer wrapper and its leaf as identically labeled buttons.
+        guard let leaf = buttons.allElementsBoundByIndex.last else { return XCTFail("Missing alert action") }
+        leaf.tap()
+    }
+
     func testSampleSessionCompletesAndRetriesMissedCards() {
         let app = XCUIApplication()
         app.launch()
@@ -61,6 +69,11 @@ final class StudyAIUITests: XCTestCase {
         tap(app.buttons["createStudyMaterial"], in: app)
         XCTAssertTrue(app.textFields.matching(NSPredicate(format: "value == %@", "Quadratic equations")).firstMatch.waitForExistence(timeout: 10))
         screenshot(app, name: "Generator with topic")
+        tap(app.buttons["Ask Carlisle"], in: app)
+        XCTAssertTrue(app.staticTexts["chat.materialTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Quadratic equations")
+        XCTAssertFalse(app.buttons["chat.send"].isEnabled)
+        tap(app.buttons["chat.close"], in: app)
         // Preview mode never authenticates, generates material, or writes to production.
     }
 
@@ -123,6 +136,97 @@ final class StudyAIUITests: XCTestCase {
         screenshot(app, name: "Classmate library sign in")
         tap(app.buttons["My work"], in: app)
         XCTAssertTrue(app.staticTexts["Past Questions"].waitForExistence(timeout: 10))
+    }
+
+    func testPremadeTestScoresOnlyAfterSubmittingAndRetriesMissedQuestions() {
+        let app = XCUIApplication()
+        app.launch()
+        tap(app.buttons["exploreAPLibrary"], in: app)
+        tap(app.buttons["library.browseTests"], in: app)
+        XCTAssertTrue(app.buttons["tests.ap-biology-cells-check"].waitForExistence(timeout: 10))
+        screenshot(app, name: "AP ready-made tests")
+        tap(app.buttons["tests.ap-biology-cells-check"], in: app)
+        XCTAssertTrue(app.staticTexts["test.question"].waitForExistence(timeout: 10))
+        screenshot(app, name: "AP test question")
+        // Answer the first two correctly, one incorrectly, and leave two blank.
+        let answers: [Int?] = [1, 2, 1, nil, nil]
+        for index in 0..<5 {
+            if let answer = answers[index] { tap(app.buttons["test.option.\(answer)"], in: app) }
+            XCTAssertFalse(app.staticTexts["test.score"].exists)
+            XCTAssertFalse(app.buttons["test.chatResults"].exists)
+            tap(app.buttons[index == 4 ? "test.submit" : "test.next"], in: app)
+        }
+        XCTAssertTrue(app.alerts["Submit this round?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2 unanswered questions will count as missed. You can review them afterward."].exists)
+        tapAlertButton("Submit answers", in: app)
+        XCTAssertTrue(app.staticTexts["test.score"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["test.score"].label, "2 / 5")
+        screenshot(app, name: "AP test results")
+        tap(app.buttons["test.chatResults"], in: app)
+        XCTAssertTrue(app.staticTexts["chat.materialTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Cells in action")
+        XCTAssertFalse(app.buttons["chat.send"].isEnabled)
+        tap(app.buttons["chat.viewMaterial"], in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Student's answer: Not answered")).firstMatch.waitForExistence(timeout: 5))
+        tap(app.navigationBars["Attached material"].buttons["Done"], in: app)
+        tap(app.buttons["chat.close"], in: app)
+        tap(app.buttons["test.retryMissed"], in: app)
+        XCTAssertTrue(app.staticTexts["test.progress"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 3")
+        XCTAssertTrue(app.staticTexts["test.question"].label.contains("electron transport"))
+        XCTAssertFalse(app.staticTexts["test.score"].exists)
+    }
+
+    func testDeckChatShowsAttachedMaterialAndRequiresSignIn() {
+        let app = XCUIApplication()
+        app.launch()
+        tap(app.buttons["exploreAPLibrary"], in: app)
+        tap(app.buttons["library.ap-biology"], in: app)
+        tap(app.buttons["library.chat"], in: app)
+        XCTAssertTrue(app.staticTexts["chat.materialTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "AP Biology")
+        XCTAssertFalse(app.buttons["chat.send"].isEnabled)
+        XCTAssertTrue(app.buttons["chat.signIn"].exists)
+        screenshot(app, name: "Material chat sign in")
+        tap(app.buttons["chat.viewMaterial"], in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Card 1\nQuestion:")).firstMatch.waitForExistence(timeout: 5))
+        screenshot(app, name: "Attached AP study material")
+        tap(app.navigationBars["Attached material"].buttons["Done"], in: app)
+        tap(app.buttons["chat.signIn"], in: app)
+        XCTAssertTrue(app.buttons["Sign In"].waitForExistence(timeout: 5))
+        tap(app.navigationBars.buttons["Cancel"], in: app)
+        tap(app.buttons["chat.close"], in: app)
+        XCTAssertTrue(app.buttons["library.practice"].waitForExistence(timeout: 5))
+    }
+
+    func testMaterialChatCanRetryAndContinueWithLocalPreviewClient() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-material-chat"]
+        app.launch()
+        let composer = app.textViews["chat.composer"]
+        XCTAssertTrue(composer.waitForExistence(timeout: 10))
+        screenshot(app, name: "Material chat introduction local preview")
+        composer.tap()
+        composer.typeText("Why does water move toward sucrose?")
+        XCTAssertEqual(composer.value as? String, "Why does water move toward sucrose?")
+        XCTAssertTrue(app.buttons["chat.send"].isEnabled)
+        tap(app.buttons["chat.send"], in: app)
+        screenshot(app, name: "Material chat after send local preview")
+        XCTAssertTrue(app.buttons["chat.retry"].waitForExistence(timeout: 10))
+        XCTAssertEqual(composer.value as? String, "Why does water move toward sucrose?")
+        XCTAssertFalse(app.otherElements["chat.assistantMessage"].exists)
+        tap(app.buttons["chat.retry"], in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Local preview reply:")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(composer.value as? String, "")
+        screenshot(app, name: "Material chat response local preview")
+        composer.tap()
+        composer.typeText("Does the sucrose move too?")
+        tap(app.buttons["chat.send"], in: app)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Local preview follow-up:")).firstMatch.waitForExistence(timeout: 10))
+        tap(app.buttons["Start a new chat"], in: app)
+        tapAlertButton("Clear conversation", in: app)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Local preview follow-up:")).firstMatch.exists)
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Water potential")
     }
 
     func testSampleAtAccessibilityTextSize() {

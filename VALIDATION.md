@@ -45,3 +45,20 @@ Backend validation passes **25 unit tests** and **7 real emulator integration sc
 Backend dependencies were updated within their existing supported ranges. The resulting audit has zero high/critical findings; eight moderate package findings remain from one transitive UUID advisory. No forced major-version upgrade was applied.
 
 These checks do **not** establish production deployment or two-device iOS synchronization. New shared callables must be deployed to the intended project and checked on two signed-in devices before release. Shared-data cleanup on account deletion, existing AI quota/entitlement consistency, purchases, and physical iPad/device QA remain release work. No production account, library, deployment, purchase, or App Store change was made.
+
+## Premade AP tests and material chat — verified update
+
+The covered native checks now pass: **60 unit tests and 10 UI tests**. The latest broad run (`artifacts/TestsAndChatVerifiedQA.xcresult`) passed all 60 unit tests and eight UI flows. Its two new UI failures were resolved and both flows passed in `artifacts/TestsChatFlowFinalQA.xcresult` (zero failures). The changes were an inherited accessibility identifier hiding Retry from automation and an iOS 26 alert exposing both an outer button wrapper and its leaf. Failure recordings confirmed the submit alert rendered normally; the final check targets its leaf button.
+
+New coverage includes:
+
+- Six original five-question AP tests: valid course/unit mappings, answer changes, explicit submission, correct/wrong/unanswered scoring, frozen results, safe navigation, missed-only rounds, full resets, and original question/option labels in AI review context.
+- Material-grounded chat: untrusted reference serialization, character/UTF-8 limits, bounded complete-turn history, empty/malformed responses, retries, concurrent-send prevention, cancellation, stale response rejection, and clearing private material on account changes.
+- Private shared-library route invalidation on sign-out or direct account changes, including copied practice cards and invitation/editor sheets.
+- A real UI walk through a five-question test, its score and source-attached chat, and a retry of exactly the three missed/unanswered questions.
+- Guest deck chat, inspectable source material, the sign-in gate, and the recovered generator's route into the same chat interface.
+- A Debug-only injected chat client verifying typing, retained draft after a simulated network failure, successful retry, a follow-up message, and clearing the conversation while retaining its source.
+
+The app builds and runs on the dedicated iPhone 16e simulator. The inspected final screenshots are `Preview/ap-tests.png`, `Preview/ap-test-question.png`, `Preview/ap-test-results.png`, and `Preview/material-chat*.png`. Images with `preview` in their names show clearly labeled local replies, not live AI output. Patch whitespace checks pass.
+
+The new chat uses the existing `getMessages` callable contract with `gpt-4.1-mini`; its model and payload support were checked against the official model documentation and recovered backend helpers. No live AI request, authenticated production session, backend deployment, or App Store release was performed. Saved-document and authenticated shared-library UI entry points compile but still need end-to-end testing with real test accounts. The client timeout is 120 seconds; canceling/closing cannot stop an already running server request, and retries do not yet have server-side deduplication. Test scores and chats remain session-only. Earlier quota, entitlement, account-data cleanup, two-device sharing, and device/iPad release checks still apply.

@@ -12,22 +12,31 @@ The welcome screen offers **Try a sample**: an eight-card Biology session that w
 
 The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. History**. The original subject tools remain under **All subjects**. AP generation carries the selected course and reasoning goals into the assistant, with concept explanations, recall questions, and free-response practice.
 
-**Library** has three collections:
+**Library** has four collections:
 
-- **AP starters:** 25 original questions with explanations, course/topic search, unit filters, and offline recall rounds. Also accessible from the welcome screen without an account. These are starter materials, not a complete course or official exam questions. Each course links to its College Board framework.
+- **Tests:** six original five-question mini-tests across the three AP courses. Answer offline, submit explicitly, review explanations, retry missed/unanswered questions, or discuss the results with Carlisle. These are untimed skill checks, not complete AP exams or predicted scores.
+- **Decks:** 25 original questions with explanations, course/topic search, unit filters, and offline recall rounds. Also accessible from the welcome screen without an account. These are starter materials, not a complete course or official exam questions. Each course links to its College Board framework.
 - **Classmates:** authenticated libraries with invitation codes, original card contributions, card editing/deletion, practice, member leaving, and owner deletion. Owners can edit every card; other members can edit only their contributions. Sharing uses the system share sheet, with no automatic invitations or messages.
 - **My work:** the existing personal generation history remains available.
 
 The sharing client and Firebase callables are implemented locally; new callables must be deployed to the intended Firebase project before cross-device sharing is available. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
 
-Screenshots: [AP study home](Preview/ap-study-home.png), [AP library](Preview/ap-library.png), [recall practice](Preview/ap-calculus-practice.png), and [AP generator](Preview/ap-generator.png).
+## Chat with the material
+
+**Ask Carlisle** now uses one shared chat interface from AP decks, individual flashcards, shared libraries, completed test results, saved documents, and the generator. The selected source is visible and inspectable. Test review attaches the student's choices, correct answers, and explanations; individual-question chat preserves its original question number and A–D labels. Chat requires Firebase sign-in; offline tests and decks do not.
+
+Requests use the existing `getMessages` callable with `gpt-4.1-mini`. Reference text is bounded and passed as untrusted user data, with only recent successful conversation turns. Errors retain the editable question and offer retry. Account changes clear both conversation and private source material. Chats and test scores currently last only for the open session.
+
+For isolated UI validation, Debug builds also accept `--preview-material-chat`. This route is clearly marked as a local preview, uses an injected client with deterministic failure/replies, performs no AI calls, and is excluded from Release.
+
+Screenshots: [AP tests](Preview/ap-tests.png), [test results](Preview/ap-test-results.png), [chat entry](Preview/material-chat.png), [AP study home](Preview/ap-study-home.png), [AP library](Preview/ap-library.png), [recall practice](Preview/ap-calculus-practice.png), and [AP generator](Preview/ap-generator.png).
 
 ## Changes in this recovery
 
 - Playful rounded typography, lavender/mint/peach accents, Carlisle mascot, and a simpler study setup.
 - Offline flashcards with answer reveal, self-rating, a round summary, and practice of missed cards.
 - Topic entered on the home screen carries into the existing generator; all six stored subject areas are reachable.
-- Callable requests finish with a result or error, use a 120-second timeout, and reject malformed/empty responses.
+- Callable requests finish with a result or error, use a 120-second client timeout, and reject malformed/empty responses. Closing or timing out does not cancel a request already running on the server; chat retries are not yet idempotent.
 - Generated work stays visible while history saves. History and profile listeners are scoped to the current account.
 - Follow-up chat receives the study material and restores prompts after failed requests.
 - Working password reset/verification, recoverable profile setup, and reliable loading dismissal.

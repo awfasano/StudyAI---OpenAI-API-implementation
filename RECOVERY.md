@@ -48,3 +48,7 @@ Apple's public lookup API on September 19, 2026 identifies app 6447424277 as **A
 ## Scoped cloud-source comparison
 
 A later read-only comparison of the original `StudyAI-recovered` working tree and Git index found exact matches to commit `730935cf` for `StudyAI/Sign In/ViewController.swift`, `StudyAI/Main Functionality/MainViewController.swift`, and `StudyAI.xcodeproj/project.pbxproj`. These key files contain no newer uncommitted source. The remaining cloud files were not exhaustively compared.
+
+## AP tests and material chat preservation
+
+The next local update adds six original AP mini-tests and a shared material-chat implementation for decks, results, generated work, and saved documents. Source, original question content, native tests, and inspected screenshots are committed together on `codex/studyai-refresh`. The corresponding local recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-tests-and-chat-2026-09-19.bundle`. It supplements the earlier recovery/AP-library bundles; none of those backups or original archives is replaced. This is a local backup, not an off-device copy or an App Store release.

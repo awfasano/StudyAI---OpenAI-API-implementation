@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19600000000000000000005 /* StudySourceImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19500000000000000000005; };
+		F19600000000000000000004 /* SourceStudyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19500000000000000000004; };
+		F19600000000000000000003 /* SourceStudyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19500000000000000000003; };
+		F19600000000000000000002 /* StudySourceImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19500000000000000000002; };
+		F19600000000000000000001 /* SourceStudy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19500000000000000000001; };
 		F19400000000000000000007 /* MaterialChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000007; };
 		F19400000000000000000006 /* APPracticeTestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000006; };
 		F19400000000000000000005 /* StudyMaterialContextBuilders.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19300000000000000000005; };
@@ -126,6 +131,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19500000000000000000005 /* StudySourceImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/StudySourceImportTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19500000000000000000004 /* SourceStudyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/SourceStudyTests.swift"; sourceTree = SOURCE_ROOT; };
+		F19500000000000000000003 /* SourceStudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/SourceStudyView.swift"; sourceTree = SOURCE_ROOT; };
+		F19500000000000000000002 /* StudySourceImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/StudySourceImport.swift"; sourceTree = SOURCE_ROOT; };
+		F19500000000000000000001 /* SourceStudy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/SourceStudy.swift"; sourceTree = SOURCE_ROOT; };
 		F19300000000000000000007 /* MaterialChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/MaterialChatTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19300000000000000000006 /* APPracticeTestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/APPracticeTestTests.swift"; sourceTree = SOURCE_ROOT; };
 		F19300000000000000000005 /* StudyMaterialContextBuilders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/StudyMaterialContextBuilders.swift"; sourceTree = SOURCE_ROOT; };
@@ -291,6 +301,11 @@
 				F19300000000000000000005 /* StudyMaterialContextBuilders.swift */,
 				F19300000000000000000006 /* APPracticeTestTests.swift */,
 				F19300000000000000000007 /* MaterialChatTests.swift */,
+				F19500000000000000000001 /* SourceStudy.swift */,
+				F19500000000000000000002 /* StudySourceImport.swift */,
+				F19500000000000000000003 /* SourceStudyView.swift */,
+				F19500000000000000000004 /* SourceStudyTests.swift */,
+				F19500000000000000000005 /* StudySourceImportTests.swift */,
 				F19000000000000000000001 /* PracticeSessionView.swift */,
 				F19100000000000000000006 /* SharedLibraryTests.swift */,
 				F19100000000000000000005 /* APStudyCatalogTests.swift */,
@@ -644,6 +659,9 @@
 				F19400000000000000000003 /* MaterialChat.swift in Sources */,
 				F19400000000000000000004 /* MaterialChatView.swift in Sources */,
 				F19400000000000000000005 /* StudyMaterialContextBuilders.swift in Sources */,
+				F19600000000000000000001 /* SourceStudy.swift in Sources */,
+				F19600000000000000000002 /* StudySourceImport.swift in Sources */,
+				F19600000000000000000003 /* SourceStudyView.swift in Sources */,
 				F19000000000000000000002 /* PracticeSessionView.swift in Sources */,
 				F19200000000000000000004 /* SharedLibraryViews.swift in Sources */,
 				F19200000000000000000003 /* SharedLibraryService.swift in Sources */,
@@ -693,6 +711,8 @@
 			files = (
 				F19400000000000000000006 /* APPracticeTestTests.swift in Sources */,
 				F19400000000000000000007 /* MaterialChatTests.swift in Sources */,
+				F19600000000000000000004 /* SourceStudyTests.swift in Sources */,
+				F19600000000000000000005 /* StudySourceImportTests.swift in Sources */,
 				F19000000000000000000004 /* PracticeSessionTests.swift in Sources */,
 				F19200000000000000000006 /* SharedLibraryTests.swift in Sources */,
 				F19200000000000000000005 /* APStudyCatalogTests.swift in Sources */,

@@ -312,7 +312,11 @@ struct AIcademyRootView: View {
     var body: some View {
         Group {
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("--preview-material-chat") { MaterialChatPreviewView() }
+            if ProcessInfo.processInfo.arguments.contains("--preview-source-study") {
+                SourceStudyView(previewSelection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"))
+            }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-saved-source-study") { SourceStudySavedPreview() }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-material-chat") { MaterialChatPreviewView() }
             else { mainContent }
             #else
             mainContent
@@ -896,6 +900,7 @@ struct AIcademyStudyHubView: View {
     @FocusState private var topicIsFocused: Bool
     @State private var activeRoute: AIcademyStudyRoute?
     @State private var showingSample = false
+    @State private var showingSourceImport = false
 
     private var selectedSubject: AIcademySubjectLane {
         AIcademyCatalog.subject(id: selectedSubjectID) ?? AIcademyCatalog.subjects[0]
@@ -982,6 +987,9 @@ struct AIcademyStudyHubView: View {
                     }
                     .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
                     .accessibilityIdentifier("createStudyMaterial")
+                    Button { topicIsFocused = false; showingSourceImport = true } label: {
+                        Label("Use photos or notes", systemImage: "photo.on.rectangle.angled").frame(maxWidth: .infinity, minHeight: 44)
+                    }.font(.subheadline.weight(.bold)).accessibilityIdentifier("study.importSource")
                     Text(selectedField == "Grammar" ? "Paste your writing on the next screen for grammar help." : "Choose a quiz, flashcards, or a study guide next.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -1017,6 +1025,9 @@ struct AIcademyStudyHubView: View {
         .foregroundStyle(Color(uiColor: AIcademyTheme.ink))
         .onChange(of: selectedSubjectID) { _ in selectedField = selectedSubject.fields[0] }
         .sheet(isPresented: $showingSample) { StudyPracticeSessionView() }
+        .sheet(isPresented: $showingSourceImport) {
+            SourceStudyView(selection: SourceStudySelection(subject: selectedSubject.title, field: selectedField))
+        }
         .sheet(item: $activeRoute) { route in
             AIcademyStandaloneNavigationContainer(title: route.field) {
                 let storyboard = UIStoryboard(name: "Main", bundle: nil)

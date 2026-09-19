@@ -55,13 +55,15 @@ struct APPracticeTestLibraryView: View {
 struct APPracticeTestView: View {
     @Environment(\.dismiss) private var dismiss
     let test: APPracticeTest
+    private let sourceNotice: String?
     @State private var session: APTestSession
     @State private var confirmSubmit = false
     @State private var confirmExit = false
     @State private var chat: StudyMaterialContext?
 
-    init(test: APPracticeTest) {
+    init(test: APPracticeTest, sourceNotice: String? = nil) {
         self.test = test
+        self.sourceNotice = sourceNotice
         _session = State(initialValue: APTestSession(test: test))
     }
 
@@ -189,7 +191,7 @@ struct APPracticeTestView: View {
                 }.padding(20).background(Color.white, in: RoundedRectangle(cornerRadius: 24))
             }
             Button("Retake full test") { session.reset() }.frame(maxWidth: .infinity, minHeight: 44).accessibilityIdentifier("test.restart")
-            Text("This is an original practice mini-test, not an official AP exam or predicted exam score. Your results stay in this session.")
+            Text(sourceNotice ?? "This is an original practice mini-test, not an official AP exam or predicted exam score. Your results stay in this session.")
                 .font(.footnote).foregroundColor(.secondary)
         }
     }

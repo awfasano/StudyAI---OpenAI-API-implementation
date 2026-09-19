@@ -229,6 +229,120 @@ final class StudyAIUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Water potential")
     }
 
+    func testSourceNotesCreateSavePracticeAndChatUsingLocalPreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-source-study"]
+        app.launch()
+        let notes = app.textViews["source.text"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 10))
+        screenshot(app, name: "Bring your notes")
+        tap(notes, in: app)
+        notes.typeText("Active recall means retrieving an idea before checking notes. Spaced practice spreads review across several days. Mistakes show what to review next.")
+        let keyboardDone = app.buttons["Done typing"].firstMatch
+        XCTAssertTrue(keyboardDone.waitForExistence(timeout: 5))
+        keyboardDone.tap()
+        tap(app.buttons["source.generate"], in: app)
+        XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["source.resultTitle"].label, "Turn notes into understanding")
+        screenshot(app, name: "Created study set local preview")
+        tap(app.buttons["source.save"], in: app)
+        XCTAssertTrue(app.staticTexts["source.saved"].waitForExistence(timeout: 10))
+        tap(app.buttons["source.practice"], in: app)
+        XCTAssertTrue(app.buttons["practice.card"].waitForExistence(timeout: 10))
+        tap(app.buttons["practice.card"], in: app)
+        tap(app.buttons["practice.gotIt"], in: app)
+        XCTAssertTrue(app.staticTexts["Card 2 of 5"].waitForExistence(timeout: 5))
+        tap(app.buttons["practice.close"], in: app)
+        tap(app.buttons["source.quiz"], in: app)
+        XCTAssertTrue(app.staticTexts["test.question"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["test.question"].label, "Which action uses active recall?")
+        tap(app.buttons["test.close"], in: app)
+        tap(app.buttons["source.chat"], in: app)
+        XCTAssertTrue(app.staticTexts["chat.materialTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Turn notes into understanding")
+        XCTAssertFalse(app.buttons["chat.send"].isEnabled)
+        tap(app.buttons["chat.close"], in: app)
+        tap(app.buttons["source.edit"], in: app)
+        tap(app.textViews["source.text"], in: app)
+        app.textViews["source.text"].typeText(" New notes to keep.")
+        app.buttons["Done typing"].firstMatch.tap()
+        tap(app.buttons["source.close"], in: app)
+        XCTAssertTrue(app.alerts["Leave this study set?"].waitForExistence(timeout: 5))
+        tapAlertButton("Keep studying", in: app)
+        XCTAssertTrue((app.textViews["source.text"].value as? String)?.contains("New notes to keep.") == true)
+    }
+
+    func testSourceImportRequiresAuthenticationInNormalClient() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        tap(app.buttons["ap.importSource"], in: app)
+        XCTAssertTrue(app.textViews["source.text"].waitForExistence(timeout: 10))
+        tap(app.textViews["source.text"], in: app)
+        app.textViews["source.text"].typeText("Water moves across a selectively permeable membrane by osmosis.")
+        let done = app.buttons["Done typing"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        // This preview shows the real signed-out importer; it supplies no identity.
+        let generate = app.buttons["source.generate"]
+        XCTAssertTrue(generate.exists)
+        XCTAssertFalse(generate.isEnabled)
+        XCTAssertTrue(app.buttons["source.signIn"].exists)
+    }
+
+    func testSavedSourceStudyReopensNativePracticeAndChat() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-saved-source-study"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["source.saved"].exists)
+        screenshot(app, name: "Reopened source study set local preview")
+        tap(app.buttons["source.practice"], in: app)
+        XCTAssertTrue(app.staticTexts["Card 1 of 5"].waitForExistence(timeout: 10))
+        tap(app.buttons["practice.close"], in: app)
+        tap(app.buttons["document.chat"], in: app)
+        XCTAssertTrue(app.staticTexts["chat.materialTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["chat.materialTitle"].label, "Turn notes into understanding")
+        XCTAssertFalse(app.buttons["chat.send"].isEnabled)
+    }
+
+    func testSourcePhotoPickerAttachesPicture() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-source-study"]
+        app.launch()
+        tap(app.buttons["source.photos"], in: app)
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 10))
+        // iOS 26's remote Photos grid exposes virtual images in the complete
+        // snapshot, but filtered element queries may omit them or lack hit points.
+        func photoFrame(_ snapshot: XCUIElementSnapshot) -> CGRect? {
+            if snapshot.identifier == "PXGGridLayout-Info", snapshot.elementType == .image { return snapshot.frame }
+            for child in snapshot.children {
+                if let frame = photoFrame(child) { return frame }
+            }
+            return nil
+        }
+        var selectedFrame: CGRect?
+        let loaded = NSPredicate { _, _ in
+            selectedFrame = (try? app.snapshot()).flatMap { photoFrame($0) }
+            return selectedFrame != nil
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: loaded, object: app)], timeout: 30), .completed,
+                       "Seed the simulator with StudyAIUITests/Fixtures/source-notes.png before running this test.")
+        guard let frame = selectedFrame, frame.width > 0, frame.height > 0 else { return XCTFail("Missing photo frame") }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+        let done = app.navigationBars["Photos"].buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        XCTAssertTrue(app.buttons["source.removeImage"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["source.photos"].label.contains("1/3"))
+        screenshot(app, name: "Attached source photo local preview")
+        let generate = app.buttons["source.generate"]
+        XCTAssertTrue(generate.isEnabled)
+        tap(generate, in: app)
+        XCTAssertTrue(app.staticTexts["source.resultTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["source.resultTitle"].label, "Turn notes into understanding")
+    }
+
     func testSampleAtAccessibilityTextSize() {
         let app = XCUIApplication()
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]

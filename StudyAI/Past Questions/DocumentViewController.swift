@@ -40,6 +40,10 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
             chat.accessibilityIdentifier = "document.chat"
             navigationItem.rightBarButtonItems = (navigationItem.rightBarButtonItems ?? []) + [chat]
         }
+        if docInfoNotNil.docType == "sourceStudySet" {
+            showImportedStudySet(docInfoNotNil.text)
+            return
+        }
         switch docInfoNotNil.docType {
         case "html":
             createHTML(content:docInfoNotNil.text)
@@ -53,6 +57,35 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
         // Do any additional setup after loading the view.
     }
     
+    private func showImportedStudySet(_ document: String) {
+        let hosted: AnyView
+        do {
+            let set = try ImportedStudySet.decodeSavedDocument(document)
+            hosted = AnyView(ScrollView {
+                SourceStudyResultContent(studySet: set)
+                    .padding(22).frame(maxWidth: 650).frame(maxWidth: .infinity)
+            }.background(AIcademySwiftUIBackground()).tint(Color(uiColor: AIcademyTheme.cyan)))
+        } catch {
+            hosted = AnyView(VStack(spacing: 16) {
+                Image(systemName: "doc.badge.ellipsis").font(.largeTitle)
+                Text("This study set couldn't be opened.").font(.headline)
+                Text("Your saved copy is still in My work. Try opening it again after updating the app.").font(.subheadline)
+            }.padding(24))
+        }
+        view.subviews.forEach { $0.removeFromSuperview() }
+        let host = UIHostingController(rootView: hosted)
+        addChild(host)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        host.didMove(toParent: self)
+    }
+
     @objc private func askAboutDocument() {
         guard let document = docInformation else { return }
         view.endEditing(true)
@@ -73,6 +106,10 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
             return
         }
         
+        if docInfoNotNil.docType == "sourceStudySet", let set = try? ImportedStudySet.decodeSavedDocument(docInfoNotNil.text) {
+            exportPDFText(fmt: UISimpleTextPrintFormatter(text: set.studyText))
+            return
+        }
         convertToPdfFileAndShare(str: docInfoNotNil.text, type: docInfoNotNil.docType, docInfoNotNil: docInfoNotNil)
        }
 

@@ -17,6 +17,7 @@ struct APStudyHomeView: View {
     @State private var practice: PracticeDeckRoute?
     @State private var generator: APGeneratorRoute?
     @State private var showingTests = false
+    @State private var showingSourceImport = false
     @State private var topic = ""
     @FocusState private var topicFocused: Bool
     private var course: APStudyCourse { APStudyCatalog.course(id: courseID) ?? APStudyCatalog.biology }
@@ -39,6 +40,9 @@ struct APStudyHomeView: View {
                     .navigationTitle("AP mini-tests").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingTests = false } } }
             }.navigationViewStyle(.stack)
+        }
+        .sheet(isPresented: $showingSourceImport) {
+            SourceStudyView(selection: SourceStudySelection(subject: course.subject, field: course.field, courseID: course.id))
         }
         .tint(Color(uiColor: AIcademyTheme.cyan))
     }
@@ -86,6 +90,9 @@ struct APStudyHomeView: View {
                     } label: { Label("Create AP practice", systemImage: "pencil.and.outline").frame(maxWidth: .infinity) }
                         .buttonStyle(AIcademyOutlineButtonStyle())
                         .accessibilityIdentifier("ap.generate")
+                    Button { topicFocused = false; showingSourceImport = true } label: {
+                        Label("Use photos or notes", systemImage: "photo.on.rectangle.angled").frame(maxWidth: .infinity, minHeight: 44)
+                    }.font(.subheadline.weight(.bold)).accessibilityIdentifier("ap.importSource")
                     Text("Choose a format next. Carlisle will focus on \(course.shortTitle) reasoning and explanations.")
                         .font(.caption).foregroundColor(.secondary)
                 }.padding(22).background(Color.white, in: RoundedRectangle(cornerRadius: 26))

@@ -52,3 +52,13 @@ A later read-only comparison of the original `StudyAI-recovered` working tree an
 ## AP tests and material chat preservation
 
 The next local update adds six original AP mini-tests and a shared material-chat implementation for decks, results, generated work, and saved documents. Source, original question content, native tests, and inspected screenshots are committed together on `codex/studyai-refresh`. The corresponding local recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-tests-and-chat-2026-09-19.bundle`. It supplements the earlier recovery/AP-library bundles; none of those backups or original archives is replaced. This is a local backup, not an off-device copy or an App Store release.
+
+## Photo and text study sets
+
+The subsequent local work adds **Use photos or notes** to the AP and general-subject study paths. `StudyAI/StudySourceImport.swift` handles photo selection, bounded image preparation, and UTF-8 text-file import; `StudyAI/SourceStudy.swift` defines generation and saved-set handling; `StudyAI/SourceStudyView.swift` presents drafts and generated results. Drafts accept up to three images and 12,000 characters of imported or pasted notes, with an additional 48,000-byte UTF-8 limit.
+
+Generated sets contain a guide, five flashcards, and five multiple-choice questions with explanations, with access to card practice, quizzes, and material chat. **Save to My work** explicitly stores the generated set in the existing native personal history so those study tools can reopen it. Original source images and notes are not saved in the history document; the selected material is sent to AI when generation is requested.
+
+The Debug `--preview-source-study` route uses a fixed example. It does not generate from the supplied material or make AI calls or cloud saves. Live authenticated image/text generation and saved-set round trips still need validation against a test Firebase project. These changes remain local development work, without a deployment or App Store release.
+
+The source, tests, original photo fixture, and inspected screenshots are preserved together on `codex/studyai-refresh`. The corresponding local recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-source-import-2026-09-19.bundle`. Earlier recovery copies, bundles, and release archives remain preserved. This backup is local to the Mac; it is not an off-device copy.

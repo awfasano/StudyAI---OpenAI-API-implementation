@@ -17,9 +17,21 @@ The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. 
 - **Tests:** six original five-question mini-tests across the three AP courses. Answer offline, submit explicitly, review explanations, retry missed/unanswered questions, or discuss the results with Carlisle. These are untimed skill checks, not complete AP exams or predicted scores.
 - **Decks:** 25 original questions with explanations, course/topic search, unit filters, and offline recall rounds. Also accessible from the welcome screen without an account. These are starter materials, not a complete course or official exam questions. Each course links to its College Board framework.
 - **Classmates:** authenticated libraries with invitation codes, original card contributions, card editing/deletion, practice, member leaving, and owner deletion. Owners can edit every card; other members can edit only their contributions. Sharing uses the system share sheet, with no automatic invitations or messages.
-- **My work:** the existing personal generation history remains available.
+- **My work:** the existing personal generation history remains available, alongside explicitly saved study sets made from photos or notes. Saved sets reopen with their guide, flashcards, quiz, and material chat.
 
 The sharing client and Firebase callables are implemented locally; new callables must be deployed to the intended Firebase project before cross-device sharing is available. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
+
+## Use photos or notes
+
+Choose **Use photos or notes** from the AP home or **All subjects**. Select photos or screenshots, import an image or UTF-8 plain-text file, or paste notes. A draft supports up to **three images** and **12,000 text characters** (also limited to 48,000 UTF-8 bytes). Image imports accept files up to 25 MB and prepare orientation-correct JPEGs with a maximum 2,048-pixel edge and 1 MB encoded size.
+
+After signing in, choose **Create my study set** to send the selected material to AI. The result contains a study guide, **five flashcards**, and **five multiple-choice questions** with explanations. Practice the cards, take the quiz, or choose **Chat about this study set** to discuss the generated material with Carlisle. Check AI-created explanations against the original notes; these are study exercises, not official AP questions or predicted exam scores.
+
+Choose **Save to My work** to keep the generated set in the existing native history. Saving is explicit: original images and source notes are not stored in that history entry. Quiz answers, scores, and chats remain session-only.
+
+Debug builds accept `--preview-source-study` for a clearly marked local preview. It shows a fixed example, does not generate content from supplied pictures or notes, and performs no live AI calls or cloud saves. `--preview-saved-source-study` opens that example through the real saved-document renderer. Authenticated image/text generation and saved-set round trips against a test Firebase project still need live validation.
+
+Before running the photo-picker UI test on a fresh simulator, add the included original notes fixture with `xcrun simctl addmedia <simulator-UUID> StudyAIUITests/Fixtures/source-notes.png`. The test selects a simulator photo and checks its attachment; it never sends the picture to a live AI service.
 
 ## Chat with the material
 
@@ -69,7 +81,7 @@ This is a local development recovery, not a deployed release. No production func
 
 The following existing release gaps need explicit verification/remediation:
 
-1. Run authenticated generation, cloud history, password reset, and interrupted-registration checks against a test Firebase project. Simulator UI checks use the offline sample and unauthenticated Debug shell.
+1. Run authenticated generation (including photos and notes), cloud history and saved-study-set round trips, password reset, and interrupted-registration checks against a test Firebase project. Simulator UI checks use offline samples and isolated Debug previews; they do not validate live AI output.
 2. Reconcile Firebase's lifetime `tokensUsed`/`tokenBudget` enforcement with the app's daily/Premium access model. The preserved rules currently allow changes to those budget fields; do not treat the copied rules as a hardened deployment. Review and test server-owned entitlements and quotas together.
 3. Verify RevenueCat offerings, entitlement identity/restore behavior, cancellation, and renewals in Apple's sandbox. Existing RevenueCat setup uses an anonymous customer identity.
 4. Account deletion removes Firebase Authentication access, but the recovered implementation still needs a server-side cleanup flow for saved Firestore/Storage data.

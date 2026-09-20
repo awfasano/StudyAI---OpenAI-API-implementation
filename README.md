@@ -90,7 +90,7 @@ The September 20 rollout deployed 29 new exports, compatible rules/indexes/TTL a
 Remaining release work:
 
 1. Complete real Apple sandbox purchase/restore, expiry/transfer and anonymous legacy-subscriber mapping. Keep existing V1 functions unchanged until verified migration and installed-client compatibility support replacement.
-2. Build 5 is processed, selected in the saved draft and compliance-cleared; signed archive/export and four final deployed callable checks passed. No new tester invitation was made. Keep App Review on hold while real purchase/restore is blocked pending the user’s device choice and content limitations remain outstanding.
+2. Build 5 is processed, selected in the saved draft and compliance-cleared; signed archive/export and four final deployed callable checks passed. No new tester invitation was made. Keep App Review on hold while real purchase/paid restore remains unverified after the authorized iPhone installation and launch and content limitations remain outstanding.
 3. Verify physical-device attestation, native authenticated history round trips and concurrent/offline progress conflicts. Basic online completion/weak-spot synchronization has passed across two simulators. App Check enforcement remains off pending device evidence and adoption metrics.
 4. Review representative AP content. Terra medium completed both source fixtures, with better explanations and no plainly wrong keyed answer among 25 reviewed questions, but recurring ambiguity remains. High text20 returned no reply at 60.187 seconds; high photo5 completed. This is not an academic benchmark pass; see [the local content review](artifacts/release3-terra-evaluation/CONTENT_REVIEW.md).
 

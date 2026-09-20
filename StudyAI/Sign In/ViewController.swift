@@ -958,7 +958,11 @@ struct AIcademyMainShellView: View {
         .sheet(item: $modalRoute) { route in
             AIcademySheetNavigationContainer(identifier: route.identifier, title: route.title)
         }
-        .sheet(isPresented: $showingPaywall) {
+        .sheet(isPresented: $showingPaywall, onDismiss: {
+            // The sheet can finish a verified purchase or restore without this
+            // view appearing again. Refresh through the current UID's server check.
+            session.refreshPremium()
+        }) {
             AIcademyStandaloneNavigationContainer(title: "Premium") {
                 let controller = PayWallViewController()
                 controller.segueID = nil

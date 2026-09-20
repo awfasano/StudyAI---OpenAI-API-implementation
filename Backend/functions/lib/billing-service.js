@@ -8,10 +8,17 @@ module.exports = function billingService({getDB, HttpsError, fetchImpl = fetch, 
   env = process.env, checkAccount = require("./account-access")({getDB, HttpsError}).check}) {
   const fail = (code, message) => { throw new HttpsError(code, message); };
 
+  function entitlementIDs() {
+    const configured = env.REVENUECAT_ENTITLEMENT_IDS ?? "premium,Premium,pro,Pro";
+    const allowed = typeof configured === "string" ? configured.split(",").map((id) => id.trim()).filter(Boolean) : [];
+    if (!allowed.length) fail("failed-precondition", "Server purchase entitlement configuration is invalid.");
+    return allowed;
+  }
+
   function parseSubscriber(data, startedAt) {
+    const allowed = entitlementIDs();
     const subscriber = data?.subscriber;
     if (!subscriber || !subscriber.entitlements || typeof subscriber.entitlements !== "object" || Array.isArray(subscriber.entitlements)) fail("unavailable", "Purchase verification returned an invalid response. Try again.");
-    const allowed = (env.REVENUECAT_ENTITLEMENT_IDS || "premium,Premium,pro,Pro").split(",").map((id) => id.trim()).filter(Boolean);
     const parseDate = (value) => value == null ? null : Date.parse(value);
     let isPremium = false, validUntil = null;
     for (const name of allowed) {
@@ -35,6 +42,7 @@ module.exports = function billingService({getDB, HttpsError, fetchImpl = fetch, 
 
   async function getEntitlement(uid, {force = false, webhook = false} = {}) {
     await checkAccount(uid, null, true);
+    entitlementIDs();
     const db = getDB(), ref = db.collection("billingEntitlements").doc(uid);
     const previous = (await ref.get()).data();
     if (!force && previous?.schemaVersion === 1 && typeof previous.isPremium === "boolean" &&

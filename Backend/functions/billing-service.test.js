@@ -26,6 +26,39 @@ test("expiry, billing grace, refunds and sandbox use verified provider fields", 
   for (const data of [paid(), paid({expires: clock - 1, grace: clock + 10000}), paid({expires: null})]) assert.equal(f.service.parseSubscriber(data, clock).isPremium, true);
   assert.equal(fixture(free, {STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS: "true"}).service.parseSubscriber(paid({sandbox: true}), clock).isPremium, true);
 });
+test("entitlement allowlist retains defaults and accepts trimmed custom identifiers", () => {
+  const data = paid(), entitlement = data.subscriber.entitlements.premium;
+  for (const name of ["premium", "Premium", "pro", "Pro"]) {
+    data.subscriber.entitlements = {[name]: entitlement};
+    assert.equal(fixture().service.parseSubscriber(data, clock).isPremium, true);
+  }
+  const custom = fixture(free, {REVENUECAT_ENTITLEMENT_IDS: " , study_plus , ap_access, "});
+  for (const name of ["study_plus", "ap_access"]) {
+    data.subscriber.entitlements = {[name]: entitlement};
+    assert.equal(custom.service.parseSubscriber(data, clock).isPremium, true);
+    assert.equal(fixture().service.parseSubscriber(data, clock).isPremium, false);
+  }
+  assert.equal(custom.service.parseSubscriber(paid(), clock).isPremium, false);
+});
+test("empty entitlement allowlists fail explicitly before fetching or caching purchase status", async () => {
+  for (const configured of ["", "   \t", ",,,", " , \n, "]) {
+    const f = fixture(paid(), {REVENUECAT_ENTITLEMENT_IDS: configured});
+    assert.throws(() => f.service.parseSubscriber(paid(), clock), (e) => e.code === "failed-precondition");
+    await assert.rejects(f.service.getEntitlement("student"), (e) => e.code === "failed-precondition");
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.db.value("billingEntitlements/student"), undefined);
+    assert.equal(f.db.value("billingRefreshUsage/student"), undefined);
+  }
+});
+test("cached purchase status cannot hide an invalid entitlement allowlist", async () => {
+  const f = fixture(paid());
+  assert.equal((await f.service.getEntitlement("student")).isPremium, true);
+  const cached = f.db.value("billingEntitlements/student");
+  f.env.REVENUECAT_ENTITLEMENT_IDS = " , ";
+  await assert.rejects(f.service.getEntitlement("student"), (e) => e.code === "failed-precondition");
+  assert.equal(f.calls.length, 1);
+  assert.deepEqual(f.db.value("billingEntitlements/student"), cached);
+});
 test("malformed dates/entitlements and missing secret never guess purchase status", async () => {
   const f = fixture(); const missing = paid(); delete missing.subscriber.entitlements.premium.expires_date;
   for (const data of [{}, {subscriber: {entitlements: []}}, missing]) assert.throws(() => f.service.parseSubscriber(data, clock));

@@ -348,7 +348,7 @@ final class StudyAITests: XCTestCase {
         wait(for: [finished], timeout: 1)
     }
 
-    func testBillingSyncRequiresBothValidatedServerSnapshots() {
+    func testBillingSyncAcceptsMatchingValidatedServerSnapshots() {
         let finished = expectation(description: "verified server result")
         let access = StudyAccessManager(userID: { "alice" }, call: { name, payload, completion in
             XCTAssertEqual(name, "syncStudyBilling")
@@ -358,6 +358,93 @@ final class StudyAITests: XCTestCase {
             completion(.success(["generator": generator, "grammar": grammar]))
         })
         access.syncBilling { result in XCTAssertEqual(try? result.get().isPremium, true); finished.fulfill() }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncRejectsMissingMalformedAndConflictingSnapshots() {
+        var generator = serverAccessPayload(); generator["isPremium"] = true
+        var grammar = generator; grammar["feature"] = "grammar"; grammar["dailyLimit"] = 2; grammar["remainingFreeUses"] = 2
+        var freeGrammar = grammar; freeGrammar["isPremium"] = false
+        var malformedGrammar = grammar; malformedGrammar["isPremium"] = 1
+        let invalid: [Any] = [
+            "unexpected response", [:], ["generator": generator], ["grammar": grammar],
+            ["generator": grammar, "grammar": generator],
+            ["generator": generator, "grammar": malformedGrammar],
+            ["generator": generator, "grammar": freeGrammar]
+        ]
+        let finished = expectation(description: "invalid billing replies rejected")
+        finished.expectedFulfillmentCount = invalid.count
+        for payload in invalid {
+            let access = StudyAccessManager(userID: { "alice" }, call: { _, _, completion in completion(.success(payload)) })
+            access.syncBilling { result in
+                if case .failure(let error) = result { XCTAssertTrue(error is StudyAccessError) }
+                else { XCTFail("An invalid billing reply must not unlock Premium") }
+                finished.fulfill()
+            }
+        }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncRequiresSignInWithoutCallingServer() {
+        let finished = expectation(description: "sign-in required")
+        finished.expectedFulfillmentCount = 2
+        for uid: String? in [nil, ""] {
+            let access = StudyAccessManager(userID: { uid }, call: { _, _, _ in XCTFail("Unsigned billing sync must not call the server") })
+            access.syncBilling { result in
+                if case .failure(let error) = result { XCTAssertEqual(error as? StudyAIRequestError, .signInRequired) }
+                else { XCTFail("Unsigned billing sync must fail") }
+                finished.fulfill()
+            }
+        }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncPreservesVerificationFailure() {
+        let finished = expectation(description: "server verification failure")
+        let access = StudyAccessManager(userID: { "alice" }, call: { _, _, completion in
+            completion(.failure(NSError(domain: FunctionsErrorDomain, code: FunctionsErrorCode.unavailable.rawValue)))
+        })
+        access.syncBilling { result in
+            if case .failure(let error) = result {
+                XCTAssertEqual((error as NSError).domain, FunctionsErrorDomain)
+                XCTAssertEqual((error as NSError).code, FunctionsErrorCode.unavailable.rawValue)
+            } else { XCTFail("Unverified billing must not unlock Premium") }
+            finished.fulfill()
+        }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncRejectsAccountChangeBeforeServerReply() {
+        var uid: String? = "alice"
+        var reply: ((Result<Any, Error>) -> Void)?
+        let finished = expectation(description: "old account's billing reply ignored")
+        let access = StudyAccessManager(userID: { uid }, call: { _, _, completion in reply = completion })
+        access.syncBilling { result in
+            if case .failure(let error) = result { XCTAssertEqual(error as? StudyAIRequestError, .accountChanged) }
+            else { XCTFail("Previous account must not unlock the new account") }
+            finished.fulfill()
+        }
+        uid = "bob"
+        var generator = serverAccessPayload(); generator["isPremium"] = true
+        var grammar = generator; grammar["feature"] = "grammar"
+        reply?(.success(["generator": generator, "grammar": grammar]))
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncRejectsAccountChangeAfterReplyBeforeDelivery() {
+        var uid: String? = "alice"
+        let finished = expectation(description: "queued billing callback rechecks account")
+        let access = StudyAccessManager(userID: { uid }, call: { _, _, completion in
+            var generator = self.serverAccessPayload(); generator["isPremium"] = true
+            var grammar = generator; grammar["feature"] = "grammar"; grammar["dailyLimit"] = 2; grammar["remainingFreeUses"] = 2
+            completion(.success(["generator": generator, "grammar": grammar]))
+            uid = "bob"
+        })
+        access.syncBilling { result in
+            if case .failure(let error) = result { XCTAssertEqual(error as? StudyAIRequestError, .accountChanged) }
+            else { XCTFail("Queued Premium state must not cross accounts") }
+            finished.fulfill()
+        }
         wait(for: [finished], timeout: 1)
     }
 

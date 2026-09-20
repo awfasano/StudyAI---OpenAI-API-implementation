@@ -9,5 +9,5 @@ STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS=false
 
 # Provision separately in Firebase Secret Manager; NEVER put values here:
 # OPENAI_API_KEY
-# REVENUECAT_SECRET_KEY
+# REVENUECAT_SECRET_KEY  (server key for this project's v1 subscriber GET/DELETE)
 # REVENUECAT_WEBHOOK_AUTH  (the entire configured Authorization header value)

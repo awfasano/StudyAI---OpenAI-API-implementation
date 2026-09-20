@@ -96,4 +96,4 @@ Current release state and remaining coverage:
 
 The live U.S. subscription prices remain $4.99/month and $34.99/year. The old local annual StoreKit fixture was $29.99; it did not set the App Store price and has already been corrected. Keep the current live price unless the user chooses a change.
 
-The recovered branch has not been proven byte-for-byte equivalent to the old released binary. Build 6 source is tagged `v3.0-build6-terra-candidate`; its additional local bundle is planned, with creation/restore verification still pending. Earlier build 4/5 restore-tested bundles remain intact; exact paths and scope are in [RECOVERY.md](RECOVERY.md). An off-device backup is still needed.
+The recovered branch has not been proven byte-for-byte equivalent to the old released binary. Build 6 source is tagged `v3.0-build6-terra-candidate`; its additional local bundle passed secret scanning, a mirror restore and Git fsck. Earlier build 4/5 restore-tested bundles remain intact; exact paths and scope are in [RECOVERY.md](RECOVERY.md). An off-device backup is still needed.

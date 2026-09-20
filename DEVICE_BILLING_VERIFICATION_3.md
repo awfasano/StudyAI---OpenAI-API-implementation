@@ -1,0 +1,39 @@
+# Physical-device billing verification — 3.0 (5) and (6)
+
+On September 20, 2026, the installed **AIcademy 3.0 (5)** app on a physical iPhone completed a monthly Apple Sandbox purchase flow, displayed Premium, and completed an explicit native Restore Purchases action. Fresh Firebase verification after both actions confirmed Premium through RevenueCat. All times below are UTC.
+
+The tests used a standalone XCTest UI runner against the already installed app. Rebuilding the runner did not rebuild or replace the main app during these build 5 checks. The user manually tapped Sign In after the keyboard covered the button location targeted by XCTest; the signed-in native app shell was then verified.
+
+| Evidence | Observed result | Local artifact |
+| --- | --- | --- |
+| Fresh baseline, 18:33:28 | The expected QA account authenticated. Generator and grammar were both free, each reporting a 100,000-token daily limit; fresh server entitlement source was `none`. | [Baseline verification](artifacts/release3-device-billing/baseline-2026-09-20T18-33-28-001Z-7bf13232.json) |
+| Monthly purchase request | The physical-device UI flow requested the monthly product through the Apple purchase flow. | [MonthlyAppleSheet.xcresult](artifacts/release3-device-ui-runner/MonthlyAppleSheet.xcresult) |
+| Premium UI after the purchase flow | The native app displayed Premium. | [BillingUIAfterWait.xcresult](artifacts/release3-device-ui-runner/BillingUIAfterWait.xcresult) |
+| Forced server verification, 18:41:40 | Generator and grammar both reported `isPremium: true` and a 1,000,000-token daily limit. The fresh server cache reported `grantSource: sandbox_review`. | [Post-purchase verification](artifacts/release3-device-billing/after-2026-09-20T18-41-40-311Z-fcfcf0f3.json) |
+| Explicit native Restore Purchases | The runner tapped Restore, observed the paid restoration success message, and observed Premium. The custom attachment records `explicitRestoreTapped: true`, `paidRestoreSuccessMessage: true`, and `premiumVisible: true`. | [ExplicitPaidRestore.xcresult](artifacts/release3-device-ui-runner/ExplicitPaidRestore.xcresult), [sanitized action result](artifacts/release3-device-ui-runner/paid-restore-attachments/EA93258F-615E-433B-921A-ECB1A3FC3F36.json) |
+| Forced server verification after Restore, 18:43:18 | Both feature snapshots remained Premium with a 1,000,000-token daily limit and a fresh `sandbox_review` grant. | [Post-restore verification](artifacts/release3-device-billing/after-2026-09-20T18-43-18-754Z-98c0509f.json) |
+| Independent RevenueCat metadata read, 18:43:53 | The `premium` entitlement was active for `com.waitedco.StudyAI.premium_monthly`, with `is_sandbox: true`, store `app_store`, latest `purchase_date` 18:40:19, and expiry 18:45:19. | [Targeted provider metadata](artifacts/release3-device-billing/revenuecat-metadata-2026-09-20T18-43-53-376Z.json) |
+
+RevenueCat's latest purchase timestamp followed the verified free baseline. Its `original_purchase_date` was **March 13, 2026, 01:59:50 UTC**, so the evidence establishes a fresh purchase/renewal period within an older subscription lineage. It does not establish a first-ever subscription. The Apple confirmation screen and confirmation method were not captured. No Apple credentials were entered by the automation; the existing device Sandbox session handled the transaction.
+
+The server checks used the normal authenticated `syncStudyBilling` endpoint and a targeted read of the designated QA account's entitlement cache. Global sandbox acceptance remained disabled; the existing, expiring reviewer/test allowlist permitted verification of the sandbox receipt. No billing policy changed, no Premium grant was inserted manually, and no account was created or deleted. Production billing logic was unchanged. The helper saved only sanitized account-match, entitlement, token-limit, and validity flags; credentials and fresh tokens remained in memory.
+
+The linked artifacts are ignored local evidence and are not included in Git. This tracked document contains no device identifier, credentials, tokens, email address, private credential-file contents, or complete purchase receipt.
+
+The device run exposed an accessibility defect in the plan selector: manually changing accessibility traits preserved an incorrect disabled state after product loading. Build **3.0 (6)** fixes this by using UIKit control selection state so UIKit derives selected and disabled traits. Two regressions reproduced the original defect; all **254 native units passed** after the fix. This does not change production billing logic. The purchase/restore chronology above remains evidence for build 5.
+
+At the time of this verification, the live U.S. annual price remained **USD 34.99**, with no scheduled change; monthly remained **USD 4.99**. The older local annual StoreKit fixture was **USD 29.99**, explaining the different remembered value but not setting the App Store price. The fixture has already been corrected. Keep the current live price unless the user chooses a change.
+
+## Build 6 upgrade and paid Restore
+
+Build 6 source commit is `5214352b7d9c92c41d5fb659300c22b52337f659`; native source SHA-256 is `c4ec9a3732015bd5149961c9a131807c9906a84b180375667678568a23d11b0c`. The [signed archive](artifacts/AIcademy-3.0-6.xcarchive/) and [App Store IPA](artifacts/AIcademy-3.0-6-AppStore/StudyAI.ipa) passed [archive](artifacts/release3-build6-archive-verification.json) and [distribution verification](artifacts/release3-build6-distribution-verification.json). IPA SHA-256 is `94b42a16eb518d3e35797d53d83c72e6df1683c3d4150fbe794e01e59e2d50e6`. [All 254 native units passed](artifacts/release3-build6-native-units.xcresult).
+
+Apple acknowledged upload at **18:51:42 UTC**; [receipt](artifacts/release3-build6-upload-receipt.json). Build 6 is processed, export-compliance-cleared, selected and saved after reload. App Review submission is confirmed: **Waiting for Review** after reload at 19:01 UTC (minute precision), verified by 19:01:48 UTC. This is not approval or production release.
+
+[Apple submission receipt](https://appstoreconnect.apple.com/apps/6447424277/distribution/reviewsubmissions/details/a147b707-7984-4f8a-b54b-4243d57a953b) `a147b707-7984-4f8a-b54b-4243d57a953b` identifies iOS 3.0/build 6. Submission was recorded September 20 at 15:01 EDT / 19:01 UTC (UI minute precision) and Waiting for Review was verified after reload by 19:01:48 UTC. Apple build ID is `8fe27b72-bc53-437f-9b53-a6a7670bf48f`; manual release remains selected.
+
+The archived build installed on the same physical iPhone **in place, without uninstalling**, retained the designated QA sign-in and passed an explicit paid Restore. [Build6DeviceSmoke.xcresult](artifacts/release3-device-ui-runner/Build6DeviceSmoke.xcresult) reports **two tests passed, zero failed**; [device verification](artifacts/release3-build6-device-verification.json) records the installed version and retained session. [Forced server verification at 18:53:53 UTC](artifacts/release3-device-billing/after-2026-09-20T18-53-53-146Z-f80e9f0e.json) returned Premium for generator and grammar, each with a 1,000,000-token daily limit and `sandbox_review` authority. The retained QA session is not a complete existing-student-data retention audit.
+
+After the build 6 checks, the separate owned UI runner/container was removed successfully; the main app remained installed. A scoped scan of 119 retained text files found no QA password fragments, and no transient host credential-handoff files remained.
+
+This record does not claim a production charge, cross-account purchase transfer, expiration/lapse reconciliation, or physical-device App Check attestation. App Review submission of build 6 is acknowledged and Waiting for Review; this is not Apple approval, production release or completion of the other unverified checks.

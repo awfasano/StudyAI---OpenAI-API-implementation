@@ -68,15 +68,21 @@ Completed response replay is available for one hour. A separate terminal receipt
 
 Required secret `REVENUECAT_SECRET_KEY` is a server REST API key for the correct RevenueCat project, compatible with the v1 subscriber GET and DELETE endpoints used here; never put it in the app. Confirm the key version when provisioning it; RevenueCat distinguishes [v1 and v2 credentials](https://www.revenuecat.com/docs/api-v2). The app's public SDK key does not replace this server secret. `REVENUECAT_ENTITLEMENT_IDS` is a comma-separated allowlist, defaulting to `premium,Premium,pro,Pro`, and must match the actual dashboard entitlement identifiers. These are distinct from App Store product IDs and RevenueCat package IDs. Firebase UID must be the RevenueCat app user ID. Confirm alias/restore/transfer behavior in staging with real sandbox transactions before launch.
 
-The remaining authenticated dashboard checks are concrete:
+Authenticated RevenueCat verification on September 20, 2026 established the following in project `32a549b5` (AIcademy), app `appa9beb71db2`:
 
-| Configuration | Recovered client/server expectation | Evidence still needed |
+| Configuration | Recovered client/server expectation | Verified dashboard state / remaining evidence |
 | --- | --- | --- |
-| RevenueCat iOS app | Bundle `com.waitedco.StudyAI`, Apple app `6447424277`; SDK public key belongs to this app | Verify the same app/project in the dashboard |
-| Offering | Current offering, or `default` if no current offering is returned | Monthly and annual packages both present and linked to the Apple products |
-| Products | Local fixtures use `com.waitedco.StudyAI.premium_monthly` and `com.waitedco.StudyAI.premium_annual`; typed `$rc_monthly`/`$rc_annual` packages can resolve different actual IDs | Read the real identifiers before changing any mapping; public display names/prices do not establish IDs |
-| Premium entitlement | Both subscription products grant an identifier in the server allowlist | Confirm exact entitlement identifier, product attachments, and legacy aliases |
-| Identity and restores | Purchase/restore identifies the customer by Firebase UID before asking the server to verify access | Prove old anonymous purchases, fresh purchases, restores and transfers with designated sandbox accounts |
+| RevenueCat iOS app | Bundle `com.waitedco.StudyAI`, public listing Apple app `6447424277`; SDK public key belongs to this app | Bundle matches and visible public key matches recovered source by SHA-256 comparison; both Apple credential sections display Valid credentials |
+| Offering | Current offering, or `default` if no current offering is returned | `default` contains `$rc_monthly` and `$rc_annual`, linked to the matching monthly/annual Apple products; targeting selection was not separately inspected |
+| Products | Local fixtures use `com.waitedco.StudyAI.premium_monthly` and `com.waitedco.StudyAI.premium_annual` | Both exact IDs are present and display Approved |
+| Premium entitlement | Both subscription products grant an identifier in the server allowlist | `premium` is attached to exactly those two products and is already included in the backend allowlist |
+| Identity and restores | Purchase/restore identifies the customer by Firebase UID before asking the server to verify access | Configured behavior is Transfer to new App User ID; actual anonymous migration, purchase, restore and transfer transactions remain untested |
+
+The older `com.waitedco.StudyAI.premium` product displays Not found, and its historical entitlement describes a token allowance. The separate `com.waitedco.StudyAI.buy3tokens` product is Approved. Neither legacy token entitlement was added to the subscription Premium allowlist or deleted. The current subscription offering uses the two Approved subscription products.
+
+No secret API keys exist in this RevenueCat project. The prepared but unsaved key form is named `StudyAI Firebase billing`, version V1. Creation and secure storage as `REVENUECAT_SECRET_KEY` in Firebase Secret Manager remain pending; no credential was generated or transferred during inspection.
+
+The Integrations page shows zero active integrations and requires a plan upgrade for Webhooks. Purchase/restore verification uses direct REST lookup and does not depend on that optional integration. Keep the webhook deployment separate; `REVENUECAT_WEBHOOK_AUTH` is needed only if deploying `revenueCatWebhook`. Without it, revocation refresh relies on normal access checks and the two-minute cache. No plan upgrade was selected. Apple server-notification settings show No notifications received; this alone does not establish whether URLs are configured in App Store Connect, and the Apply action was not used.
 
 The shared Debug Run scheme currently selects `Configuration.storekit`. Its local products/prices do not prove App Store or RevenueCat configuration. For Apple sandbox verification, use a separate test scheme without that local override, connected to the selected staging Firebase app; leave the regular local test scheme intact. Use a designated sandbox tester and record the actual transaction environment. An ordinary production backend intentionally rejects sandbox grants. [RevenueCat's Apple testing guide](https://www.revenuecat.com/docs/test-and-launch/sandbox/apple-app-store) describes the difference between local StoreKit fixtures and Apple sandbox transactions.
 

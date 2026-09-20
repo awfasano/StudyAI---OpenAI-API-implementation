@@ -47,6 +47,18 @@ Student-owned copies already imported by classmates, their offline downloads, sc
 
 ## What still needs real configuration
 
+### Authenticated RevenueCat inspection — September 20, 2026
+
+The signed-in AIcademy project (`32a549b5`) confirms that both monthly and annual subscription products are Approved, their exact IDs match the recovered app, `default` contains the expected `$rc_monthly` and `$rc_annual` packages, and the `premium` entitlement is attached to both. The configured iOS bundle matches, its visible public SDK key matches the source by SHA-256 comparison, and both Apple credential sections report Valid credentials. No subscription/product remapping is needed based on these checks.
+
+The project has **no secret API keys**, so the server key is genuinely missing, rather than simply stored under another known label. A V1 key form named `StudyAI Firebase billing` is prepared but not generated; authorization to create that server credential and store it in Firebase Secret Manager is pending. The previously inspected Firebase project still needs the new billing endpoints deployed. Actual purchase/restore verification remains incomplete.
+
+Restore behavior is Transfer to new App User ID. The old token-oriented `com.waitedco.StudyAI.premium` product is Not found; `com.waitedco.StudyAI.buy3tokens` remains Approved. Those legacy records were left unchanged and were not treated as current subscription grants. Migration still needs real sandbox transactions.
+
+RevenueCat Webhooks require an account-plan upgrade in this dashboard, and no integrations are active. The direct REST purchase/restore checks can be configured separately; the optional webhook secret/deployment is not a prerequisite for them. Apple notifications show No notifications received, which does not prove that an App Store Connect URL is missing. No paid upgrade, key creation, configuration save, notification-URL change, customer-data inspection, transaction or deployment was performed.
+
+### Earlier public-store and local verification
+
 Follow-up store verification on September 19–20, 2026 confirms the existing Apple products. The [live U.S. AIcademy listing](https://apps.apple.com/us/app/aicademy/id6447424277) displays **StudyAI Premium Monthly $4.99**, **StudyAI Premium Annual $34.99**, and the legacy **$2.99 of Tokens** purchase. These products do not need to be assumed missing or recreated. The local StoreKit test file still had annual $29.99 and now matches the displayed $34.99. That file is selected for the shared scheme's Debug Run action; it does not set production App Store prices. The paywall already reads `storeProduct.localizedPriceString` from RevenueCat packages. Local test product identifiers remain unchanged because the public listing does not establish their private identifiers, subscription-group settings, or RevenueCat assignments. The App Store Connect browser navigation required sign-in, so no authenticated product configuration was inspected or changed in this follow-up.
 
 Read-only inspection found Firebase project `studyai-a9aaf`, an existing `OPENAI_API_KEY`, and six deployed older functions. Both `REVENUECAT_SECRET_KEY` and `REVENUECAT_WEBHOOK_AUTH` are absent. Deploying the new access checks before configuring those secrets would make verification fail closed and block AI use. No production user data was read, modified or deleted during inspection.

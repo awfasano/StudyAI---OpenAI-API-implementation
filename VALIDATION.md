@@ -13,6 +13,9 @@ This section supersedes the historical checkpoints below. The working branch is 
 - **Unsigned Release device build passed** for `generic/platform=iOS`, with signing disabled, after the final native changes. `artifacts/release-device-build-final.log`. This compiles the device architecture and Release-only configuration; it is not a signed archive, physical installation, attestation test or App Store submission.
 - **npm audit: zero vulnerabilities**, including dev dependencies; `artifacts/release-fixes-dependencies-final.json`. Backend runtime/dependencies are Node 22, Admin 14, Firestore 9 and Storage 8. The exact UUID override is exercised through the real Gaxios multipart adapter.
 
+- **Full reachable Git history secret scan passed** with Gitleaks 8.30.1: 16 commits through implementation commit `bd918727`, approximately 204.31 MB, zero detected leaks after the 32 individually reviewed baseline false-positive fingerprints. Evidence: `artifacts/release-fixes-secret-history-final.json` and `.log`. Exact fingerprints avoid broadly excluding paths or future changes.
+- **Git patch checks passed**; the implementation is committed on `codex/studyai-refresh`. The recovery bundle and its preservation scope are described in `RECOVERY.md`.
+
 ## Issues discovered by verification
 
 UI automation and a passive stack sample exposed a deadlock caused by observing every NotificationCenter event on the main queue. The listeners now observe only the two deletion events without synchronously moving unrelated background notifications to the main thread. A regression test covers that failure; the affected three UI flows subsequently passed. Sample: `artifacts/release-ui-hang-sample.txt`.

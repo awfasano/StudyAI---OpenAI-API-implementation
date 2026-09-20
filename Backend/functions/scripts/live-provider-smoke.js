@@ -16,9 +16,11 @@ async function main() {
   const db = new MemoryDB();
   const uid = "synthetic-provider-smoke";
   db.seed(`users/${uid}`, {});
-  const client = new OpenAI({apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout: 90000});
+  const client = new OpenAI({apiKey: process.env.OPENAI_API_KEY, maxRetries: 0, timeout: 90000, logLevel: "off"});
+  let providerResponse, providerPayload, calls = 0;
   const measuredClient = {responses: {create: async (payload) => {
-    try { return await client.responses.create(payload); }
+    providerPayload = payload; calls++;
+    try { providerResponse = await client.responses.create(payload); return providerResponse; }
     catch (error) {
       console.error(JSON.stringify({providerStatus: Number.isInteger(error.status) ? error.status : null,
         errorType: error.name, networkCode: typeof error.cause?.code === "string" ? error.cause.code : null}));
@@ -27,21 +29,29 @@ async function main() {
   }}};
   const service = require("../lib/ai-service")({getDB: () => db, getClient: () => measuredClient, HttpsError,
     helpers: require("../lib/ai-helpers")(HttpsError), getEntitlement: async () => ({isPremium: true}), env: {}});
-  const results = {};
+  const results = {}, measurements = [];
   for (const fixture of fixtures) {
     if (only && fixture.id !== only) continue;
     const payload = fixture.payload;
     const expectedModel = fixture.id === "chat" ? "gpt-4.1-mini" : "gpt-5.4-mini";
-    if (payload.model !== expectedModel || !Number.isInteger(payload.max_tokens) || payload.max_tokens > 10000) throw new Error("Unexpected fixture model or output cap.");
+    if (![expectedModel, "gpt-5.6-terra"].includes(payload.model) || !Number.isInteger(payload.max_tokens) || payload.max_tokens > 10000) throw new Error("Unexpected fixture model or output cap.");
     const responseOptions = require("../lib/message-response-format")(HttpsError).optionsForMessages(payload);
     const request = {uid, expectedUserID: uid, operation: "getMessages", requestID: randomUUID(), requestCreatedAt: Date.now(), model: payload.model, messages: payload.messages, maxOutputTokens: payload.max_tokens, ...responseOptions};
+    const started = Date.now(), callsBefore = calls;
     const result = await service.complete(request);
+    const elapsedSeconds = Number(((Date.now() - started) / 1000).toFixed(3));
     // Replay through the same production service must return the same receipt.
     const replay = await service.complete(request);
-    if (replay.responseId !== result.responseId || replay.text !== result.text) throw new Error("Provider receipt replay changed.");
+    if (replay.responseId !== result.responseId || replay.text !== result.text || calls !== callsBefore + 1) throw new Error("Provider receipt replay changed.");
     results[fixture.id] = {info: {content: result.text}, tokensConsumed: result.tokensConsumed, responseId: result.responseId};
     fs.writeFileSync(output, JSON.stringify(results, null, 2), {mode: 0o600});
-    console.log(JSON.stringify({fixture: fixture.id, status: "completed", tokens: result.tokensConsumed, bytes: Buffer.byteLength(result.text), replay: "cached"}));
+    const measurement = {fixture: fixture.id, status: providerResponse.status, requestedModel: payload.model,
+      returnedModel: providerResponse.model, serviceTier: providerResponse.service_tier || null,
+      reasoning: providerPayload.reasoning || null, usage: providerResponse.usage, elapsedSeconds,
+      bytes: Buffer.byteLength(result.text), replay: "cached", providerCalls: calls - callsBefore};
+    measurements.push(measurement);
+    fs.writeFileSync(output + ".metrics.json", JSON.stringify(measurements, null, 2), {mode: 0o600});
+    console.log(JSON.stringify(measurement));
   }
 }
 main().catch((error) => {

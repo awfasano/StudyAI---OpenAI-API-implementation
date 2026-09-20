@@ -106,9 +106,8 @@ struct MaterialChatRequest: Equatable {
         ]
         messages.append(contentsOf: recentHistory(history))
         messages.append(["role": "user", "content": cleanQuestion])
-        // GPT-4.1 mini supports Responses and gives this bounded reference ample
-        // context space. The legacy GPT-4 client's 8K window can overflow here.
-        return MaterialChatRequest(messages: messages, maxTokens: MaterialChatLimits.outputTokens, model: "gpt-4.1-mini")
+        // Keep the reference and conversation bounded independently of the model.
+        return MaterialChatRequest(messages: messages, maxTokens: MaterialChatLimits.outputTokens, model: AppConfig.aiModelID)
     }
 
     private static func recentHistory(_ history: [MaterialChatMessage]) -> [[String: String]] {

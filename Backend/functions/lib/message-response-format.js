@@ -162,8 +162,9 @@ module.exports = function messageResponseFormat(HttpsError) {
 
   function optionsForMessages(data) {
     const textFormat = forMessages(data);
-    const structuredMini = data.model === "gpt-5.4-mini" && ["study_set", "free_response_coach"].includes(data.responseKind);
-    return {...(textFormat ? {textFormat} : {}), ...(structuredMini ? {reasoning: {effort: "low"}} : {})};
+    const structuredMini = ["gpt-5.4-mini", "gpt-5.6-terra"].includes(data.model) && ["study_set", "free_response_coach"].includes(data.responseKind);
+    const effort = data.model === "gpt-5.6-terra" && data.responseKind === "study_set" ? "medium" : "low";
+    return {...(textFormat ? {textFormat} : {}), ...(structuredMini ? {reasoning: {effort}} : {})};
   }
 
   return {forMessages, optionsForMessages, studySet, extractSourceIndex, excerpts, freeResponseCoach};

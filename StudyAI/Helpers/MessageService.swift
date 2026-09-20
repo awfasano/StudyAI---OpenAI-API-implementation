@@ -46,7 +46,7 @@ final class _MessageService {
     }
 
     func sendMessage(messages: [[String: String]], completion: @escaping (Result<String, Error>) -> Void) {
-        requestContent(endpoint: "getMessages", data: ["messages": messages, "max_tokens": 2000, "model": "gpt-4.1-mini"], completion: completion)
+        requestContent(endpoint: "getMessages", data: ["messages": messages, "max_tokens": 2000, "model": AppConfig.aiModelID], completion: completion)
     }
 
     func requestContent(endpoint: String, data: [String: Any], onAuthorized: (() -> Void)? = nil, completion: @escaping (Result<String, Error>) -> Void) {
@@ -85,7 +85,15 @@ final class _MessageService {
 
 enum LegacyAIRequest {
     static let maximumTextBytes = 128_000
-    static let supportedModels: Set<String> = ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-5-mini", "gpt-5", "gpt-5.4-mini"]
+    static let supportedModels: Set<String> = ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-5-mini", "gpt-5", "gpt-5.4-mini", AppConfig.aiModelID]
+
+    static func generationPayload(message: String, system: String, maxTokens: Int) -> [String: Any] {
+        ["message": message, "system": system, "max_tokens": maxTokens, "model": AppConfig.aiModelID]
+    }
+
+    static func grammarPayload(message: String) -> [String: Any] {
+        ["message": message, "max_tokens": 3000, "model": AppConfig.aiModelID]
+    }
 
     static func validate(endpoint: String, data: [String: Any]) throws {
         guard ["getData", "getDataGrammar", "getMessages"].contains(endpoint),
@@ -94,7 +102,7 @@ enum LegacyAIRequest {
               number.doubleValue == Double(number.intValue), (1...12_000).contains(number.intValue) else {
             throw StudyAIRequestError.invalidRequest
         }
-        if endpoint != "getDataGrammar" {
+        if endpoint != "getDataGrammar" || data["model"] != nil {
             guard let model = data["model"] as? String, supportedModels.contains(model) else { throw StudyAIRequestError.invalidRequest }
         }
         var texts: [String] = []

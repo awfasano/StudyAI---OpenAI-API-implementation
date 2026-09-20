@@ -31,6 +31,36 @@ test("normal images fit limits and reservation follows model rather than compres
   assert.ok(f.service.validate({...base, model: "gpt-4o-mini", messages: [{role: "user", content: [part]}]}).reservation > 50000);
 });
 
+test("Terra keeps all AI operations stateless with explicit role effort and replay accounting", async () => {
+  for (const operation of ["getMessages", "getData", "getDataGrammar", "getDataWithImage", "generateStudyPlan"]) {
+    const f = fixture(), input = f.input({operation, model: "gpt-5.6-terra"});
+    const result = await f.service.complete(input);
+    assert.deepEqual(await f.service.complete(input), result);
+    assert.equal(f.calls(), 1);
+    assert.deepEqual(f.requests[0].reasoning, {effort: operation === "generateStudyPlan" ? "low" : "none", context: "current_turn"});
+    assert.equal(f.requests[0].store, false);
+    assert.equal(f.requests[0].previous_response_id, undefined);
+    assert.equal(f.requests[0].max_output_tokens, input.maxOutputTokens);
+    assert.equal(f.db.value("aiUsage/student").counts[operation === "getDataGrammar" ? "grammar" : "generator"], 1);
+    assert.equal(f.db.value("aiUsage/student").usedTokens, 30);
+  }
+});
+
+test("Terra normalizes omitted and auto images to bounded high without mutating requests or legacy models", () => {
+  const f = fixture();
+  for (const type of ["image_url", "input_image"]) for (const detail of [undefined, "auto", "high", "low"]) {
+    const url = "data:image/jpeg;base64," + Buffer.from("synthetic-image").toString("base64");
+    const part = type === "image_url" ? {type, image_url: {url, ...(detail ? {detail} : {})}} : {type, image_url: url, ...(detail ? {detail} : {})};
+    const request = {...base, model: "gpt-5.6-terra", messages: [{role: "user", content: [part]}]};
+    const before = structuredClone(request), checked = f.service.validate(request);
+    assert.equal(checked.input[0].content[0].detail, detail === "low" ? "low" : "high");
+    assert.equal(checked.reservation, 12000 + 256 + 1024 + 2000);
+    assert.deepEqual(request, before);
+    assert.equal(f.service.validate({...request, model: "gpt-4.1-mini"}).input[0].content[0].detail, detail);
+  }
+  assert.throws(() => f.service.validate({...base, model: "gpt-5.6-terra", messages: [{role: "user", content: [{type: "input_image", image_url: "data:image/jpeg;base64,YQ==", detail: "original"}]}]}));
+});
+
 test("successful response settles usage once; lost-response retry replays privately without billing/provider call", async () => {
   const f = fixture(), input = f.input();
   const first = await f.service.complete(input), replay = await f.service.complete(input);

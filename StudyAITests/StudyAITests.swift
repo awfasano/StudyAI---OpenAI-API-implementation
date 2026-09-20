@@ -199,9 +199,9 @@ final class StudyAITests: XCTestCase {
                 XCTAssertTrue(prompt.contains(word), "\(subject) / \(field): \(prompt)")
                 XCTAssertTrue(prompt.contains("multiple choice questions"))
                 XCTAssertEqual(prompt.contains("MathJax"), subject == "Math" || field == "Physics")
-                controller.gptType = "gpt-4o-mini"
+                controller.generationMode = .fast
                 XCTAssertEqual(controller.generationBudget(), budget)
-                controller.gptType = "gpt-4o"
+                controller.generationMode = .deep
                 XCTAssertEqual(controller.generationBudget(), 8_000)
             }
             XCTAssertFalse(controller.isViewLoaded)
@@ -221,9 +221,9 @@ final class StudyAITests: XCTestCase {
                 XCTAssertTrue(prompt.hasPrefix("Write \(word) original retrieval questions"))
                 XCTAssertTrue(prompt.contains("separate answer section with brief reasoning"))
                 XCTAssertEqual(controller.questionTypesForDatabse, "\(count) Recall Questions")
-                controller.gptType = "gpt-4o-mini"
+                controller.generationMode = .fast
                 XCTAssertEqual(controller.generationBudget(), budget)
-                controller.gptType = "gpt-4o"
+                controller.generationMode = .deep
                 XCTAssertEqual(controller.generationBudget(), 8_000)
             }
             XCTAssertFalse(controller.isViewLoaded)
@@ -243,7 +243,7 @@ final class StudyAITests: XCTestCase {
         XCTAssertEqual(general.typeOfQuestion, ["Write five flashcards about "])
         try selectFormat("Explain Concept", in: general)
         XCTAssertEqual(general.generationBudget(), 4_000)
-        general.gptType = "gpt-4o"
+        general.generationMode = .deep
         XCTAssertEqual(general.generationBudget(), 8_000)
 
         let course = APStudyCatalog.biology
@@ -254,6 +254,41 @@ final class StudyAITests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(ap.typeOfQuestion?.first).hasPrefix("Write two original short free-response"))
         try selectFormat("Explain Concept", in: ap)
         XCTAssertEqual(ap.generationBudget(), 4_000)
+    }
+
+    @MainActor
+    func testLegacyGenerationModesUseTerraWithoutChangingResponseBudgets() throws {
+        let controller = try makeGenerator(subject: "Science", field: "Biology")
+        XCTAssertEqual(controller.generationMode, .fast)
+        for (mode, budget) in [(MainViewController.GenerationMode.fast, 4_000), (.deep, 8_000)] {
+            controller.generationMode = mode
+            let payload = LegacyAIRequest.generationPayload(message: "Explain enzymes", system: "Use plain text.", maxTokens: controller.generationBudget())
+            XCTAssertEqual(payload["model"] as? String, "gpt-5.6-terra")
+            XCTAssertEqual(payload["max_tokens"] as? Int, budget)
+            XCTAssertEqual(payload["message"] as? String, "Explain enzymes")
+            XCTAssertEqual(payload["system"] as? String, "Use plain text.")
+            XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getData", data: payload))
+        }
+        controller.toggleGPTLevel(self)
+        XCTAssertEqual(controller.generationMode, .fast)
+        XCTAssertFalse(controller.isViewLoaded)
+    }
+
+    func testGrammarExplicitlyUsesTerraAndPreservesLegacyModelValidation() throws {
+        let payload = LegacyAIRequest.grammarPayload(message: "The enzymes works.")
+        XCTAssertEqual(payload["model"] as? String, "gpt-5.6-terra")
+        XCTAssertEqual(payload["max_tokens"] as? Int, 3_000)
+        XCTAssertEqual(payload["message"] as? String, "The enzymes works.")
+        XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getDataGrammar", data: payload))
+        var legacy = payload
+        legacy.removeValue(forKey: "model")
+        XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getDataGrammar", data: legacy))
+        legacy["model"] = "unsupported"
+        XCTAssertThrowsError(try LegacyAIRequest.validate(endpoint: "getDataGrammar", data: legacy))
+        for model in ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-5-mini", "gpt-5", "gpt-5.4-mini", "gpt-5.6-terra"] {
+            legacy["model"] = model
+            XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getDataGrammar", data: legacy))
+        }
     }
 
     func testLegacyRequestRejectsUnsupportedModelsOversizedTextAndInvalidBudgets() throws {
@@ -297,7 +332,7 @@ final class StudyAITests: XCTestCase {
         var calls = 0
         let service = _MessageService(userID: { "alice" }, consent: { _ in }) { endpoint, payload, completion in
             XCTAssertEqual(endpoint, "getMessages")
-            XCTAssertEqual(payload["model"] as? String, "gpt-4.1-mini")
+            XCTAssertEqual(payload["model"] as? String, "gpt-5.6-terra")
             completion(.success(["info": ["content": "Answer"]]))
             completion(.failure(StudyAIRequestError.emptyResponse))
         }

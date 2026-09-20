@@ -648,7 +648,7 @@ Keep each day concise and practical.`;
           ],
           maxOutputTokens: studyPlanMaxOutputTokens,
           textFormat: STUDY_PLAN_TEXT_FORMAT,
-          ...(data.model === "gpt-5.4-mini" ? {reasoning: {effort: "low"}} : (data.model ?? "gpt-5-mini").startsWith("gpt-5") ? {reasoning: {effort: "minimal"}} : {}),
+          ...(["gpt-5.4-mini", "gpt-5.6-terra"].includes(data.model) ? {reasoning: {effort: "low"}} : (data.model ?? "gpt-5-mini").startsWith("gpt-5") ? {reasoning: {effort: "minimal"}} : {}),
         });
         const reply = completion.text;
         const tokensConsumed = completion.tokensConsumed;

@@ -55,7 +55,22 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     @IBOutlet weak var toggleGPTType: UIBarButtonItem!
     var switchCase = ""
     @IBOutlet weak var textStackView: UIStackView!
-    var gptType = "gpt-4o-mini"
+    enum GenerationMode {
+        case fast, deep
+        var title: String { self == .fast ? "Fast mode" : "Deep mode" }
+        var outputBudget: Int { self == .fast ? 4_000 : 8_000 }
+    }
+    // Modes retain their existing response budgets; both use the configured model.
+    var generationMode: GenerationMode = .fast {
+        didSet { updateGenerationModeLabels() }
+    }
+    private weak var generationModePill: UILabel?
+
+    private func updateGenerationModeLabels() {
+        toggleGPTType?.title = generationMode.title
+        toggleGPTType?.accessibilityHint = "Changes the response length. Both modes use \(AppConfig.aiModelDisplayName)."
+        generationModePill?.text = " \(apCourse?.shortTitle ?? subject ?? "Study") • \(generationMode.title) "
+    }
     var activityView: UIActivityIndicatorView?
 
     let indicatorInitial = Indicator()
@@ -82,6 +97,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     has four options in an ordered list, followed by <details><summary>Show
     answer</summary><p>Correct answer and explanation</p></details>. Use no
     JavaScript, CSS, attributes, or remote resources. Return only HTML body content.
+    In each answer, repeat the full correct option text before explaining it.
+    Do not identify answers by letters, numbers, or list positions; the app controls list formatting.
     """
     
     let mathDitionary:[String:[String]] = [
@@ -199,6 +216,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        updateGenerationModeLabels()
         AIcademyTheme.applyBackground(to: view)
         view.backgroundColor = .clear
         scrollView.backgroundColor = .clear
@@ -389,7 +407,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
 
     func generationBudget() -> Int {
-        let baseline = gptType == "gpt-4o-mini" ? 4_000 : 8_000
+        let baseline = generationMode.outputBudget
         switch questionTypesForDatabse ?? "" {
         case "15 Multiple Choice", "15 Recall Questions": return max(baseline, 6_000)
         case "20 Multiple Choice", "20 Recall Questions": return 8_000
@@ -403,7 +421,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         setGenerating(true)
         let retryBudget = generationBudget()
         do {
-            if try MessageService.hasPendingRequest(endpoint: "getData", data: ["message": str, "model": gptType, "max_tokens": retryBudget, "system": system]) {
+            if try MessageService.hasPendingRequest(endpoint: "getData", data: LegacyAIRequest.generationPayload(message: str, system: system, maxTokens: retryBudget)) {
                 executeOpenAICall(str: str, system: system, maxTokens: retryBudget)
                 return
             }
@@ -424,7 +442,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                     return
                 }
                 let maxTokens = self.generationBudget()
-                let modelName = self.gptType == "gpt-4o-mini" ? "GPT-4o mini" : "GPT-4o"
+                let modelName = AppConfig.aiModelDisplayName
                 let alert = UIAlertController(title: "Create Study Material", message: snapshot.confirmMessage(for: modelName), preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in self.setGenerating(false) })
                 alert.addAction(UIAlertAction(title: "Generate", style: .default) { _ in
@@ -452,7 +470,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         }
         let topic = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let questionType = [apCourse?.title, questionTypesForDatabse].compactMap { $0 }.joined(separator: " · ")
-        let data: [String: Any] = ["message": str, "model": gptType, "max_tokens": maxTokens, "system": system]
+        let data: [String: Any] = LegacyAIRequest.generationPayload(message: str, system: system, maxTokens: maxTokens)
         let indicator = Indicator()
         indicator.alert.title = "Creating your study material..."
         MessageService.requestContent(endpoint: "getData", data: data, onAuthorized: { indicator.showIndicator() }) { [weak self] result in
@@ -575,16 +593,9 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
     }
 
     @IBAction func toggleGPTLevel(_ sender: Any) {
-        
-        if gptType == "gpt-4o-mini" {
-            gptType = "gpt-4o"
-            toggleGPTType.title = "GPT-4o"
-        } else {
-            gptType = "gpt-4o-mini"
-            toggleGPTType.title = "GPT-4o mini"
-        }
+        generationMode = generationMode == .fast ? .deep : .fast
     }
-    
+
     func textViewDidEndEditing(_ textView: UITextView) {
         activeTextView = nil
     }
@@ -907,7 +918,8 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
 
         let pill = UILabel()
         pill.translatesAutoresizingMaskIntoConstraints = false
-        pill.text = " \(apCourse?.shortTitle ?? subject ?? "Study") • \(gptType == "gpt-4o-mini" ? "Fast mode" : "Deep mode") "
+        generationModePill = pill
+        updateGenerationModeLabels()
         pill.font = .systemFont(ofSize: 12, weight: .bold)
         pill.textColor = AIcademyTheme.ink
         pill.backgroundColor = (uiColor ?? AIcademyTheme.yellow).withAlphaComponent(0.2)

@@ -83,7 +83,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
         isCorrecting = true
         fixGrammarButton.isEnabled = false
         do {
-            if try MessageService.hasPendingRequest(endpoint: "getDataGrammar", data: ["message": str, "max_tokens": 3000]) {
+            if try MessageService.hasPendingRequest(endpoint: "getDataGrammar", data: LegacyAIRequest.grammarPayload(message: str)) {
                 executeGrammarCall(str: str)
                 return
             }
@@ -126,7 +126,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
 
     private func executeGrammarCall(str: String) {
         guard let userID = Auth.auth().currentUser?.uid else { finishCorrecting(); return }
-        let data: [String: Any] = ["message": str, "max_tokens": 3000]
+        let data: [String: Any] = LegacyAIRequest.grammarPayload(message: str)
         let indicator = Indicator()
         indicator.alert.title = "Correcting grammar..."
         MessageService.requestContent(endpoint: "getDataGrammar", data: data, onAuthorized: { indicator.showIndicator() }) { [weak self] result in

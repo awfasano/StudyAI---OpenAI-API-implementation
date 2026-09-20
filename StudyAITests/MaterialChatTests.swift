@@ -21,7 +21,7 @@ final class MaterialChatTests: XCTestCase {
         XCTAssertEqual(reference["title"] as? String, hostileText)
         XCTAssertEqual(reference["type"] as? String, "study_reference")
         XCTAssertEqual(request.messages.last?["content"], "Explain this claim.")
-        XCTAssertEqual(request.model, "gpt-4.1-mini")
+        XCTAssertEqual(request.model, "gpt-5.6-terra")
         XCTAssertEqual(request.maxTokens, 1_200)
         XCTAssertEqual(request.payload["max_tokens"] as? Int, 1_200)
         XCTAssertEqual(MaterialChatLimits.timeoutSeconds, 120)

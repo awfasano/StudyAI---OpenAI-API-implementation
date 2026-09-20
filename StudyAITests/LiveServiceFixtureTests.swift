@@ -47,7 +47,7 @@ import UIKit
         ]
         for fixture in fixtures {
             let payload = try XCTUnwrap(fixture["payload"] as? [String: Any])
-            let expectedModel = fixture["id"] as? String == "chat" ? "gpt-4.1-mini" : "gpt-5.4-mini"
+            let expectedModel = "gpt-5.6-terra"
             XCTAssertEqual(payload["model"] as? String, expectedModel)
             XCTAssertLessThanOrEqual(try XCTUnwrap(payload["max_tokens"] as? Int), 10_000)
             XCTAssertNotNil(UUID(uuidString: try XCTUnwrap(payload["requestID"] as? String)))

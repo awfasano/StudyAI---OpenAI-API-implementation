@@ -176,3 +176,24 @@ test("production service forwards bounded strict coach mapping and low reasoning
   assert.equal(sent.text.format.name, "free_response_coach"); assert.deepEqual(sent.text.format.schema.properties.criteria.required, ["bio-data", "bio-mechanism"]);
   assert.equal(sent.max_output_tokens, 2400); assert.equal(sent.store, false);
 });
+
+test("Terra source uses medium and coaching low with unchanged strict schemas while chat stays unstructured", async () => {
+  const inputs = [{...coachInput(), model: "gpt-5.6-terra"}, {model: "gpt-5.6-terra", responseKind: "study_set", questionCount: 20, messages}];
+  for (const input of inputs) {
+    const db = new MemoryDB(); db.seed("users/student", {}); let sent;
+    const service = require("./lib/ai-service")({getDB: () => db, HttpsError, helpers: require("./lib/ai-helpers")(HttpsError),
+      getEntitlement: async () => ({isPremium: false}), getClient: () => ({responses: {create: async (request) => {
+        sent = request; return {status: "completed", output_text: "Synthetic response", usage: {total_tokens: 20}};
+      }}})});
+    const options = format.optionsForMessages(input);
+    const effort = input.responseKind === "study_set" ? "medium" : "low";
+    assert.deepEqual(options.reasoning, {effort});
+    assert.deepEqual(format.optionsForMessages({...input, model: "gpt-5.4-mini"}).reasoning, {effort: "low"});
+    assert.deepEqual(options.textFormat, format.forMessages({...input, model: "gpt-5.4-mini"}));
+    await service.complete({uid: "student", expectedUserID: "student", requestID: randomUUID(), requestCreatedAt: Date.now(), operation: "getMessages", model: input.model, messages: input.messages, maxOutputTokens: 10000, ...options});
+    assert.deepEqual(sent.reasoning, {effort, context: "current_turn"});
+    assert.equal(sent.model, "gpt-5.6-terra"); assert.equal(sent.store, false);
+    assert.deepEqual(sent.text.format, options.textFormat);
+  }
+  assert.deepEqual(format.optionsForMessages({model: "gpt-5.6-terra", messages: [{role: "user", content: "Explain the notes."}]}), {});
+});

@@ -3,7 +3,7 @@
 // One boundary for every paid AI endpoint. This module is used by production
 // bindings and tests, so tests cannot silently exercise a copied implementation.
 module.exports = function createAIService({getDB, getClient, HttpsError, helpers, now = Date.now, env = process.env, getEntitlement = require("./billing-service")({getDB, HttpsError, now, env}).getEntitlement}) {
-  const models = new Set(["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-5-mini", "gpt-5", "gpt-5.4-mini"]);
+  const models = new Set(["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-5-mini", "gpt-5", "gpt-5.4-mini", "gpt-5.6-terra"]);
   const fail = (code, message) => { throw new HttpsError(code, message); };
   const validCounter = (value) => Number.isSafeInteger(value) && value >= 0;
   function validate({model, messages, maxOutputTokens, instructions, textFormat}) {
@@ -45,8 +45,16 @@ module.exports = function createAIService({getDB, getClient, HttpsError, helpers
       }
     }
     if (!messages.some((message) => message.role === "user")) fail("invalid-argument", "A student message is required.");
+    const input = helpers.buildResponseInputMessages(messages);
+    // Terra auto/omitted detail preserves original dimensions. Keep the prior
+    // bounded high-detail role (2048px / 2500 patches), retaining explicit low.
+    if (model === "gpt-5.6-terra") for (const message of input) {
+      if (Array.isArray(message.content)) for (const part of message.content) {
+        if (part.type === "input_image") part.detail = part.detail === "low" ? "low" : "high";
+      }
+    }
     // Deliberately conservative; actual provider usage replaces this reservation.
-    return {input: helpers.buildResponseInputMessages(messages), reservation: textBytes + schemaBytes + imageTokens + messages.length * 256 + 1024 + maxOutputTokens};
+    return {input, reservation: textBytes + schemaBytes + imageTokens + messages.length * 256 + 1024 + maxOutputTokens};
   }
 
   const policy = require("./study-policy");
@@ -92,10 +100,17 @@ module.exports = function createAIService({getDB, getClient, HttpsError, helpers
     const request = identity.check(options);
     const feature = options.operation === "getDataGrammar" ? "grammar" : "generator";
     if (!["getDataGrammar", "getData", "getMessages", "getDataWithImage", "generateStudyPlan"].includes(options.operation)) fail("invalid-argument", "Unsupported study operation.");
+    // Preserve manual, stateless messages rather than inheriting Terra's
+    // medium effort and all-turn reasoning defaults. Structured message routes
+    // set source effort to medium and coaching to low; quick routes retain none.
+    const reasoning = options.model === "gpt-5.6-terra" ? {
+      effort: options.operation === "generateStudyPlan" ? "low" : "none",
+      ...options.reasoning, context: "current_turn",
+    } : options.reasoning;
     const payload = {model: options.model, input: checked.input, max_output_tokens: options.maxOutputTokens, store: false,
       ...(options.instructions ? {instructions: options.instructions} : {}),
       ...(options.textFormat ? {text: {format: options.textFormat}} : {}),
-      ...(options.reasoning ? {reasoning: options.reasoning} : {})};
+      ...(reasoning ? {reasoning} : {})};
     const hash = identity.hash({operation: options.operation, payload, requestMetadata: options.requestMetadata, requestCreatedAt: options.requestCreatedAt});
     const ref = refs(options.uid, request.id);
     // Cache replay does not require a new billing lookup or provider connection.

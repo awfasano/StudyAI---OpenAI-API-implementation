@@ -132,7 +132,7 @@ struct FreeResponseRequest {
     let messages: [[String: String]]
     let promptID: String
     let answer: String
-    let model = "gpt-5.4-mini"
+    let model = AppConfig.aiModelID
     var payload: [String: Any] { requestIdentity.adding(to: ["messages": messages, "model": model, "max_tokens": FreeResponseLimits.outputTokens, "expectedUserID": expectedUserID ?? "", "responseKind": "free_response_coach"]) }
 
     static func build(prompt: FreeResponsePrompt, answer: String, previous: FreeResponseAttempt? = nil) throws -> FreeResponseRequest {

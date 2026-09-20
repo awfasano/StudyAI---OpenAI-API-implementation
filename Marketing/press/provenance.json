@@ -1,0 +1,27 @@
+{
+  "use": "Version 3 public launch only",
+  "sourceVerification": "../../artifacts/appstore-screenshots-3.0/VERIFICATION.md",
+  "files": [
+    {
+      "file": "iphone-ap-home.png",
+      "source": "artifacts/appstore-screenshots-3.0/iphone-6.9/01-signed-in-home.png",
+      "sha256": "06b2847851c85d04c070224c67252386b085e442be3af4e6300044aa90f5536b",
+      "unalteredCopy": true,
+      "capture": "Native iPhone simulator; authenticated designated QA account; no private account fields visible."
+    },
+    {
+      "file": "iphone-ap-library.png",
+      "source": "artifacts/appstore-screenshots-3.0/iphone-6.9/02-signed-in-library.png",
+      "sha256": "35c84e60da69a198062a87520a297933705717b2cf3dba40d915d6fcc8b5acc5",
+      "unalteredCopy": true,
+      "capture": "Native iPhone simulator; authenticated designated QA account; no private account fields visible."
+    },
+    {
+      "file": "iphone-biology-mini-test.png",
+      "source": "artifacts/appstore-screenshots-3.0/iphone-6.9/04-mini-test.png",
+      "sha256": "02b9fd09f75a274f2f963373dc7b43cec49bce0e4ad3085aa0ccd64890d7babf",
+      "unalteredCopy": true,
+      "capture": "Native iPhone simulator; authenticated designated QA account; no private account fields visible."
+    }
+  ]
+}

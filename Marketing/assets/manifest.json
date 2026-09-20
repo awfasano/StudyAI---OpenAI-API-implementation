@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-09-20T21:33:37.817Z",
+  "releaseUse": "Only prelaunch-coming-soon may be posted before version 3 is publicly released. All other assets are version 3 launch materials.",
+  "graphics": "Original vector layouts, not native interface screenshots or generated study results.",
+  "files": [
+    {
+      "name": "01-notes",
+      "file": "assets/png/01-notes.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "02-practice",
+      "file": "assets/png/02-practice.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "03-chat",
+      "file": "assets/png/03-chat.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "04-review",
+      "file": "assets/png/04-review.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "05-ap",
+      "file": "assets/png/05-ap.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "06-start",
+      "file": "assets/png/06-start.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "story-01-notes",
+      "file": "assets/png/story-01-notes.png",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "name": "story-02-tomorrow",
+      "file": "assets/png/story-02-tomorrow.png",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "name": "story-03-misses",
+      "file": "assets/png/story-03-misses.png",
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "name": "prelaunch-coming-soon",
+      "file": "assets/png/prelaunch-coming-soon.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "name": "class-study-handout",
+      "file": "assets/png/class-study-handout.png",
+      "width": 1275,
+      "height": 1650
+    }
+  ]
+}

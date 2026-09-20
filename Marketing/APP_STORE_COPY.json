@@ -1,0 +1,20 @@
+{
+  "status": "Prepared copy only. Not saved in App Store Connect. Use for version 3 availability; do not interrupt the current review to apply it.",
+  "appId": "6447424277",
+  "version": "3.0",
+  "build": "6",
+  "name": "AIcademy: AP Study & Quiz",
+  "subtitle": "Your notes. Your practice.",
+  "promotionalText": "Turn your notes into a study guide, flashcards, and up to 20 quiz questions. Ask Carlisle about your study set, then come back to the questions you missed.",
+  "keywords": "biology,calculus,history,flashcard,exam,revision,homework,review,photo,learn,school,prep",
+  "description": "Your notes are a starting point. Turn them into practice.\n\nAIcademy helps you make a study set from your own material, work through confusing answers, and return to the questions that need another try. Start with one topic and take the next step.\n\nYOUR NOTES, YOUR PRACTICE\nAdd photos, paste notes, or import text and PDFs. Create a study guide, five flashcards, and a quiz with 5, 10, 15, or 20 questions. Save your study set to revisit it later.\n\nGET PAST ‘I DON’T GET IT’\nAsk Carlisle follow-up questions about your study set or quiz explanations. Use linked source references where available to check supporting material. AI can make mistakes, so compare explanations with your notes and course resources.\n\nWORK ON WHAT YOU MISS\nReview missed questions, retry practice, and build a short daily session. Preparing for an upcoming test? Combine your material into a study set and a review plan for the time you have.\n\nSTART SMALL IN AP CLASSES\nExplore original starter practice for AP Biology, AP Calculus AB, and AP U.S. History. Try a five-question mini-test or a flashcard round. For selected free-response prompts, type your reasoning, get AI feedback and hints, and revise your response. These are starter resources, not complete AP courses, official exams, or official scores.\n\nBRING YOUR STUDY GROUP\nCreate shared class libraries with invitation codes. Contribute notes, cards, and quizzes, and flag confusing content so your group can review it.\n\nPICK UP WHERE YOU LEFT OFF\nResume saved practice and review downloaded material offline. AI tools and cloud syncing need an internet connection.\n\nTRY A SAMPLE\nThe free Biology sample works without an account. Sign in to use AI tools with a shared daily allowance. Optional monthly or annual Premium subscriptions provide a larger daily AI allowance. Premium is subject to daily fair-use limits.\n\nSubscription prices and billing periods appear before purchase. Subscriptions renew automatically unless canceled through your Apple account settings. Restore Purchases is available in the app.\n\nAIcademy is not affiliated with or endorsed by College Board.\n\nPrivacy: https://awfasano.github.io/aicademy-pages/privacy.html\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/",
+  "screenshotHeadlines": [
+    "Turn notes into your next study session",
+    "Start small in AP Biology, Calculus AB & U.S. History",
+    "Try a question. Explain the answer.",
+    "Work on the questions you missed",
+    "Ask Carlisle to help you work through it",
+    "Come back for one more step"
+  ],
+  "screenshotNote": "Headlines are proposed copy. Pair each with an unaltered capture of the actual matching app flow; do not substitute illustrated social assets for app UI screenshots. Existing verified native screenshots are included in press/."
+}

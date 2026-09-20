@@ -2,6 +2,10 @@
 
 Recovered native iOS app, refreshed September 19–20, 2026. The public name is AIcademy; the project/bundle retain StudyAI. The Terra **3.0 (6)** candidate includes the verified paywall accessibility fix and has a signed archive/export and acknowledged upload. Build 6 is processed, export-compliance-cleared, selected and saved in App Store Connect, verified after reload. Manual release remains selected. App Review submission is confirmed: **Waiting for Review** after reload on September 20, 2026 at 19:01 UTC (minute precision), verified by 19:01:48 UTC. No new tester invitation or production release occurred. A physical iPhone completed a monthly Apple Sandbox purchase period and explicit paid Restore on build 5. Build 6 then installed in place, retained the QA sign-in, and passed explicit paid Restore again; fresh server verification reported Premium for both features with a 1,000,000-token daily limit and `sandbox_review` authority. See [physical billing verification](DEVICE_BILLING_VERIFICATION_3.md). See [release status](RELEASE_3_STATUS.md) and [model migration](MODEL_MIGRATION_3.md).
 
+## Marketing
+
+The [free promotion kit](Marketing/README.md) contains social graphics, a vertical launch video, demo scripts, website and App Store copy, outreach drafts, and a 14-day organic schedule. The launch materials are prepared for public version 3 availability; a separate coming-soon graphic is available for the review period. Nothing was posted or sent while preparing the kit.
+
 ## Open and run
 
 Open `StudyAI.xcodeproj` in Xcode, select the **StudyAI** scheme, and run on an iPhone or iPad simulator. The active app uses Swift Package Manager. The old Pods, workspace, build products, and Node dependencies are recovery remnants, not required for this build. `Package.resolved` pins the dependencies used for validation.

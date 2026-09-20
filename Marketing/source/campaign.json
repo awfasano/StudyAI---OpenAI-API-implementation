@@ -1,0 +1,21 @@
+{
+  "brand": "AIcademy",
+  "campaign": "One topic. One next step.",
+  "preparedFor": "Version 3.0 public release",
+  "storeURL": "https://apps.apple.com/app/id6447424277",
+  "positioning": "Turn your notes into AP practice. Work on what you miss.",
+  "palette": {"ink":"#28223F","purple":"#7154DE","paper":"#FAF7EF","mint":"#DFF1DC","peach":"#FFDCC6","yellow":"#FFE16A","lavender":"#E8E0FF"},
+  "cards": [
+    {"id":"01-notes","eyebrow":"YOUR NEXT STUDY SESSION","title":["Notes everywhere?","Start here."],"body":["Turn a topic from your notes into","a study guide, flashcards, and a quiz."],"art":"notes","background":"paper","footer":"Your notes → your next practice session","alt":"AIcademy: Notes everywhere? Start here. A stack of illustrated notes leads to a guide, flashcards and a quiz."},
+    {"id":"02-practice","eyebrow":"PRACTICE FROM YOUR MATERIAL","title":["Your notes.","Your practice."],"body":["Add photos or paste text.","Choose 5, 10, 15, or 20 quiz questions."],"art":"quiz","background":"lavender","footer":"A study guide + 5 flashcards + your quiz","alt":"AIcademy creates a guide, five flashcards, and a quiz with a choice of 5, 10, 15, or 20 questions from photos or text."},
+    {"id":"03-chat","eyebrow":"MEET CARLISLE","title":["Stuck on", "“why?”"],"body":["Ask follow-up questions about","your study set and quiz explanations."],"art":"chat","background":"mint","footer":"Keep asking. Keep working through it.","alt":"AIcademy's Carlisle chat helps students ask follow-up questions about their study set, including why an answer works or how to explain it another way."},
+    {"id":"04-review","eyebrow":"WORK ON YOUR WEAK SPOTS","title":["Missed it?","Make it your", "next move."],"body":["Revisit the questions that tripped you up.","Read the explanation. Try again."],"art":"review","background":"peach","footer":"One mistake can give you a place to start.","alt":"AIcademy: Missed it? Make it your next move. Review missed questions, read explanations, and try again."},
+    {"id":"05-ap","eyebrow":"START WITH ORIGINAL AP PRACTICE","title":["Big AP energy.","Small sessions."],"body":["Pick a course. Try a starter mini-test.","Give one topic your attention."],"art":"courses","background":"lavender","footer":"Original starter practice. Not a full AP course.","alt":"AIcademy includes original starter practice for AP Biology, AP Calculus AB, and AP U.S. History, with mini-tests and flashcards."},
+    {"id":"06-start","eyebrow":"ONE TOPIC. ONE NEXT STEP.","title":["Try a little.","Learn what", "to review."],"body":["Start with the free Biology sample.","No account needed for the sample."],"art":"start","background":"purple","footer":"Find AIcademy on the App Store","alt":"AIcademy: Start with the free Biology sample without an account. AI tools require sign-in and have a free daily allowance. Optional Premium is available."}
+  ],
+  "stories": [
+    {"id":"story-01-notes","title":["Those notes?","Make them", "practice."],"body":["Photos or text → a guide,", "flashcards, and your next quiz."],"art":"notes","background":"lavender","alt":"AIcademy story: Turn photos or text notes into a guide, flashcards and a quiz."},
+    {"id":"story-02-tomorrow","title":["Test tomorrow?","Pick your", "next step."],"body":["Use your material to make a study set", "and a plan for the time you have."],"art":"plan","background":"peach","alt":"AIcademy story: Use your material to make a study set and a manageable review plan before a test."},
+    {"id":"story-03-misses","title":["That question", "you missed?", "Start there."],"body":["Review the explanation.", "Try it again in AIcademy."],"art":"review","background":"mint","alt":"AIcademy story: Review a missed question, read the explanation, then try again."}
+  ]
+}

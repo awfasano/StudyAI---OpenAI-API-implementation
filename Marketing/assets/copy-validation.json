@@ -1,0 +1,22 @@
+{
+  "name": {
+    "characters": 25,
+    "limit": 30
+  },
+  "subtitle": {
+    "characters": 26,
+    "limit": 30
+  },
+  "promotionalText": {
+    "characters": 155,
+    "limit": 170
+  },
+  "keywords": {
+    "characters": 88,
+    "limit": 100
+  },
+  "description": {
+    "characters": 2254,
+    "limit": 4000
+  }
+}

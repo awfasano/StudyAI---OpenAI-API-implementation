@@ -56,6 +56,45 @@ final class APPracticeTestTests: XCTestCase {
         XCTAssertFalse(context.body.contains("Second?"))
     }
 
+    func testCalculusABCatalogExcludesBCOnlyDifferentialEquationTopics() throws {
+        // College Board CED topics 7.5 and 7.9 are BC-only. The AB replacements
+        // exercise slope fields (7.3–7.4) and particular solutions (7.7).
+        let questions = APPracticeTestCatalog.tests(forCourseID: "ap-calculus-ab").flatMap(\.questions)
+        let content = questions.flatMap { [$0.prompt, $0.explanation] + $0.options }.joined(separator: " ").lowercased()
+        XCTAssertFalse(content.contains("euler"))
+        XCTAssertFalse(content.contains("logistic"))
+        let slopeField = try XCTUnwrap(questions.first { $0.id == "ap-calculus-ab-test-slope-field" })
+        XCTAssertEqual(slopeField.unitNumber, 7)
+        XCTAssertEqual(slopeField.options[slopeField.correctOptionIndex],
+                       "Segments are horizontal along y = x, and the solution is decreasing at (0, 1).")
+        XCTAssertTrue(APStudyCatalog.calculusAB.generatorContext.contains("Exclude BC-only topics, including Euler’s method, logistic"))
+    }
+
+    func testParticularSolutionHasOnlyOneOptionMeetingInitialValueAndEquation() throws {
+        let question = try XCTUnwrap(APPracticeTestCatalog.tests(forCourseID: "ap-calculus-ab")
+            .flatMap(\.questions).first { $0.id == "ap-calculus-ab-test-particular-solution" })
+        let functions: [String: (Double) -> Double] = [
+            "y = 3e^(2x)": { 3 * exp(2 * $0) },
+            "y = e^(x²) + 2": { exp($0 * $0) + 2 },
+            "y = 3e^(x²)": { 3 * exp($0 * $0) },
+            "y = 3 + x²": { 3 + $0 * $0 }
+        ]
+        var satisfyingIndices: [Int] = []
+        for (index, option) in question.options.enumerated() {
+            let function = try XCTUnwrap(functions[option])
+            XCTAssertEqual(function(0), 3, accuracy: 0.000_001)
+            // Independently estimate derivatives away from the initial point;
+            // matching y(0) alone does not distinguish these four choices.
+            let satisfiesEquation = [-1.0, -0.5, 0.5, 1.0].allSatisfy { x in
+                let step = 0.000_01
+                let derivative = (function(x + step) - function(x - step)) / (2 * step)
+                return abs(derivative - 2 * x * function(x)) < 0.000_001
+            }
+            if satisfiesEquation { satisfyingIndices.append(index) }
+        }
+        XCTAssertEqual(satisfyingIndices, [question.correctOptionIndex])
+    }
+
     func testResultsStayHiddenUntilExplicitSubmission() {
         var session = APTestSession(test: example)
         session.select(optionIndex: 1, forQuestionID: "one")

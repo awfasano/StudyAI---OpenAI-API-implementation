@@ -293,6 +293,30 @@ final class StudyAIUITests: XCTestCase {
         XCTAssertTrue((app.textViews["source.text"].value as? String)?.contains("New notes to keep.") == true)
     }
 
+    func testAIPermissionDeclinePreservesNotesAndAcceptanceContinuesLocalPreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-source-study", "--preview-ai-consent"]
+        app.launch()
+        let notes = app.textViews["source.text"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 15))
+        notes.tap()
+        notes.typeText("Water crosses cell membranes by osmosis.")
+        let keyboardDone = app.buttons["Done typing"].firstMatch
+        XCTAssertTrue(keyboardDone.waitForExistence(timeout: 5))
+        keyboardDone.tap()
+        tap(app.buttons["source.generate"], in: app)
+        XCTAssertTrue(app.buttons["aiConsent.decline"].waitForExistence(timeout: 5))
+        screenshot(app, name: "OpenAI permission before any content is sent")
+        tap(app.buttons["aiConsent.decline"], in: app)
+        XCTAssertTrue(app.staticTexts["source.error"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["source.error"].label.contains("Nothing was sent to OpenAI"))
+        XCTAssertEqual(notes.value as? String, "Water crosses cell membranes by osmosis.")
+        tap(app.buttons["source.generate"], in: app)
+        tap(app.buttons["aiConsent.allow"], in: app)
+        XCTAssertTrue(app.buttons["source.practice"].waitForExistence(timeout: 10))
+        screenshot(app, name: "Study set after consent with a local fixture client")
+    }
+
     func testSourceImportRequiresAuthenticationInNormalClient() {
         let app = XCUIApplication()
         app.launchArguments = ["--preview-study-shell"]
@@ -560,5 +584,46 @@ final class StudyAIUITests: XCTestCase {
         tap(app.buttons["practice.gotIt"], in: app)
         tap(app.buttons["practice.close"], in: app)
         XCTAssertTrue(app.buttons["trySample"].waitForExistence(timeout: 10))
+    }
+
+    func testPremiumDisclosuresAndLegalLinksRemainReachable() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-study-shell"]
+        app.launch()
+        tap(app.buttons["Explore Premium"], in: app)
+        let monthly = app.buttons["paywall.monthly"]
+        tap(monthly, in: app)
+        XCTAssertGreaterThanOrEqual(monthly.frame.height, 44)
+        XCTAssertLessThanOrEqual(monthly.frame.maxX, app.frame.maxX)
+        screenshot(app, name: "Premium plans at the system text size")
+        let renewal = app.staticTexts["paywall.renewal"]
+        XCTAssertTrue(renewal.waitForExistence(timeout: 5))
+        XCTAssertTrue(renewal.label.contains("automatically renews"))
+        XCTAssertTrue(renewal.label.contains("does not cancel"))
+        tap(app.buttons["paywall.privacy"], in: app)
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        screenshot(app, name: "Privacy policy from Premium")
+        tap(app.buttons["Close"].firstMatch, in: app)
+        tap(app.buttons["paywall.terms"], in: app)
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        screenshot(app, name: "Terms of Use from Premium")
+        tap(app.buttons["Close"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["paywall.restore"].exists)
+    }
+
+    func testLibraryAndPracticeRemainUsableInLandscape() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-progress-storage"]
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        tap(app.buttons["exploreAPLibrary"], in: app)
+        tap(app.buttons["library.ap-biology"], in: app)
+        screenshot(app, name: "AP Biology in landscape")
+        tap(app.buttons["library.practice"], in: app)
+        XCTAssertTrue(app.buttons["practice.card"].waitForExistence(timeout: 10))
+        tap(app.buttons["practice.card"], in: app)
+        tap(app.buttons["practice.gotIt"], in: app)
+        screenshot(app, name: "Flashcards in landscape")
     }
 }

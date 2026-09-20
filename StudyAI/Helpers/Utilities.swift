@@ -7,6 +7,7 @@
 
 import Foundation
 import UIKit
+import SwiftUI
 import CoreFoundation
 import FirebaseFunctions
 import FirebaseAuth
@@ -14,6 +15,164 @@ import FirebaseFirestore
 
 enum AIcademyRuntime {
     static var usesSwiftUIRoot = false
+}
+
+typealias StudyAIConsentAuthorization = @MainActor (String) async throws -> Void
+
+/// Permission belongs to the signed-in account and this disclosure version.
+/// Only an affirmative choice is retained; no study content is stored here.
+@MainActor final class StudyAIConsent {
+    static let shared = StudyAIConsent()
+    static let disclosureVersion = 1
+    private let defaults: UserDefaults
+    private let userID: () -> String?
+    private let prompt: @MainActor (String) async throws -> Bool
+    private var pending: (userID: String, id: UUID, task: Task<Bool, Error>)?
+
+    init(defaults: UserDefaults = .standard,
+         userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
+         prompt: (@MainActor (String) async throws -> Bool)? = nil) {
+        self.defaults = defaults
+        self.userID = userID
+        self.prompt = prompt ?? { expected in try await Self.presentPermission(userID: expected, currentUserID: userID) }
+    }
+
+    func authorize(userID expectedUserID: String) async throws {
+        try checkAccount(expectedUserID)
+        try Task.checkCancellation()
+        if defaults.integer(forKey: key(expectedUserID)) == Self.disclosureVersion { return }
+        let operation: (userID: String, id: UUID, task: Task<Bool, Error>)
+        if let pending {
+            guard pending.userID == expectedUserID else { throw StudyAIRequestError.accountChanged }
+            operation = pending
+        } else {
+            operation = (expectedUserID, UUID(), Task { try await prompt(expectedUserID) })
+            pending = operation
+        }
+        defer { if pending?.id == operation.id { pending = nil } }
+        let accepted = try await operation.task.value
+        try checkAccount(expectedUserID)
+        try Task.checkCancellation()
+        guard accepted else { throw StudyAIRequestError.aiPermissionDeclined }
+        defaults.set(Self.disclosureVersion, forKey: key(expectedUserID))
+    }
+
+    func erase(userID: String) { defaults.removeObject(forKey: key(userID)) }
+
+    private func checkAccount(_ expected: String) throws {
+        guard !expected.isEmpty, userID() == expected,
+              !AccountDeletionCoordinator.shared.isDeletionPending(userID: expected) else {
+            throw StudyAIRequestError.accountChanged
+        }
+    }
+
+    private func key(_ userID: String) -> String {
+        let account = SHA256.hash(data: Data(userID.utf8)).map { String(format: "%02x", $0) }.joined()
+        return "studyai.openAIConsent.\(account)"
+    }
+
+    private static func presentPermission(userID: String, currentUserID: @escaping () -> String?) async throws -> Bool {
+        // A legacy Generate confirmation can still be dismissing. Wait for its
+        // transition before presenting so consent cannot disappear underneath it.
+        var presenter: UIViewController?
+        for _ in 0..<20 {
+            guard currentUserID() == userID else { throw StudyAIRequestError.accountChanged }
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let root = scenes.first { $0.activationState == .foregroundActive }?.windows.first { $0.isKeyWindow }?.rootViewController
+            var top = root
+            while let presented = top?.presentedViewController { top = presented }
+            if let top, !(top is UIAlertController), !top.isBeingDismissed, !top.isBeingPresented, top.viewIfLoaded?.window != nil {
+                presenter = top
+                break
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        guard let presenter else { throw StudyAIRequestError.aiPermissionUnavailable }
+        return try await withCheckedThrowingContinuation { continuation in
+            let presentation = StudyAIConsentPresentation(continuation: continuation)
+            let controller = UIHostingController(rootView: StudyAIConsentView(decision: { presentation.decide($0) }))
+            controller.modalPresentationStyle = .formSheet
+            controller.isModalInPresentation = true
+            presentation.watch(controller: controller, expectedUserID: userID, currentUserID: currentUserID)
+            presenter.present(controller, animated: true) { presentation.didAppear = true }
+        }
+    }
+}
+
+private struct StudyAIConsentView: View {
+    let decision: (Bool) -> Void
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("AI permission").font(.system(.title, design: .rounded).weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Allow OpenAI to process your study content?").font(.headline)
+                Text("AIcademy sends the content you choose to use—including notes, photos, questions, chat history, and written answers—to OpenAI through our server to generate replies. Avoid including private information about other people.")
+                Text("Replies may quote your content. Our server privately caches replies for retries and queues them for deletion after one hour. OpenAI may retain API data for abuse monitoring, usually for up to 30 days, with legal and safety exceptions.")
+                Text("This permission applies to AI tools for this account on this device. You can reset it in account settings. Reading and practice remain available without allowing AI processing.")
+                Link("Privacy policy", destination: AppConfig.privacyPolicyURL).font(.headline)
+                    .frame(minHeight: 44).accessibilityIdentifier("aiConsent.privacy")
+            }.padding(24).frame(maxWidth: 650, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 10) {
+                Button("Allow") { decision(true) }.buttonStyle(AIcademyFilledButtonStyle())
+                    .accessibilityIdentifier("aiConsent.allow")
+                Button("Not now") { decision(false) }.buttonStyle(AIcademyOutlineButtonStyle())
+                    .accessibilityIdentifier("aiConsent.decline")
+            }.padding(20).frame(maxWidth: 650).frame(maxWidth: .infinity)
+                .background(Color.white).overlay(alignment: .top) { Divider() }
+        }
+        .foregroundColor(Color(uiColor: AIcademyTheme.ink))
+        .tint(Color(uiColor: AIcademyTheme.cyan))
+        .background(Color(uiColor: AIcademyTheme.softSurface))
+    }
+}
+
+/// Root replacement and programmatic dismissal do not invoke button actions.
+/// Resolve those cases too, so one interrupted prompt cannot block another account.
+@MainActor private final class StudyAIConsentPresentation {
+    private var continuation: CheckedContinuation<Bool, Error>?
+    private var monitor: Task<Void, Never>?
+    private weak var controller: UIViewController?
+    var didAppear = false
+    init(continuation: CheckedContinuation<Bool, Error>) { self.continuation = continuation }
+    func finish(_ result: Result<Bool, Error>) {
+        guard let continuation else { return }
+        self.continuation = nil
+        monitor?.cancel()
+        monitor = nil
+        continuation.resume(with: result)
+    }
+    func decide(_ accepted: Bool) {
+        guard continuation != nil else { return }
+        controller?.dismiss(animated: true)
+        finish(.success(accepted))
+    }
+    func watch(controller: UIViewController, expectedUserID: String, currentUserID: @escaping () -> String?) {
+        self.controller = controller
+        monitor = Task { @MainActor [weak controller] in
+            let started = Date()
+            while !Task.isCancelled, continuation != nil {
+                do { try await Task.sleep(nanoseconds: 200_000_000) } catch { return }
+                guard currentUserID() == expectedUserID,
+                      !AccountDeletionCoordinator.shared.isDeletionPending(userID: expectedUserID) else {
+                    controller?.dismiss(animated: false)
+                    finish(.failure(StudyAIRequestError.accountChanged))
+                    return
+                }
+                if didAppear && controller?.viewIfLoaded?.window == nil {
+                    finish(.success(false))
+                    return
+                }
+                if !didAppear && Date().timeIntervalSince(started) > 3 {
+                    controller?.dismiss(animated: false)
+                    finish(.failure(StudyAIRequestError.aiPermissionUnavailable))
+                    return
+                }
+            }
+        }
+    }
 }
 
 enum AIcademyTheme {

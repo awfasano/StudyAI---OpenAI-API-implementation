@@ -46,7 +46,7 @@ struct APStudyCourse: Identifiable, Equatable {
 /// This is a small starting collection, not a full syllabus or an exam simulator.
 /// Recheck the linked frameworks when extending or releasing the catalog.
 enum APStudyCatalog {
-    static let practiceNotice = "Original starter practice by AIcademy. Not official AP questions or a complete course. AIcademy is not affiliated with College Board."
+    static let practiceNotice = "Original starter practice by AIcademy. Not official AP questions or a complete course. AIcademy is not affiliated with or endorsed by College Board."
 
     static let courses: [APStudyCourse] = [biology, calculusAB, usHistory]
 
@@ -195,7 +195,7 @@ enum APStudyCatalog {
             )
         ],
         frameworkURL: URL(string: "https://apcentral.collegeboard.org/courses/ap-calculus-ab")!,
-        generatorContext: "Create original study material for AP Calculus AB. Stay within AB limits, derivatives, integrals, differential equations, and their applications; exclude BC-only series and advanced integration techniques. Show steps, units where relevant, theorem conditions, and justification. Do not present this as an official exam item or official scoring rubric."
+        generatorContext: "Create original study material for AP Calculus AB. Stay within AB limits, derivatives, integrals, differential equations, and their applications. Exclude BC-only topics, including Euler’s method, logistic differential-equation models, series, and advanced integration techniques. Show steps, units where relevant, theorem conditions, and justification. Do not present this as an official exam item or official scoring rubric."
     )
 
     static let usHistory = APStudyCourse(

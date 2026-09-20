@@ -142,7 +142,7 @@ test("cross-midnight completion never subtracts or consumes the following day's 
 
 test("App Check rollout is explicit and rejects ambiguous configuration", () => {
   const policy = require("./lib/app-check-policy");
-  assert.deepEqual(policy({}), {enforceAppCheck: false, maxInstances: 10, concurrency: 8}); assert.deepEqual(policy({STUDYAI_ENFORCE_APP_CHECK: "true"}), {enforceAppCheck: true, maxInstances: 10, concurrency: 8});
+  assert.deepEqual(policy({}), {enforceAppCheck: false, maxInstances: 10, concurrency: 8, cpu: 1, invoker: "public"}); assert.deepEqual(policy({STUDYAI_ENFORCE_APP_CHECK: "true"}), {enforceAppCheck: true, maxInstances: 10, concurrency: 8, cpu: 1, invoker: "public"});
   assert.throws(() => policy({STUDYAI_ENFORCE_APP_CHECK: "yes"}));
 });
 

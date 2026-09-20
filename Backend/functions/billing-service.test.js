@@ -14,6 +14,10 @@ function fixture(data = free, extraEnv = {}) {
   const service = createBilling({getDB: () => db, HttpsError, now: () => time, env, fetchImpl: async (url, options) => { calls.push({url, options}); return {status: 200, text: async () => JSON.stringify(data)}; }});
   return {db, service, calls, env, advance: (ms) => { time += ms; }};
 }
+function reviewEnv(until = clock + 86400000) {
+  return {STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS: "false", STUDYAI_SANDBOX_REVIEW_UIDS: "student",
+    STUDYAI_SANDBOX_REVIEW_UNTIL: new Date(until).toISOString()};
+}
 test("REST verifies authenticated account, ignores profile premium and caches only server response", async () => {
   const f = fixture(); assert.equal((await f.service.getEntitlement("student")).isPremium, false);
   await f.service.getEntitlement("student"); assert.equal(f.calls.length, 1); assert.match(f.calls[0].url, /subscribers\/student$/);
@@ -58,6 +62,112 @@ test("cached purchase status cannot hide an invalid entitlement allowlist", asyn
   await assert.rejects(f.service.getEntitlement("student"), (e) => e.code === "failed-precondition");
   assert.equal(f.calls.length, 1);
   assert.deepEqual(f.db.value("billingEntitlements/student"), cached);
+});
+test("sandbox review uses exact server-configured account identity and still verifies the purchase", async () => {
+  const f = fixture(paid({sandbox: true}), reviewEnv());
+  f.db.seed("users/Student", {sandboxReviewer: true, subscribed: true});
+  const reviewer = await f.service.getEntitlement("student");
+  assert.equal(reviewer.isPremium, true); assert.equal(reviewer.grantSource, "sandbox_review");
+  assert.equal((await f.service.getEntitlement("Student")).isPremium, false);
+  for (const data of [free, paid({sandbox: true, refunded: true}), paid({sandbox: true, expires: clock})]) {
+    assert.equal(f.service.parseSubscriber(data, clock, "student").isPremium, false);
+  }
+  const production = f.service.parseSubscriber(paid({expires: clock + 7 * 86400000}), clock, "Student");
+  assert.equal(production.isPremium, true); assert.equal(production.grantSource, "production");
+  assert.equal(production.validUntil, clock + 7 * 86400000);
+  assert.equal(f.service.parseSubscriber(paid({expires: clock + 7 * 86400000}), clock, "student").validUntil, clock + 7 * 86400000);
+});
+test("review expiry caps a lifetime sandbox grant and invalidates the unexpired cache at the boundary", async () => {
+  const f = fixture(paid({sandbox: true, expires: null}), reviewEnv(clock + 1000));
+  assert.equal((await f.service.getEntitlement("student")).validUntil, clock + 1000);
+  f.advance(999); assert.equal((await f.service.getEntitlement("student")).isPremium, true);
+  assert.equal(f.calls.length, 1);
+  f.advance(1); assert.equal((await f.service.getEntitlement("student")).isPremium, false);
+  assert.equal(f.calls.length, 2);
+});
+test("removing a reviewer or changing accepted entitlements invalidates cached Premium immediately", async () => {
+  const f = fixture(paid({sandbox: true}), reviewEnv());
+  assert.equal((await f.service.getEntitlement("student")).isPremium, true);
+  f.env.STUDYAI_SANDBOX_REVIEW_UIDS = "another-student";
+  assert.equal((await f.service.getEntitlement("student")).isPremium, false);
+  assert.equal(f.calls.length, 2);
+  f.env.STUDYAI_SANDBOX_REVIEW_UIDS = "student";
+  assert.equal((await f.service.getEntitlement("student")).isPremium, true);
+  f.env.REVENUECAT_ENTITLEMENT_IDS = "different_entitlement";
+  assert.equal((await f.service.getEntitlement("student")).isPremium, false);
+  assert.equal(f.calls.length, 4);
+});
+test("review policy rejects invalid accounts and missing, malformed or excessive expiry before provider access", async () => {
+  const invalid = [
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: "student,student"},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: "student/child"},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: "student other"},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: " , "},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: Array.from({length: 21}, (_, i) => `student${i}`).join(",")},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UNTIL: ""},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UNTIL: "tomorrow"},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UNTIL: "2026-09-31T12:00:00Z"},
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UNTIL: "2026-09-20T12:00:00+00:00"},
+    reviewEnv(clock + 90 * 86400000 + 1),
+    {...reviewEnv(), STUDYAI_SANDBOX_REVIEW_UIDS: ""},
+  ];
+  for (const env of invalid) {
+    const f = fixture(paid({sandbox: true}), env);
+    await assert.rejects(f.service.getEntitlement("student"), (e) => e.code === "failed-precondition");
+    assert.equal(f.calls.length, 0); assert.equal(f.db.value("billingRefreshUsage/student"), undefined);
+  }
+  const f = fixture(paid({sandbox: true}), {...reviewEnv(clock + 90 * 86400000),
+    STUDYAI_SANDBOX_REVIEW_UIDS: ["student", ...Array.from({length: 19}, (_, i) => `other${i}`)].join(",")});
+  assert.equal((await f.service.getEntitlement("student")).isPremium, true);
+});
+test("legacy unscoped billing caches cannot grant sandbox access", async () => {
+  const f = fixture(paid({sandbox: true}));
+  f.db.seed("billingEntitlements/student", {schemaVersion: 1, isPremium: true, validUntil: null,
+    verifiedAt: clock, verificationStartedAt: clock});
+  assert.equal((await f.service.getEntitlement("student")).isPremium, false);
+  assert.equal(f.calls.length, 1); assert.equal(f.db.value("billingEntitlements/student").schemaVersion, 2);
+});
+test("a review window expiring while REST is pending cannot publish a late Premium grant", async () => {
+  const f = fixture(), env = {...f.env, ...reviewEnv(clock + 1000)};
+  let time = clock, release, started;
+  const pendingResponse = new Promise((resolve) => { release = resolve; });
+  const requestStarted = new Promise((resolve) => { started = resolve; });
+  const service = createBilling({getDB: () => f.db, HttpsError, env, now: () => time,
+    fetchImpl: async () => { started(); await pendingResponse; return {status: 200, text: async () => JSON.stringify(paid({sandbox: true}))}; }});
+  const operation = service.getEntitlement("student");
+  await requestStarted; time += 1000; release();
+  assert.equal((await operation).isPremium, false);
+  assert.equal(f.db.value("billingEntitlements/student").isPremium, false);
+});
+test("a newer cache from a different policy cannot override the current request's sandbox restriction", async () => {
+  const f = fixture(), sandbox = paid({sandbox: true});
+  const incompatible = fixture(sandbox, reviewEnv()).service.parseSubscriber(sandbox, clock + 1, "student");
+  const service = createBilling({getDB: () => f.db, HttpsError, env: f.env, now: () => clock,
+    fetchImpl: async () => {
+      f.db.seed("billingEntitlements/student", incompatible);
+      return {status: 200, text: async () => JSON.stringify(sandbox)};
+    }});
+  await assert.rejects(service.getEntitlement("student"), (e) => e.code === "aborted");
+  assert.deepEqual(f.db.value("billingEntitlements/student"), incompatible);
+});
+test("a newer compatible verification preserves revocation when an older paid response arrives last", async () => {
+  const f = fixture(), revoked = f.service.parseSubscriber(free, clock + 1, "student");
+  const service = createBilling({getDB: () => f.db, HttpsError, env: f.env, now: () => clock,
+    fetchImpl: async () => {
+      f.db.seed("billingEntitlements/student", revoked);
+      return {status: 200, text: async () => JSON.stringify(paid())};
+    }});
+  assert.equal((await service.getEntitlement("student")).isPremium, false);
+  assert.deepEqual(f.db.value("billingEntitlements/student"), revoked);
+});
+test("transfer webhook evaluates sandbox eligibility independently for every existing account", async () => {
+  const f = fixture(paid({sandbox: true}), reviewEnv()); f.db.seed("users/other-student", {});
+  const raw = Buffer.from(JSON.stringify({event: {id: "review-transfer", type: "TRANSFER",
+    transferred_from: ["student"], transferred_to: ["other-student"]}}));
+  await f.service.processWebhook(raw, {authorization: f.env.REVENUECAT_WEBHOOK_AUTH});
+  assert.equal(f.db.value("billingEntitlements/student").isPremium, true);
+  assert.equal(f.db.value("billingEntitlements/other-student").isPremium, false);
+  assert.equal(f.calls.length, 2);
 });
 test("malformed dates/entitlements and missing secret never guess purchase status", async () => {
   const f = fixture(); const missing = paid(); delete missing.subscriber.entitlements.premium.expires_date;

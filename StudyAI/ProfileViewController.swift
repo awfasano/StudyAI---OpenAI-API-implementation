@@ -24,7 +24,8 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             "Change Password",
             "Delete Account",
             planSummary,
-            "Support: anthony@aicademy.us"
+            "Support: anthony@aicademy.us",
+            "Reset AI permission"
         ]]
     }
     
@@ -79,6 +80,7 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         cell.contentView.layer.masksToBounds = true
         cell.isUserInteractionEnabled = true
         cell.accessoryType = .none
+        cell.accessibilityIdentifier = indexPath.row == 8 ? "account.resetAIPermission" : nil
         
         if indexPath.row == 6 {
             let setting = planSummary
@@ -248,6 +250,9 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             case 5:
                 
                 promptForAnswerWithPassword(fieldUpdating: "Password", field: "password", type: "delete", title: "Enter Email and Password to Delete your Account")
+
+            case 8:
+                resetAIPermission()
                 
             default:
                 break
@@ -262,6 +267,19 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
         indicator.alert.title = title
         indicator.showIndicator()
         return indicator
+    }
+
+    private func resetAIPermission() {
+        guard !isProfileOperationInProgress, let userID = Auth.auth().currentUser?.uid else { return }
+        let alert = UIAlertController(title: "Reset AI permission?",
+            message: "AIcademy will ask before sending any more study content to OpenAI. This does not erase saved study material or content already sent; the privacy policy explains its retention.",
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Reset permission", style: .default) { _ in
+            guard Auth.auth().currentUser?.uid == userID else { return }
+            StudyAIConsent.shared.erase(userID: userID)
+        })
+        present(alert, animated: true)
     }
 
     private func finishProfileOperation(_ indicator: Indicator, userID: String, allowSignedOut: Bool = false, completion: (() -> Void)? = nil) {
@@ -901,7 +919,8 @@ final class AccountDeletionCoordinator: ObservableObject {
             { try StudyProgressStore.shared.eraseLocalAccountData(userID: $0) },
             { try FreeResponseDiskHistory().erase(userID: $0) },
             { try SourceEvidenceVault.shared.erase(userID: $0) },
-            { try StudyAIRequestRegistry.shared.erase(userID: $0) }
+            { try StudyAIRequestRegistry.shared.erase(userID: $0) },
+            { StudyAIConsent.shared.erase(userID: $0) }
         ]
         for erase in erasers {
             do { try erase(userID) }

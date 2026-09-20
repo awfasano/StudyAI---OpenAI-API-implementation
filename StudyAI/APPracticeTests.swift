@@ -255,7 +255,7 @@ enum APPracticeTestCatalog {
         ),
         APPracticeTest(
             id: "ap-calculus-ab-integrals-check", title: "Integrals & models", courseID: "ap-calculus-ab",
-            summary: "Interpret accumulated change, approximate solutions, and set up volume.",
+            summary: "Interpret accumulated change, reason about differential equations, and set up volume.",
             questions: [
                 APTestQuestion(
                     id: "ap-calculus-ab-test-trapezoids", unitNumber: 6,
@@ -270,16 +270,21 @@ enum APPracticeTestCatalog {
                     explanation: "Displacement is the signed integral of velocity: [t² − 4t] from 0 to 3 = 9 − 12 = −3 meters. Total distance would instead integrate |v(t)| and equals 5 meters."
                 ),
                 APTestQuestion(
-                    id: "ap-calculus-ab-test-euler-steps", unitNumber: 7,
-                    prompt: "Use Euler’s method with two steps of size 0.5 to estimate y(1) for dy/dx = x − y and y(0) = 1. What is the estimate?",
-                    options: ["0", "0.25", "1", "0.5"], correctOptionIndex: 3,
-                    explanation: "At (0, 1), the slope is −1, giving y(0.5) ≈ 1 + 0.5(−1) = 0.5. At the estimated point (0.5, 0.5), the slope is zero, so the second step leaves the estimate at y(1) ≈ 0.5."
+                    id: "ap-calculus-ab-test-slope-field", unitNumber: 7,
+                    prompt: "A slope field represents dy/dx = x − y. Which statement describes both its horizontal segments and the solution through (0, 1)?",
+                    options: [
+                        "Segments are horizontal along y = x, and the solution is increasing at (0, 1).",
+                        "Segments are horizontal along y = −x, and the solution is decreasing at (0, 1).",
+                        "Every segment in the field has slope −1.",
+                        "Segments are horizontal along y = x, and the solution is decreasing at (0, 1)."
+                    ], correctOptionIndex: 3,
+                    explanation: "A horizontal segment has slope zero, so x − y = 0 gives y = x. At (0, 1), dy/dx = 0 − 1 = −1, so that solution is decreasing there. The slope depends on both coordinates and is not −1 everywhere."
                 ),
                 APTestQuestion(
-                    id: "ap-calculus-ab-test-logistic-growth", unitNumber: 7,
-                    prompt: "A population follows dP/dt = 0.2P(1 − P/500). For 0 < P < 500, at which population size is the growth rate greatest?",
-                    options: ["100", "500", "250", "0"], correctOptionIndex: 2,
-                    explanation: "The rate as a function of P is a downward-opening quadratic, 0.2P − 0.0004P². Its derivative with respect to P is 0.2 − 0.0008P, which is zero at P = 250. The rate is greatest at half the carrying capacity in this logistic model."
+                    id: "ap-calculus-ab-test-particular-solution", unitNumber: 7,
+                    prompt: "Which function satisfies both dy/dx = 2xy and the initial condition y(0) = 3?",
+                    options: ["y = 3e^(2x)", "y = e^(x²) + 2", "y = 3e^(x²)", "y = 3 + x²"], correctOptionIndex: 2,
+                    explanation: "Separating variables gives dy/y = 2x dx, so the positive solution has the form y = Ce^(x²). The initial condition gives C = 3. Its derivative is 6xe^(x²), which equals 2xy. Each distractor has the stated initial value but fails the differential equation in general."
                 ),
                 APTestQuestion(
                     id: "ap-calculus-ab-test-square-sections", unitNumber: 8,

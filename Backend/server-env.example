@@ -1,11 +1,19 @@
-# Nonsecret Functions environment values. Copy to .env.<STAGING_PROJECT_ID>
-# only after choosing and verifying a separate staging Firebase project.
+# Nonsecret Functions environment values. Copy to .env.<PROJECT_ID>
+# only after choosing and verifying the authorized Firebase project.
 STUDYAI_ENFORCE_APP_CHECK=false
 REVENUECAT_ENTITLEMENT_IDS=premium,Premium,pro,Pro
 STUDYAI_FREE_DAILY_TOKENS=100000
 STUDYAI_PREMIUM_DAILY_TOKENS=1000000
 # Set true only in isolated staging with sandbox RevenueCat purchases.
 STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS=false
+# Optional designated App Review/test Firebase UIDs (maximum 20, no duplicates).
+# Accepts real RevenueCat sandbox purchases only for these authenticated accounts.
+# Keep both unset to disable. A list requires a strict UTC ISO expiry, no more
+# than 90 days ahead; after expiry sandbox access ends even for cached grants.
+# STUDYAI_SANDBOX_REVIEW_UIDS=REVIEW_FIREBASE_UID
+# STUDYAI_SANDBOX_REVIEW_UNTIL=YYYY-MM-DDTHH:MM:SSZ
+# Redeploy every billing reader when changing policy: five V2 AI functions,
+# getStudyAccess, syncStudyBilling, and revenueCatWebhook if deployed.
 
 # Provision separately in Firebase Secret Manager; NEVER put values here:
 # OPENAI_API_KEY

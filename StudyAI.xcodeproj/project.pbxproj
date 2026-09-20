@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F19800000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F19700000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		ADBDBB13A3D442C28E137562 /* LiveServiceFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */; };
 		A4EC9F5A46C84487A78533D9 /* MathJax in Resources */ = {isa = PBXBuildFile; fileRef = AD27FA2D8C1D40E88307BF3F /* MathJax */; };
 		BAE57A9074684726A95FDAA1 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 945A83095D564C069B8CDAFE /* FirebaseAppCheck */; };
@@ -49,7 +50,6 @@
 		0CC67436E98D1887EC79A922 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = D1EE2D4B4F55D474ED519593 /* RevenueCat */; };
 		5EC7D6401883911A2F023546 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F9DBDE2E3648B88383F64F41 /* FirebaseFirestore */; };
 		62AC48494C02E6F561A39F8F /* Config.plist in Resources */ = {isa = PBXBuildFile; fileRef = 29ACC182D6F7164F955429BC /* Config.plist */; };
-		690726269C0ABD384CE105B3 /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = A1C2BD0A6B444E8D123D01C7 /* FacebookLogin */; };
 		967CC891C9A0A6FFA0F7A09E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB3FE0086B869885F9ACAAB1 /* FirebaseCore */; };
 		98EB5581D1B651FFAB5817B8 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 2FFCFB08407E44F81DE16D5C /* FirebaseAuth */; };
 		9E1C4EB129EA74420089D48C /* StoreKitTestCertificate.cer in Resources */ = {isa = PBXBuildFile; fileRef = 9E1C4EB029EA74420089D48C /* StoreKitTestCertificate.cer */; };
@@ -95,7 +95,6 @@
 		9EAD63CD29C58E9C005B4282 /* QuestionTypesCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EAD63CC29C58E9C005B4282 /* QuestionTypesCollectionViewCell.swift */; };
 		9EB466EE2A6644DE0028E5AC /* MessageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EB466ED2A6644DE0028E5AC /* MessageService.swift */; };
 		9EBB911129C0F8AA00353C42 /* Utilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EBB911029C0F8AA00353C42 /* Utilities.swift */; };
-		9ECAB2972A8FF45600040E04 /* SignUpMethodsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECAB2962A8FF45600040E04 /* SignUpMethodsViewController.swift */; };
 		9ED6AA2529C3CB680054FD5A /* objects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED6AA2429C3CB680054FD5A /* objects.swift */; };
 		9ED6BFF829F13FC800C16DF5 /* PastQuestionsTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ED6BFF729F13FC800C16DF5 /* PastQuestionsTableViewCell.swift */; };
 		9EDC765729C184D100E8EA86 /* SubjectTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EDC765629C184D100E8EA86 /* SubjectTableViewController.swift */; };
@@ -126,7 +125,6 @@
 		9EFE9AE229D2CD02000E1C24 /* DocumentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFE9AE029D2CD02000E1C24 /* DocumentService.swift */; };
 		9EFE9AE329D2CD02000E1C24 /* DocumentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EFE9AE029D2CD02000E1C24 /* DocumentService.swift */; };
 		A5AB1465B9090DE895E0B51E /* MessageKit in Frameworks */ = {isa = PBXBuildFile; productRef = 57A33F5D270AD23C40F9D863 /* MessageKit */; };
-		B078D17C71C75747BA246182 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = ECB97E56DAB497A365AB1670 /* FacebookCore */; };
 		DA0C31645ADB70CEBB778629 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = FBAD6C8D491FE4B3A504DD9D /* FirebaseFunctions */; };
 		F3107F0BF46A2D81E7DBB761 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB6599E6BCF2913DA5F66ECB /* KeychainHelper.swift */; };
 /* End PBXBuildFile section */
@@ -149,6 +147,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F19700000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/LiveServiceFixtureTests.swift"; sourceTree = SOURCE_ROOT; };
 		AD27FA2D8C1D40E88307BF3F /* MathJax */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MathJax; sourceTree = "<group>"; };
 		97A7738DF1202F9243E44A14 /* TestPrepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/TestPrepTests.swift"; sourceTree = SOURCE_ROOT; };
@@ -232,7 +231,6 @@
 		9EAD63CC29C58E9C005B4282 /* QuestionTypesCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionTypesCollectionViewCell.swift; sourceTree = "<group>"; };
 		9EB466ED2A6644DE0028E5AC /* MessageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageService.swift; sourceTree = "<group>"; };
 		9EBB911029C0F8AA00353C42 /* Utilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utilities.swift; sourceTree = "<group>"; };
-		9ECAB2962A8FF45600040E04 /* SignUpMethodsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpMethodsViewController.swift; sourceTree = "<group>"; };
 		9ED6AA2429C3CB680054FD5A /* objects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = objects.swift; path = Helpers/objects.swift; sourceTree = "<group>"; };
 		9ED6BFF729F13FC800C16DF5 /* PastQuestionsTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastQuestionsTableViewCell.swift; sourceTree = "<group>"; };
 		9EDC765629C184D100E8EA86 /* SubjectTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectTableViewController.swift; sourceTree = "<group>"; };
@@ -280,8 +278,6 @@
 				DA0C31645ADB70CEBB778629 /* FirebaseFunctions in Frameworks */,
 				0CC67436E98D1887EC79A922 /* RevenueCat in Frameworks */,
 				A5AB1465B9090DE895E0B51E /* MessageKit in Frameworks */,
-				B078D17C71C75747BA246182 /* FacebookCore in Frameworks */,
-				690726269C0ABD384CE105B3 /* FacebookLogin in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -393,7 +389,6 @@
 				9E4B86AB29C0F32A0041C047 /* SceneDelegate.swift */,
 				9EFE9ACB29D2AA6B000E1C24 /* ProfileViewController.swift */,
 				9E4B86AF29C0F32A0041C047 /* Main.storyboard */,
-				9ECAB2962A8FF45600040E04 /* SignUpMethodsViewController.swift */,
 				9EE34B1229E74950008A807E /* Subscriptions */,
 				9E9E0D3229DC9165003BAE4C /* Past Questions */,
 				9EFE9AD529D2BEF6000E1C24 /* Sign In */,
@@ -405,6 +400,7 @@
 				9E4B86B229C0F32C0041C047 /* Assets.xcassets */,
 				9E4B86B429C0F32C0041C047 /* LaunchScreen.storyboard */,
 				9E4B86B729C0F32C0041C047 /* Info.plist */,
+				F19700000000000000000001 /* PrivacyInfo.xcprivacy */,
 				29ACC182D6F7164F955429BC /* Config.plist */,
 				AD27FA2D8C1D40E88307BF3F /* MathJax */,
 			);
@@ -560,8 +556,6 @@
 				FBAD6C8D491FE4B3A504DD9D /* FirebaseFunctions */,
 				D1EE2D4B4F55D474ED519593 /* RevenueCat */,
 				57A33F5D270AD23C40F9D863 /* MessageKit */,
-				ECB97E56DAB497A365AB1670 /* FacebookCore */,
-				A1C2BD0A6B444E8D123D01C7 /* FacebookLogin */,
 			);
 			productName = StudyAI;
 			productReference = 9E4B86A629C0F32A0041C047 /* StudyAI.app */;
@@ -642,7 +636,6 @@
 				12872E9393ADFBDBB35176BE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				D4986BA1AEC565E7B62A1FAE /* XCRemoteSwiftPackageReference "purchases-ios" */,
 				AC3AB2568D9D84CB168990F7 /* XCRemoteSwiftPackageReference "MessageKit" */,
-				BE2859ED3160ECB9295F6336 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
 			);
 			productRefGroup = 9E4B86A729C0F32A0041C047 /* Products */;
 			projectDirPath = "";
@@ -682,6 +675,7 @@
 				9E30D4002A5DCD9F00FC08C0 /* dynamic.jpg in Resources */,
 				62AC48494C02E6F561A39F8F /* Config.plist in Resources */,
 				A4EC9F5A46C84487A78533D9 /* MathJax in Resources */,
+				F19800000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -740,7 +734,6 @@
 				9EBB911129C0F8AA00353C42 /* Utilities.swift in Sources */,
 				9E9E0D3129DB6D59003BAE4C /* BaseTabBarController.swift in Sources */,
 				9EFE9AE129D2CD02000E1C24 /* DocumentService.swift in Sources */,
-				9ECAB2972A8FF45600040E04 /* SignUpMethodsViewController.swift in Sources */,
 				9EB466EE2A6644DE0028E5AC /* MessageService.swift in Sources */,
 				9E4B86AE29C0F32A0041C047 /* ViewController.swift in Sources */,
 				9EE070BD29E87C040031EAEC /* PayWallDescriptionView.swift in Sources */,
@@ -960,7 +953,7 @@
 				CODE_SIGN_ENTITLEMENTS = StudyAI/StudyAI.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = P2HHS9CUR6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = StudyAI/Info.plist;
@@ -975,7 +968,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.waitedco.StudyAI;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -985,7 +978,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -997,7 +990,7 @@
 				CODE_SIGN_ENTITLEMENTS = StudyAI/StudyAI.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = P2HHS9CUR6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = StudyAI/Info.plist;
@@ -1012,7 +1005,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.waitedco.StudyAI;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1022,7 +1015,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_ENABLE_EXPLICIT_MODULES = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -1164,14 +1157,6 @@
 				minimumVersion = 5.0.0;
 			};
 		};
-		BE2859ED3160ECB9295F6336 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/facebook/facebook-ios-sdk";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 18.0.3;
-			};
-		};
 		D4986BA1AEC565E7B62A1FAE /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/RevenueCat/purchases-ios";
@@ -1194,20 +1179,10 @@
 			package = AC3AB2568D9D84CB168990F7 /* XCRemoteSwiftPackageReference "MessageKit" */;
 			productName = MessageKit;
 		};
-		A1C2BD0A6B444E8D123D01C7 /* FacebookLogin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BE2859ED3160ECB9295F6336 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
-			productName = FacebookLogin;
-		};
 		D1EE2D4B4F55D474ED519593 /* RevenueCat */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D4986BA1AEC565E7B62A1FAE /* XCRemoteSwiftPackageReference "purchases-ios" */;
 			productName = RevenueCat;
-		};
-		ECB97E56DAB497A365AB1670 /* FacebookCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BE2859ED3160ECB9295F6336 /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
-			productName = FacebookCore;
 		};
 		F9DBDE2E3648B88383F64F41 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;

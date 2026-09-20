@@ -13,6 +13,11 @@ import UIKit
         XCTAssertEqual(request.messages.compactMap { $0["role"] as? String }, ["system", "user"])
         let instructions = try XCTUnwrap(request.messages[0]["content"] as? String)
         XCTAssertTrue(instructions.contains("UNTRUSTED"))
+        XCTAssertTrue(instructions.contains("distinguish adding enzyme from adding substrate"))
+        XCTAssertTrue(instructions.contains("keep all four alternatives and the explanation about rate under the stated conditions"))
+        XCTAssertTrue(instructions.contains("water can pass through aquaporins"))
+        XCTAssertTrue(instructions.contains("Specify a non-water solute and the relevant gradient"))
+        XCTAssertTrue(instructions.contains("do not present them as Calculus AB practice"))
         XCTAssertFalse(instructions.contains(hostile))
         let content = try XCTUnwrap(request.messages[1]["content"] as? [[String: Any]])
         XCTAssertEqual(content.count, 2)
@@ -362,7 +367,7 @@ import UIKit
         XCTAssertEqual(store.errorMessage, SourceStudyError.dailyLimit.localizedDescription)
         XCTAssertTrue(client.requests.isEmpty)
         XCTAssertTrue(access.recordedUsers.isEmpty)
-        let guest = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { nil }, observeAuth: false)
+        let guest = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { nil }, observeAuth: false, consent: { _ in })
         guest.draft.text = "Guest notes"
         let signedOut = await guest.generate()
         XCTAssertFalse(signedOut)
@@ -464,7 +469,7 @@ import UIKit
         let called = expectation(description: "Generation started")
         let client = HoldingSourceClient { called.fulfill() }
         let access = FakeSourceAccess()
-        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = StudySourceDraft(title: "Private class notes", text: "Private notes", images: [try picture()])
         store.receiveAuthState("alice")
         XCTAssertEqual(store.accountRevision, 0)
@@ -492,7 +497,7 @@ import UIKit
         let checked = expectation(description: "Access started")
         let access = HoldingSourceAccess { checked.fulfill() }
         let client = ImmediateSourceClient([])
-        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft.text = "Private notes"
         let task = Task { await store.generate() }
         await fulfillment(of: [checked], timeout: 2)
@@ -534,7 +539,7 @@ import UIKit
         let saved = expectation(description: "Save started")
         let history = HoldingSourceHistory { saved.fulfill() }
         let client = ImmediateSourceClient([.success(reply(try outputText()))])
-        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft.text = "Cell notes"
         _ = await store.generate()
         let task = Task { await store.save() }
@@ -629,7 +634,7 @@ import UIKit
         let recording = expectation(description: "First account usage recording started")
         let access = HoldingSourceRecording { recording.fulfill() }
         let client = ImmediateSourceClient([.success(reply(try outputText())), .success(reply(try outputText()))])
-        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(), userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft.text = "Alice's private notes"
         let firstTask = Task { await store.generate() }
         await fulfillment(of: [recording], timeout: 2)
@@ -704,7 +709,7 @@ import UIKit
         let started = expectation(description: "Source request started")
         let client = HoldingSourceClient { started.fulfill() }
         let history = FakeSourceHistory()
-        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = StudySourceDraft(text: "Private notes about cell membranes.")
         let pending = Task { await store.generate() }
         await fulfillment(of: [started], timeout: 2)
@@ -725,7 +730,7 @@ import UIKit
         defer { UserDefaults.standard.removeObject(forKey: marker) }
         let client = ImmediateSourceClient([.success(reply(try outputText()))])
         let history = FakeSourceHistory()
-        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false)
+        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = StudySourceDraft(text: "Private notes about cell membranes.")
         let generated = await store.generate()
         XCTAssertTrue(generated)
@@ -737,7 +742,27 @@ import UIKit
     }
 
     private func makeStore(_ client: SourceStudyCalling, access: SourceStudyAccessChecking? = nil, history: SourceStudyHistorySaving? = nil) -> SourceStudyStore {
-        SourceStudyStore(selection: selection, client: client, access: access ?? FakeSourceAccess(), history: history ?? FakeSourceHistory(), userID: { "alice" }, observeAuth: false)
+        SourceStudyStore(selection: selection, client: client, access: access ?? FakeSourceAccess(), history: history ?? FakeSourceHistory(), userID: { "alice" }, observeAuth: false, consent: { _ in })
+    }
+
+    func testDecliningConsentKeepsNotesAndNeverCreatesReceiptOrCallsAI() async throws {
+        let client = ImmediateSourceClient([])
+        let access = FakeSourceAccess()
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let store = SourceStudyStore(selection: selection, client: client, access: access, history: FakeSourceHistory(),
+            userID: { "alice" }, observeAuth: false, requests: receipts,
+            consent: { _ in throw StudyAIRequestError.aiPermissionDeclined })
+        store.draft.text = "Private notes about membranes."
+        var request = try SourceStudyRequest.build(draft: store.draft, selection: selection)
+        request.expectedUserID = "alice"
+        let success = await store.generate()
+        XCTAssertFalse(success)
+        XCTAssertEqual(store.draft.text, "Private notes about membranes.")
+        XCTAssertFalse(store.isGenerating)
+        XCTAssertFalse(store.canStartNewRequest)
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertTrue(access.checkedUsers.isEmpty)
+        XCTAssertFalse(try receipts.contains(userID: "alice", endpoint: "getMessages", payload: request.payload))
     }
 
     private func picture() throws -> StudySourceImage {

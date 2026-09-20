@@ -9,14 +9,17 @@ service cloud.firestore {
 
     function safeInitialAccount() {
       let data = request.resource.data;
+      let subscribed = data.get('subscribed', false);
       return !data.keys().hasAny(['tokensUsed', 'tokenBudget', 'lastRequest'])
           && data.get('tokensRemaining', 0) == 0
           && data.get('tokensMonthly', 0) == 0
-          && data.get('subscribed', false) == false
+          // The recovered app writes integer 0 for a new free account.
+          && (subscribed == false || (subscribed is int && subscribed == 0))
           && data.get('subscriptionStatus', 'free') == 'free'
           && data.get('plan', 'free') == 'free'
           && data.get('stripeID', '') == ''
-          && data.get('receivedTokens', true) == true;
+          // Older signup writes false; this flag grants no server allowance.
+          && (data.get('receivedTokens', true) is bool);
     }
 
     // Only the server can grant entitlements or change enforced AI accounting.

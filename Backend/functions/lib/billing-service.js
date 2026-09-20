@@ -1,6 +1,7 @@
 "use strict";
 const {createHash, createHmac, timingSafeEqual} = require("node:crypto");
 const CACHE_MS = 120000;
+const MAX_REVIEW_WINDOW_MS = 90 * 86400000;
 const hash = (text) => createHash("sha256").update(text).digest("hex");
 const validUID = (uid) => typeof uid === "string" && uid.length > 0 && uid.length <= 128 && !uid.includes("/");
 
@@ -15,13 +16,42 @@ module.exports = function billingService({getDB, HttpsError, fetchImpl = fetch, 
     return allowed;
   }
 
-  function parseSubscriber(data, startedAt) {
+  function verificationPolicy(uid) {
     const allowed = entitlementIDs();
+    const configured = env.STUDYAI_SANDBOX_REVIEW_UIDS ?? "";
+    const expiry = env.STUDYAI_SANDBOX_REVIEW_UNTIL ?? "";
+    if (typeof configured !== "string" || typeof expiry !== "string") fail("failed-precondition", "Server sandbox review configuration is invalid.");
+    const reviewers = configured ? configured.split(",").map((id) => id.trim()) : [];
+    if (reviewers.length > 20 || reviewers.some((id) => !validUID(id) || /\s/.test(id)) ||
+        new Set(reviewers).size !== reviewers.length) fail("failed-precondition", "Server sandbox review accounts are invalid.");
+    let reviewUntil = null;
+    if (reviewers.length || expiry) {
+      reviewUntil = Date.parse(expiry);
+      if (!reviewers.length || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(expiry) ||
+          !Number.isFinite(reviewUntil) || new Date(reviewUntil).toISOString().replace(".000Z", "Z") !== expiry.replace(".000Z", "Z") ||
+          reviewUntil > now() + MAX_REVIEW_WINDOW_MS) fail("failed-precondition", "Server sandbox review expiry must be a valid UTC date no more than 90 days ahead.");
+    }
+    const mode = env.STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS === "true" ? "staging" :
+      reviewers.includes(uid) && reviewUntil > now() ? "review" : "none";
+    const sandboxUntil = mode === "review" ? reviewUntil : null;
+    return {allowed, mode, sandboxUntil,
+      fingerprint: hash(JSON.stringify({entitlements: [...new Set(allowed)].sort(), mode, sandboxUntil}))};
+  }
+
+  function usableCache(value, policy) {
+    return value?.schemaVersion === 2 && value.verificationPolicy === policy.fingerprint &&
+      typeof value.isPremium === "boolean" && Number.isFinite(value.verifiedAt) &&
+      value.verifiedAt <= now() && now() - value.verifiedAt < CACHE_MS &&
+      (value.validUntil === null || value.validUntil > now());
+  }
+
+  function parseSubscriber(data, startedAt, uid) {
+    const policy = verificationPolicy(uid);
     const subscriber = data?.subscriber;
     if (!subscriber || !subscriber.entitlements || typeof subscriber.entitlements !== "object" || Array.isArray(subscriber.entitlements)) fail("unavailable", "Purchase verification returned an invalid response. Try again.");
     const parseDate = (value) => value == null ? null : Date.parse(value);
-    let isPremium = false, validUntil = null;
-    for (const name of allowed) {
+    let isPremium = false, validUntil = null, grantSource = "none";
+    for (const name of policy.allowed) {
       const item = subscriber.entitlements[name];
       if (!item) continue;
       if (typeof item !== "object" || typeof item.product_identifier !== "string" || !Object.hasOwn(item, "expires_date")) fail("unavailable", "Purchase verification returned invalid entitlement data.");
@@ -31,22 +61,28 @@ module.exports = function billingService({getDB, HttpsError, fetchImpl = fetch, 
       if (end !== null && end <= now()) continue;
       const subscription = subscriber.subscriptions?.[item.product_identifier];
       const purchases = subscription ? [subscription] : subscriber.non_subscriptions?.[item.product_identifier];
-      if (!Array.isArray(purchases) || !purchases.some((purchase) => purchase && !purchase.refunded_at &&
-          (purchase.is_sandbox === false || (purchase.is_sandbox === true && env.STUDYAI_ALLOW_SANDBOX_ENTITLEMENTS === "true")))) continue;
+      if (!Array.isArray(purchases)) continue;
+      const production = purchases.some((purchase) => purchase && !purchase.refunded_at && purchase.is_sandbox === false);
+      const sandbox = policy.mode !== "none" && purchases.some((purchase) => purchase && !purchase.refunded_at && purchase.is_sandbox === true);
+      if (!production && !sandbox) continue;
+      const grantEnd = !production && policy.sandboxUntil !== null ? Math.min(end ?? Infinity, policy.sandboxUntil) : end;
+      if (grantEnd !== null && grantEnd <= now()) continue;
+      validUntil = !isPremium ? grantEnd : validUntil === null || grantEnd === null ? null : Math.max(validUntil, grantEnd);
       isPremium = true;
-      validUntil = end === null || validUntil === null ? end : Math.max(validUntil, end);
-      if (end === null) break;
+      if (production) grantSource = "production";
+      else if (grantSource !== "production") grantSource = `sandbox_${policy.mode}`;
+      if (validUntil === null && grantSource === "production") break;
     }
-    return {schemaVersion: 1, isPremium, validUntil, verifiedAt: now(), verificationStartedAt: startedAt};
+    return {schemaVersion: 2, isPremium, validUntil, grantSource, verificationPolicy: policy.fingerprint,
+      verifiedAt: now(), verificationStartedAt: startedAt};
   }
 
   async function getEntitlement(uid, {force = false, webhook = false} = {}) {
     await checkAccount(uid, null, true);
-    entitlementIDs();
+    const policy = verificationPolicy(uid);
     const db = getDB(), ref = db.collection("billingEntitlements").doc(uid);
     const previous = (await ref.get()).data();
-    if (!force && previous?.schemaVersion === 1 && typeof previous.isPremium === "boolean" &&
-        Number.isFinite(previous.verifiedAt) && previous.verifiedAt <= now() && now() - previous.verifiedAt < CACHE_MS && (previous.validUntil === null || previous.validUntil > now())) return previous;
+    if (!force && usableCache(previous, policy)) return previous;
     if (!webhook) {
       const rateRef = db.collection("billingRefreshUsage").doc(uid);
       await db.runTransaction(async (tx) => {
@@ -73,11 +109,15 @@ module.exports = function billingService({getDB, HttpsError, fetchImpl = fetch, 
       if (error instanceof HttpsError) throw error;
       fail("unavailable", "Purchase access could not be verified. Check your connection and try again.");
     }
-    const verified = parseSubscriber(data, startedAt);
     return db.runTransaction(async (tx) => {
       await checkAccount(uid, tx, true);
       const current = (await tx.get(ref)).data();
-      if (current?.verificationStartedAt > startedAt) return current;
+      // Re-evaluate review expiry after the provider call and transaction reads.
+      const verified = parseSubscriber(data, startedAt, uid);
+      if (current?.verificationStartedAt > startedAt) {
+        if (usableCache(current, verificationPolicy(uid))) return current;
+        fail("aborted", "Purchase verification changed. Please try again.");
+      }
       tx.set(ref, verified);
       return verified;
     });

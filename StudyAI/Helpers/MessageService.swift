@@ -11,9 +11,13 @@ final class _MessageService {
     private let userID: () -> String?
     private let call: Callable
     private let requests: StudyAIRequestRegistry
+    private let consent: StudyAIConsentAuthorization
 
-    init(userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, call: Callable? = nil, requests: StudyAIRequestRegistry? = nil) {
+    init(userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
+         consent: @escaping StudyAIConsentAuthorization = { try await StudyAIConsent.shared.authorize(userID: $0) },
+         call: Callable? = nil, requests: StudyAIRequestRegistry? = nil) {
         self.userID = userID
+        self.consent = consent
         self.requests = requests ?? (call == nil ? .shared : StudyAIRequestRegistry(memoryOnly: true))
         self.call = call ?? { endpoint, data, completion in
             let callable = Functions.functions().httpsCallable(StudyAICallableNames.serverName(for: endpoint))
@@ -29,8 +33,7 @@ final class _MessageService {
     func startNewRequest(endpoint: String, data: [String: Any]) throws {
         guard let uid = userID(), !uid.isEmpty else { throw StudyAIRequestError.signInRequired }
         var payload = data; payload["expectedUserID"] = uid
-        let ticket = try requests.prepare(userID: uid, endpoint: endpoint, payload: payload)
-        try requests.complete(ticket, userID: uid)
+        try requests.removeExisting(userID: uid, endpoint: endpoint, payload: payload)
     }
 
     /// Existing receipts may be replayed even after the last free session was
@@ -46,27 +49,35 @@ final class _MessageService {
         requestContent(endpoint: "getMessages", data: ["messages": messages, "max_tokens": 2000, "model": "gpt-4.1-mini"], completion: completion)
     }
 
-    func requestContent(endpoint: String, data: [String: Any], completion: @escaping (Result<String, Error>) -> Void) {
+    func requestContent(endpoint: String, data: [String: Any], onAuthorized: (() -> Void)? = nil, completion: @escaping (Result<String, Error>) -> Void) {
         guard let uid = userID(), !uid.isEmpty else {
             DispatchQueue.main.async { completion(.failure(StudyAIRequestError.signInRequired)) }
             return
         }
         do { try LegacyAIRequest.validate(endpoint: endpoint, data: data) }
         catch { DispatchQueue.main.async { completion(.failure(error)) }; return }
-        var accountPayload = data
-        accountPayload["expectedUserID"] = uid
-        let ticket: StudyAIRequestTicket
-        do { ticket = try requests.prepare(userID: uid, endpoint: endpoint, payload: accountPayload) }
-        catch { DispatchQueue.main.async { completion(.failure(error)) }; return }
-        var didComplete = false
-        call(endpoint, ticket.identity.adding(to: accountPayload)) { [userID, requests] result in
-            DispatchQueue.main.async {
-                guard !didComplete else { return }
-                didComplete = true
-                guard userID() == uid else { completion(.failure(StudyAIRequestError.accountChanged)); return }
-                let parsed = result.flatMap { value in Result { try StudyAIResponse.content(from: value) } }
-                if case .success = parsed { try? requests.complete(ticket, userID: uid) }
-                completion(parsed)
+        Task { @MainActor [self] in
+            do { try await consent(uid) }
+            catch { completion(.failure(error)); return }
+            guard userID() == uid, !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else {
+                completion(.failure(StudyAIRequestError.accountChanged)); return
+            }
+            var accountPayload = data
+            accountPayload["expectedUserID"] = uid
+            let ticket: StudyAIRequestTicket
+            do { ticket = try requests.prepare(userID: uid, endpoint: endpoint, payload: accountPayload) }
+            catch { completion(.failure(error)); return }
+            onAuthorized?()
+            var didComplete = false
+            call(endpoint, ticket.identity.adding(to: accountPayload)) { [userID, requests] result in
+                DispatchQueue.main.async {
+                    guard !didComplete else { return }
+                    didComplete = true
+                    guard userID() == uid else { completion(.failure(StudyAIRequestError.accountChanged)); return }
+                    let parsed = result.flatMap { value in Result { try StudyAIResponse.content(from: value) } }
+                    if case .success = parsed { try? requests.complete(ticket, userID: uid) }
+                    completion(parsed)
+                }
             }
         }
     }
@@ -115,7 +126,7 @@ enum StudyAIResponse {
 }
 
 enum StudyAIRequestError: LocalizedError, Equatable {
-    case emptyResponse, invalidResponse, invalidRequest, signInRequired, accountChanged, retryStorageUnavailable
+    case emptyResponse, invalidResponse, invalidRequest, signInRequired, accountChanged, retryStorageUnavailable, aiPermissionDeclined, aiPermissionUnavailable
     var errorDescription: String? {
         switch self {
         case .emptyResponse: return "The study assistant returned an empty response. Please try again."
@@ -124,6 +135,8 @@ enum StudyAIRequestError: LocalizedError, Equatable {
         case .signInRequired: return "Sign in before creating study material."
         case .accountChanged: return "Your account changed. Reopen this study tool to continue."
         case .retryStorageUnavailable: return "The request receipt could not be stored safely. Free some device space and try again before starting another AI request."
+        case .aiPermissionDeclined: return "Nothing was sent to OpenAI. Your input is still here. You can allow AI processing when you’re ready, or continue with reading and practice."
+        case .aiPermissionUnavailable: return "The AI permission prompt couldn't open. Nothing was sent. Close the current dialog and try again."
         }
     }
 }
@@ -179,6 +192,13 @@ final class StudyAIRequestRegistry {
         let fingerprint = try Self.fingerprint(endpoint: endpoint, payload: payload)
         lock.lock(); defer { lock.unlock() }
         return try read(userID: userID)[fingerprint] != nil
+    }
+    func removeExisting(userID: String, endpoint: String, payload: [String: Any]) throws {
+        let fingerprint = try Self.fingerprint(endpoint: endpoint, payload: payload)
+        lock.lock(); defer { lock.unlock() }
+        var receipts = try read(userID: userID)
+        guard receipts.removeValue(forKey: fingerprint) != nil else { return }
+        try write(receipts, userID: userID)
     }
     func complete(_ ticket: StudyAIRequestTicket, userID: String) throws {
         lock.lock(); defer { lock.unlock() }

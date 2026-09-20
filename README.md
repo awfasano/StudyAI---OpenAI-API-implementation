@@ -1,6 +1,6 @@
 # StudyAI / AIcademy
 
-Recovered native iOS app, refreshed on September 19, 2026. The app is listed publicly as AIcademy; the Xcode project and bundle identifier retain StudyAI.
+Recovered native iOS app, refreshed September 19–20, 2026. The app is listed publicly as AIcademy; the Xcode project and bundle identifier retain StudyAI. Version 3.0 (4) has a signed archive and successful distribution export. The new backend is deployed; Apple acknowledged upload; processing/submission and real Apple sandbox purchase verification remain pending. See [current release status](RELEASE_3_STATUS.md).
 
 ## Open and run
 
@@ -19,7 +19,7 @@ The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. 
 - **Classmates:** authenticated libraries with invitation codes, original card contributions, and named study packs containing notes, cards, and quizzes. Members can flag confusing content; contributors and owners can edit their packs and resolve feedback. Existing card editing/deletion, practice, member leaving, and owner deletion remain available. Sharing uses the system share sheet, with no automatic invitations or messages.
 - **My work:** the existing personal generation history remains available, alongside explicitly saved study sets made from photos or notes. Saved sets reopen with their guide, flashcards, quiz, and material chat.
 
-The sharing client and Firebase callables are implemented locally; new callables must be deployed to the intended Firebase project before cross-device sharing is available. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
+The sharing callables are deployed in `studyai-a9aaf`; disposable-account API checks cover membership, contributions, stable retries and feedback. Actual two-device UI synchronization still needs verification. A normal app session never supplies sample shared data or bypasses authentication. See [the sharing contract and validation guide](Backend/SHARED_LIBRARIES.md) for limits, permissions, lifecycle, and remaining release checks.
 
 ## Use photos or notes
 
@@ -31,7 +31,7 @@ Choose **Save to My work** to keep the generated set in the existing native hist
 
 The topic-based generator also offers 15- and 20-question multiple-choice formats. AP recall practice offers 5, 10, 15, or 20 questions and opens with 10 selected. Existing five-question saved sets remain readable. Very long material can exceed chat's existing context limit; the chat shows a truncation notice, and completed quizzes offer chat on individual questions.
 
-Debug builds accept `--preview-source-study` for a clearly marked local preview. It shows a fixed example, does not generate content from supplied pictures or notes, and performs no live AI calls or cloud saves. `--preview-saved-source-study` opens that example through the real saved-document renderer. Authenticated image/text generation and saved-set round trips against a test Firebase project still need live validation.
+Debug builds accept `--preview-source-study` for a clearly marked local preview. It shows a fixed example, does not generate content from supplied pictures or notes, and performs no live AI calls or cloud saves. `--preview-saved-source-study` opens that example through the real saved-document renderer. Real synthetic text/photo generation has passed through the deployed callable and native parser. Complete authenticated native saving/reopening and physical-device import flows still need validation.
 
 Before running the photo-picker UI test on a fresh simulator, add the included original notes fixture with `xcrun simctl addmedia <simulator-UUID> StudyAIUITests/Fixtures/source-notes.png`. The test selects a simulator photo and checks its attachment; it never sends the picture to a live AI service.
 
@@ -79,19 +79,17 @@ See `VALIDATION.md` for the completed checks and `RECOVERY.md` for source/archiv
 
 The seven requested study features are implemented locally: weak-spot review, the AP free-response coach, test-tomorrow prep, source-linked explanations, shared class packs, daily study mixes, and offline/resumable progress. See [STUDY_FEATURES.md](STUDY_FEATURES.md) for entry points, behavior, privacy, and release limits. The earlier product rationale is in [FEATURE_IDEAS.md](FEATURE_IDEAS.md).
 
-The subsequent [API and account audit](API_AUDIT.md) adds server request bounds and atomic AI allowance reservations, protects quota fields, fixes account-switch/retry races, and restricts generated HTML. Its local code, rules, and client changes must be validated and deployed together; they do not describe the currently deployed service.
+The subsequent [API and account audit](API_AUDIT.md) adds server request bounds and atomic AI allowance reservations, protects quota fields, fixes account-switch/retry races, and restricts generated HTML. Its V2/access/sharing/deletion changes and compatible rules are now deployed. The six retained legacy exports keep their previous behavior; the new protections must not be attributed to them.
 
 ## Before an App Store update
 
-This is a local development recovery, not a deployed release. No production functions, security rules, App Store settings, user accounts, or purchases were changed by the recovery work.
+The September 20 rollout deployed 29 new exports, compatible Firestore/Storage rules, indexes and TTL policies while preserving all six existing exports. RevenueCat mapping and the server secret are configured; the optional webhook remains undeployed. Synthetic production checks cover exact AI replay/quota accounting, sharing, rules and completed disposable-account deletion. The final native run passed 252 tests (250 unit and two UI); archive and distribution export succeeded. [VALIDATION.md](VALIDATION.md) records the evidence and earlier checkpoints.
 
-The full audit is implemented locally, with each finding tracked in [API_AUDIT.md](API_AUDIT.md). Server billing, daily limits, request receipts, resumable account deletion, history pagination, revision-based progress conflicts, App Check providers, offline math and dependency fixes are included.
+Remaining release work:
 
-Before release:
+1. Complete real Apple sandbox purchase/restore, expiry/transfer and anonymous legacy-subscriber mapping. Keep existing V1 functions unchanged until verified migration and installed-client compatibility support replacement.
+2. Confirm processing of the acknowledged upload, finish App Store Connect review details and submit the intended build. Reviewed metadata, privacy/support pages and a signed export do not establish approval.
+3. Verify physical-device attestation, native authenticated history round trips and two-device progress conflicts. App Check enforcement remains off pending device evidence and adoption metrics.
+4. Review AI content quality across representative AP material. Valid schemas and exact source quotes do not prevent ambiguous distractors; the two medium-reasoning comparisons were inconclusive timeouts. Production remains on low reasoning.
 
-1. Select the staging/deployment project and configure RevenueCat server secrets, webhook and exact entitlement identifiers. The inspected `studyai-a9aaf` project has an OpenAI secret but lacks the new RevenueCat secrets. Follow [the ordered rollout guide](Backend/SERVER_ALLOWANCE_AND_RETRIES.md).
-2. Verify real sandbox purchases, restore/transfer/expiry, signed-device App Check, deployed saved-history round trips and two-device progress conflicts. Synthetic provider checks and emulator results are recorded in `VALIDATION.md`; they do not replace these service checks.
-3. Deploy compatible server endpoints, rules, indexes and cleanup triggers before distributing the V2 client. Leave the deployed old AI functions untouched until legacy subscriber mapping and compatibility are verified; preserving names alone does not preserve anonymous purchase access. Enable App Check enforcement only after supported-client metrics justify it.
-4. Confirm App Store metadata, signing, appropriate next version/build, and physical-device/iPad layouts. The recovered branch has not been proven byte-for-byte equivalent to the released binary.
-
-Keep a committed source tag alongside every future release archive. A local Git bundle supplements this working copy; an independent off-device backup is still needed.
+The recovered branch has not been proven byte-for-byte equivalent to the old released binary. Keep a committed source tag alongside every future release archive. A local Git bundle supplements this working copy; an independent off-device backup is still needed.

@@ -184,7 +184,7 @@ import SwiftUI
                     Label(store.isSending ? "Reading your reasoning…" : store.isRecordingUsage ? "Syncing study use…" : store.errorMessage != nil ? "Retry feedback" : "Get practice feedback", systemImage: "sparkles")
                 }.frame(maxWidth: .infinity)
             }.buttonStyle(AIcademyFilledButtonStyle()).disabled(!store.canSubmit).accessibilityIdentifier("coach.submit")
-            Text("Submitting sends this response to AI and uses one study generation. Feedback, including quoted parts of your answer, is privately cached on our server for retries and queued for deletion after one hour. The last 30 completed attempts stay on this device for your account.")
+            Text("With your permission, submitting sends this response to OpenAI and uses one study generation. Feedback, including quoted parts of your answer, is privately cached on our server for retries and queued for deletion after one hour. The last 30 completed attempts stay on this device for your account.")
                 .font(.footnote).foregroundColor(.secondary)
         }.id("coach-composer")
     }

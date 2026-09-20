@@ -248,7 +248,7 @@ import FirebaseAuth
                 }.buttonStyle(AIcademyFilledButtonStyle())
                     .disabled(!validDraft || isBusy || store.isRecordingUsage || !store.isSignedIn).accessibilityIdentifier("source.generate")
                 if store.isRecordingUsage { Text("Finishing up… You can save and study your set while we get ready for the next one.").font(.caption).foregroundColor(.secondary) }
-                Text("Your selected pictures and text are sent to AI when you create. Generated replies, including quoted notes, are privately cached on our server for retries and queued for deletion after one hour. Saving to My work keeps the generated set and source-location labels; it does not upload your originals to history.")
+                Text("With your permission, your selected pictures and text are sent to OpenAI when you create. Generated replies, including quoted notes, are privately cached on our server for retries and queued for deletion after one hour. Saving to My work keeps the generated set and source-location labels; it does not upload your originals to history.")
                     .font(.caption).foregroundColor(.secondary)
                 if store.result != nil {
                     Button("Return to my study set") { showingResult = true }.frame(minHeight: 44).disabled(store.isGenerating)

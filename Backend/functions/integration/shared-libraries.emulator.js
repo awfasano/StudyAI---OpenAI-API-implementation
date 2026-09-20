@@ -276,7 +276,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const forbidden = {
         tokensUsed: {integerValue: "0"}, tokenBudget: {integerValue: "999999999"}, lastRequest: {timestampValue: new Date().toISOString()},
         tokensRemaining: {integerValue: "1000000"}, tokensMonthly: {integerValue: "1000000"}, subscribed: {booleanValue: true},
-        plan: {stringValue: "premium"}, subscriptionStatus: {stringValue: "active"}, stripeID: {stringValue: "cus_forged"}, receivedTokens: {booleanValue: false},
+        plan: {stringValue: "premium"}, subscriptionStatus: {stringValue: "active"}, stripeID: {stringValue: "cus_forged"}, receivedTokens: {integerValue: "1"},
       };
       for (const [name, value] of Object.entries(forbidden)) {
         const attempt = await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {[name]: value}})});
@@ -292,6 +292,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       for (const [name, value] of Object.entries(forbidden)) {
         assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {...fields, [name]: value}})})).status, 403, `Update forged ${name}`);
       }
+      assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {...fields, receivedTokens: {booleanValue: false}}})})).status, 403);
       await db.doc(path).set({tokensUsed: 123, tokenBudget: 200000, lastRequest: new Date()}, {merge: true});
       const authorized = await fetch(url, {headers}); assert.equal(authorized.status, 200);
       const savedFields = (await authorized.json()).fields;
@@ -304,6 +305,46 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
         assert.equal((await fetch(url, {headers: strangerHeaders})).status, 403);
         assert.equal((await fetch(url, {method: "PATCH", headers: strangerHeaders, body: JSON.stringify({fields})})).status, 403);
       }
+    });
+
+    await t.test("recovered legacy signup accepts only free initial values and cannot mint its old client token bonuses", async () => {
+      const path = `users/${member.localId}`;
+      pathsToClean.push(path);
+      const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`;
+      const headers = {Authorization: `Bearer ${member.idToken}`, "Content-Type": "application/json"};
+      const fields = {firstName: {stringValue: "Legacy"}, lastName: {stringValue: "Student"}, email: {stringValue: "local@example.test"},
+        uid: {stringValue: member.localId}, stripeID: {stringValue: ""}, subscribed: {integerValue: "0"},
+        tokensRemaining: {integerValue: "0"}, tokensMonthly: {integerValue: "0"}, receivedTokens: {booleanValue: false}};
+      for (const [field, values] of Object.entries({
+        subscribed: [{integerValue: "1"}, {integerValue: "-1"}, {booleanValue: true}, {stringValue: "0"}, {doubleValue: 0}],
+        receivedTokens: [{integerValue: "0"}, {stringValue: "false"}],
+        tokensRemaining: [{integerValue: "50000"}, {integerValue: "-1"}],
+        tokensMonthly: [{integerValue: "250000"}],
+      })) {
+        for (const value of values) {
+          assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {...fields, [field]: value}})})).status, 403, `Legacy create accepted ${field}: ${JSON.stringify(value)}`);
+        }
+      }
+      const created = await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields})});
+      assert.equal(created.status, 200, await created.clone().text());
+      fields.firstName.stringValue = "Edited legacy name";
+      assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields})})).status, 200);
+      for (const patch of [
+        {tokensRemaining: {integerValue: "50000"}, receivedTokens: {booleanValue: true}, isVerifiable: {booleanValue: true}},
+        {tokensRemaining: {integerValue: "250000"}}, {subscribed: {booleanValue: true}}, {receivedTokens: {booleanValue: true}},
+        {tokenBudget: {integerValue: "999999999"}}, {tokensUsed: {integerValue: "0"}},
+      ]) {
+        assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {...fields, ...patch}})})).status, 403);
+      }
+      const saved = (await (await fetch(url, {headers})).json()).fields;
+      assert.equal(saved.tokensRemaining.integerValue, "0"); assert.equal(saved.subscribed.integerValue, "0");
+      assert.equal(saved.receivedTokens.booleanValue, false);
+      const historyPath = `${path}/Past Questions/legacy`;
+      const historyURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${historyPath}`;
+      pathsToClean.push(historyPath);
+      assert.equal((await fetch(historyURL, {method: "PATCH", headers, body: JSON.stringify({fields: {text: {stringValue: "Recovered history shape"}}})})).status, 200);
+      assert.equal((await fetch(historyURL, {headers: {Authorization: `Bearer ${owner.idToken}`}})).status, 403);
+      assert.equal((await fetch(historyURL, {method: "DELETE", headers})).status, 200);
     });
 
     await t.test("Storage rules isolate owners, enforce upload size, and permit owner deletion", async () => {
@@ -328,6 +369,46 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       assert.equal((await upload(owner, payload, `public/audit-${randomUUID()}.jpg`)).status, 403);
       const deleted = await fetch(url, {method: "DELETE", headers: {Authorization: `Bearer ${owner.idToken}`}});
       assert.equal(deleted.status, 204, await deleted.text());
+    });
+
+    await t.test("pending and completed deletion markers independently block Firestore and Storage with a still-valid token", async () => {
+      const uid = outsider.localId, root = `users/${uid}`, marker = db.doc(`accountDeletionJobs/${uid}`);
+      const bucket = getStorage(app).bucket(), filename = `${root}/marker-test.txt`;
+      const storageBase = `http://${storageHost}/v0/b/${projectID}.appspot.com/o`;
+      const fileURL = `${storageBase}/${encodeURIComponent(filename)}`;
+      const headers = {Authorization: `Bearer ${outsider.idToken}`, "Content-Type": "application/json"};
+      const documents = [root, `${root}/Past Questions/legacy`, `${root}/studyProgress/progress`, `${root}/historyEntries/history`];
+      try {
+        for (const path of documents) await db.doc(path).set({fixture: "Local marker test"});
+        await bucket.file(filename).save("Local marker test");
+        assert.equal((await auth.verifyIdToken(outsider.idToken)).uid, uid);
+        for (const path of documents) {
+          assert.equal((await fetch(`http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`, {headers})).status, 200);
+        }
+        assert.equal((await fetch(`${fileURL}?alt=media`, {headers})).status, 200);
+        for (const status of ["pending", "complete"]) {
+          await marker.set({status});
+          for (const path of documents) {
+            const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`;
+            assert.equal((await fetch(url, {headers})).status, 403, `${status} read ${path}`);
+            assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {firstName: {stringValue: "Blocked"}}})})).status, 403);
+            assert.equal((await fetch(url, {method: "DELETE", headers})).status, 403);
+          }
+          const markerURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/accountDeletionJobs/${uid}`;
+          assert.equal((await fetch(markerURL, {method: "DELETE", headers})).status, 403);
+          assert.equal((await fetch(`${fileURL}?alt=media`, {headers})).status, 403);
+          assert.equal((await fetch(fileURL, {method: "DELETE", headers})).status, 403);
+          for (const name of [filename, `${root}/new-file.txt`]) {
+            assert.equal((await fetch(`${storageBase}?name=${encodeURIComponent(name)}`, {method: "POST",
+              headers: {...headers, "Content-Type": "text/plain", "x-goog-upload-protocol": "raw"}, body: "Blocked"})).status, 403);
+          }
+          await db.doc(root).delete();
+          const profileURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${root}`;
+          assert.equal((await fetch(profileURL, {method: "PATCH", headers, body: JSON.stringify({fields: {firstName: {stringValue: "Blocked recreation"}}})})).status, 403);
+        }
+      } finally {
+        await marker.delete(); await db.recursiveDelete(db.doc(root)); await bucket.file(filename).delete({ignoreNotFound: true});
+      }
     });
 
     await t.test("real AI daily reservations admit only one last-free-use request and clients cannot alter the ledger", async () => {

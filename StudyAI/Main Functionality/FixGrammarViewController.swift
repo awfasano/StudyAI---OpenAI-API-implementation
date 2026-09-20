@@ -129,8 +129,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
         let data: [String: Any] = ["message": str, "max_tokens": 3000]
         let indicator = Indicator()
         indicator.alert.title = "Correcting grammar..."
-        indicator.showIndicator()
-        MessageService.requestContent(endpoint: "getDataGrammar", data: data) { [weak self] result in
+        MessageService.requestContent(endpoint: "getDataGrammar", data: data, onAuthorized: { indicator.showIndicator() }) { [weak self] result in
             self?.finishCorrecting()
             guard let self, Auth.auth().currentUser?.uid == userID else {
                 indicator.hideIndicator(completion: nil)

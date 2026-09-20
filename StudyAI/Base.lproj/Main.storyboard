@@ -742,25 +742,6 @@
             </objects>
             <point key="canvasLocation" x="1532" y="763"/>
         </scene>
-        <!--Sign Up Methods View Controller-->
-        <scene sceneID="EVb-Ih-08e">
-            <objects>
-                <viewController id="GbQ-y1-yBY" customClass="SignUpMethodsViewController" customModule="StudyAI" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="KtL-c6-psl">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <viewLayoutGuide key="safeArea" id="F6y-Xi-hxc"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                    </view>
-                    <navigationItem key="navigationItem" id="Ru0-Cc-Yg5"/>
-                    <connections>
-                        <segue destination="Jv3-CK-ltT" kind="show" identifier="toSignUpWithEmail" id="gdM-NT-Mux"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="aox-zi-DgH" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="2955" y="763"/>
-        </scene>
         <!--Main View Controller-->
         <scene sceneID="szP-Dt-VAb">
             <objects>

@@ -455,8 +455,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         let data: [String: Any] = ["message": str, "model": gptType, "max_tokens": maxTokens, "system": system]
         let indicator = Indicator()
         indicator.alert.title = "Creating your study material..."
-        indicator.showIndicator()
-        MessageService.requestContent(endpoint: "getData", data: data) { [weak self] result in
+        MessageService.requestContent(endpoint: "getData", data: data, onAuthorized: { indicator.showIndicator() }) { [weak self] result in
             self?.setGenerating(false)
             guard let self, Auth.auth().currentUser?.uid == userID else {
                 indicator.hideIndicator(completion: nil)

@@ -150,7 +150,7 @@ final class MaterialChatTests: XCTestCase {
 
     func testSignedOutPreviewDoesNotCallAIAndSameIdentityCallbackPreservesConversation() async {
         let signedOutClient = ImmediateMaterialChatClient([])
-        let preview = MaterialChatStore(context: context, client: signedOutClient, userID: { nil }, observeAuth: false)
+        let preview = MaterialChatStore(context: context, client: signedOutClient, userID: { nil }, observeAuth: false, consent: { _ in })
         preview.draft = "Why?"
         let sent = await preview.send()
         XCTAssertFalse(sent)
@@ -171,7 +171,7 @@ final class MaterialChatTests: XCTestCase {
     func testActualAccountChangeClearsPrivateMaterialAndBlocksSendingUntilReopened() async {
         var uid: String? = "student-a"
         let client = ImmediateMaterialChatClient([.success(reply("Private answer")), .success(reply("New material answer"))])
-        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false)
+        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = "Private question"
         _ = await store.send()
         uid = "student-b"
@@ -197,7 +197,7 @@ final class MaterialChatTests: XCTestCase {
     func testUnobservedUIDChangeBeforeSendCannotLeakEarlierSourceOrConversation() async {
         var uid: String? = "student-a"
         let client = ImmediateMaterialChatClient([])
-        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false)
+        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false, consent: { _ in })
         uid = "student-b"
         store.draft = "A question typed before the callback arrived"
         let sent = await store.send()
@@ -237,7 +237,7 @@ final class MaterialChatTests: XCTestCase {
             if index == 0 { oldStarted.fulfill() } else { newStarted.fulfill() }
         }
         defer { client.cancelPending() }
-        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false)
+        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = "Old question"
         let oldTask = Task { await store.send() }
         await fulfillment(of: [oldStarted], timeout: 2)
@@ -351,7 +351,7 @@ final class MaterialChatTests: XCTestCase {
         let started = expectation(description: "Chat request started")
         let client = ControlledMaterialChatClient { _ in started.fulfill() }
         defer { client.cancelPending() }
-        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false)
+        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false, consent: { _ in })
         store.draft = "Explain these private notes."
         let pending = Task { await store.send() }
         await fulfillment(of: [started], timeout: 2)
@@ -367,7 +367,24 @@ final class MaterialChatTests: XCTestCase {
     }
 
     private func makeStore(_ client: MaterialChatCalling) -> MaterialChatStore {
-        MaterialChatStore(context: context, client: client, userID: { "student-a" }, observeAuth: false)
+        MaterialChatStore(context: context, client: client, userID: { "student-a" }, observeAuth: false, consent: { _ in })
+    }
+
+    func testDecliningConsentKeepsQuestionAndNeverCreatesReceiptOrCallsAI() async throws {
+        let client = ImmediateMaterialChatClient([])
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let store = MaterialChatStore(context: context, client: client, userID: { "student-a" }, observeAuth: false,
+            requests: receipts, consent: { _ in throw StudyAIRequestError.aiPermissionDeclined })
+        store.draft = "Explain my private notes."
+        var request = try MaterialChatRequest.build(context: context, history: [], question: store.draft)
+        request.expectedUserID = "student-a"
+        let success = await store.send()
+        XCTAssertFalse(success)
+        XCTAssertEqual(store.draft, "Explain my private notes.")
+        XCTAssertFalse(store.isSending)
+        XCTAssertFalse(store.canStartNewRequest)
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertFalse(try receipts.contains(userID: "student-a", endpoint: "getMessages", payload: request.payload))
     }
     private func reply(_ content: String) -> [String: Any] { ["info": ["role": "assistant", "content": content]] }
     private func referencePayload(_ request: MaterialChatRequest) throws -> [String: Any] {

@@ -127,6 +127,8 @@ import SwiftUI
                     .frame(minHeight: 44).contentShape(Rectangle())
             }.buttonStyle(.plain)
                 .disabled(store.context.body.isEmpty).accessibilityIdentifier("chat.viewMaterial")
+            Text("With your permission, your question, attached material, and recent chat are sent to OpenAI. Replies are privately cached on our server for retries and queued for deletion after one hour.")
+                .font(.caption).foregroundColor(.secondary)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(uiColor: AIcademyTheme.cyan).opacity(0.1), in: RoundedRectangle(cornerRadius: 22))
     }
@@ -202,7 +204,7 @@ private enum MaterialSourcePreview {
 struct MaterialChatPreviewView: View {
     @StateObject private var store = MaterialChatStore(
         context: StudyMaterialContext(id: "local-preview", title: "Water potential", body: "Card 1: A membrane passes water but not sucrose. At equal initial pressure, water moves toward the more concentrated sucrose solution because it has lower water potential.", sourceLabel: "Local UI preview · AP Biology"),
-        client: MaterialChatPreviewClient(), userID: { "local-ui-preview" }, observeAuth: false)
+        client: MaterialChatPreviewClient(), userID: { "local-ui-preview" }, observeAuth: false, consent: { _ in })
     var body: some View { MaterialChatView(previewStore: store) }
 }
 

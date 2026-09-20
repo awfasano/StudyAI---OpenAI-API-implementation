@@ -185,7 +185,9 @@ protocol MaterialChatCalling {
 
 struct FirebaseMaterialChatClient: MaterialChatCalling {
     func call(_ request: MaterialChatRequest) async throws -> Any {
-        try await withCheckedThrowingContinuation { continuation in
+        guard let userID = request.expectedUserID else { throw StudyAIRequestError.signInRequired }
+        try await StudyAIConsent.shared.authorize(userID: userID)
+        return try await withCheckedThrowingContinuation { continuation in
             let callable = Functions.functions().httpsCallable(StudyAICallableNames.serverName(for: "getMessages"))
             callable.timeoutInterval = MaterialChatLimits.timeoutSeconds
             callable.call(request.payload) { result, error in
@@ -211,6 +213,7 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     @Published private(set) var failedQuestion: String?
     @Published private(set) var canStartNewRequest = false
     private let requests: StudyAIRequestRegistry
+    private let consent: StudyAIConsentAuthorization
     private var lastRequest: (String, StudyAIRequestTicket)?
     private var deletionObservers: [NSObjectProtocol] = []
 
@@ -226,11 +229,13 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     private var authListener: AuthStateDidChangeListenerHandle?
 
     init(context: StudyMaterialContext, client: MaterialChatCalling = FirebaseMaterialChatClient(),
-         userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, observeAuth: Bool = true, requests: StudyAIRequestRegistry? = nil) {
+         userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, observeAuth: Bool = true, requests: StudyAIRequestRegistry? = nil,
+         consent: @escaping StudyAIConsentAuthorization = { try await StudyAIConsent.shared.authorize(userID: $0) }) {
         self.context = context
         self.client = client
         self.requests = requests ?? (client is FirebaseMaterialChatClient ? .shared : StudyAIRequestRegistry(memoryOnly: true))
         self.userID = userID
+        self.consent = consent
         activeUserID = userID()
         isSignedIn = activeUserID != nil
         deletionObservers = [Notification.Name.studyAIAccountDeletionSubmitted, .studyAIAccountDeletionAccepted].map { name in
@@ -330,22 +335,8 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
             return false
         }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        var request: MaterialChatRequest
-        let ticket: StudyAIRequestTicket
-        do {
-            request = try MaterialChatRequest.build(context: context, history: messages, question: question)
-            request.expectedUserID = uid
-            ticket = try requests.prepare(userID: uid, endpoint: "getMessages", payload: request.payload)
-            request.requestIdentity = ticket.identity
-            lastRequest = (uid, ticket)
-            canStartNewRequest = false
-        }
-        catch { errorMessage = MaterialChatError.message(for: error); return false }
-
         let requestGeneration = generation
         isSending = true
-        pendingQuestion = question
-        failedQuestion = nil
         errorMessage = nil
         defer {
             if requestGeneration == generation {
@@ -353,6 +344,27 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
                 pendingQuestion = nil
             }
         }
+        var request: MaterialChatRequest
+        let ticket: StudyAIRequestTicket
+        do {
+            request = try MaterialChatRequest.build(context: context, history: messages, question: question)
+            try await consent(uid)
+            guard requestGeneration == generation, !Task.isCancelled else { return false }
+            guard userID() == uid, !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else { receiveAuthState(userID()); return false }
+            request.expectedUserID = uid
+            ticket = try requests.prepare(userID: uid, endpoint: "getMessages", payload: request.payload)
+            request.requestIdentity = ticket.identity
+            lastRequest = (uid, ticket)
+            canStartNewRequest = false
+        }
+        catch {
+            if requestGeneration == generation, userID() == uid, !Task.isCancelled { errorMessage = MaterialChatError.message(for: error) }
+            return false
+        }
+
+        pendingQuestion = question
+        failedQuestion = nil
+        errorMessage = nil
         do {
             let payload = try await client.call(request)
             guard requestGeneration == generation, !Task.isCancelled else { return false }

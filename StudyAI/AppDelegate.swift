@@ -13,7 +13,6 @@ import FirebaseAppCheck
 import DeviceCheck
 import Combine
 import RevenueCat
-import FBSDKCoreKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -29,11 +28,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #else
         IAPManager.shared.start()
         #endif
+        #if DEBUG && targetEnvironment(simulator)
+        StudyReleaseQALogin.startIfRequested()
+        #endif
         
-        ApplicationDelegate.shared.application(
-                   application,
-                   didFinishLaunchingWithOptions: launchOptions
-        )
         //IAPManager.shared.getSubscriptionStatus(completion: nil)
         // Override point for customization after application launch.
         return true
@@ -41,19 +39,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // MARK: UISceneSession Lifecycle
 
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey : Any] = [:]
-    ) -> Bool {
-        ApplicationDelegate.shared.application(
-            app,
-            open: url,
-            sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String,
-            annotation: options[UIApplication.OpenURLOptionsKey.annotation]
-        )
-    }
-    
     
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         // Called when a new scene session is being created.
@@ -69,6 +54,85 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
 }
+
+
+#if DEBUG && targetEnvironment(simulator)
+/// An opt-in harness for live QA on a dedicated simulator. This uses real
+/// Firebase authentication and is absent from every Release/device binary.
+/// Credentials never enter XCTest typing activities, arguments, or log output.
+@MainActor private enum StudyReleaseQALogin {
+    private struct Credentials: Decodable {
+        let email: String
+        let password: String
+        let expectedUID: String
+    }
+
+    static func startIfRequested() {
+        guard ProcessInfo.processInfo.arguments.contains("--release-qa-login"),
+              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let input = documents.appendingPathComponent("studyai-release-qa-login.json")
+        let status = documents.appendingPathComponent("studyai-release-qa-login-status.txt")
+        try? FileManager.default.removeItem(at: status)
+        let credentials: Credentials
+        do {
+            credentials = try readAndRemove(input)
+        } catch {
+            writeStatus("file-error-\((error as NSError).code)", to: status)
+            return
+        }
+        Task { @MainActor in
+            do {
+                try await StudyFirestorePrivacy.shared.waitUntilReady()
+                guard Auth.auth().currentUser == nil || Auth.auth().currentUser?.uid == credentials.expectedUID else {
+                    writeStatus("current-account-mismatch", to: status)
+                    return
+                }
+                let result = try await Auth.auth().signIn(withEmail: credentials.email, password: credentials.password)
+                guard result.user.uid == credentials.expectedUID else {
+                    try? Auth.auth().signOut()
+                    writeStatus("result-account-mismatch", to: status)
+                    return
+                }
+                writeStatus("signed-in", to: status)
+            } catch {
+                // SDK errors may contain account information. Only a fixed,
+                // non-sensitive outcome is exposed to the host QA harness.
+                writeStatus("sdk-error-\((error as NSError).code)", to: status)
+            }
+        }
+    }
+
+    private static func readAndRemove(_ url: URL) throws -> Credentials {
+        defer { try? FileManager.default.removeItem(at: url) }
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        guard attributes[.type] as? FileAttributeType == .typeRegular,
+              (attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600,
+              let size = attributes[.size] as? NSNumber, (1...4096).contains(size.intValue) else {
+            throw CocoaError(.fileReadNoPermission)
+        }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        guard let data = try handle.read(upToCount: 4097), data.count <= 4096 else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        // Remove before decoding or starting any network operation, including
+        // malformed input and authentication failures.
+        try FileManager.default.removeItem(at: url)
+        let value = try JSONDecoder().decode(Credentials.self, from: data)
+        guard !value.email.isEmpty, value.email.utf8.count <= 320,
+              !value.password.isEmpty, value.password.utf8.count <= 1024,
+              !value.expectedUID.isEmpty, value.expectedUID.utf8.count <= 128 else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return value
+    }
+
+    private static func writeStatus(_ value: String, to url: URL) {
+        try? Data(value.utf8).write(to: url, options: .atomic)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+}
+#endif
 
 
 /// Debug credentials are opt-in, never selected merely because this is a debug

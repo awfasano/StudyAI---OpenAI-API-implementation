@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>664343539341-6jr44vt9r6p9mijaihr964mj8rdv7osu.apps.googleusercontent.com</string>
+	<string>664343539341-6e67sgod7kao81nvppqcvprbtfh9554o.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.664343539341-6jr44vt9r6p9mijaihr964mj8rdv7osu</string>
+	<string>com.googleusercontent.apps.664343539341-6e67sgod7kao81nvppqcvprbtfh9554o</string>
 	<key>API_KEY</key>
-	<string>AIzaSyChv-Hdons-U_QYxToCvuJUMVFPxWmh87c</string>
+	<string>AIzaSyA9q9TUm7uhDGoZL9OlOnLS_Qf6BaIvfvI</string>
 	<key>GCM_SENDER_ID</key>
 	<string>664343539341</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.waited.StudyAI</string>
+	<string>com.waitedco.StudyAI</string>
 	<key>PROJECT_ID</key>
 	<string>studyai-a9aaf</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:664343539341:ios:a118c3afa406fb385d7cc4</string>
+	<string>1:664343539341:ios:7eab5287401007165d7cc4</string>
 </dict>
 </plist>

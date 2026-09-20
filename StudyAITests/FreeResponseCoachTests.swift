@@ -387,7 +387,7 @@ import XCTest
         let client = CoachTestClient()
         client.payload = try payload(feedback())
         let store = FreeResponseCoachStore(client: client, access: CoachTestAccess(), history: disk,
-                                           userID: { "student-a" }, observeAuth: false)
+                                           userID: { "student-a" }, observeAuth: false, consent: { _ in })
         XCTAssertEqual(store.draft, answer)
         let result = await store.submit()
         XCTAssertTrue(result)
@@ -423,7 +423,7 @@ import XCTest
         try original.write(to: file)
         let client = CoachTestClient()
         client.payload = try payload(feedback())
-        let store = FreeResponseCoachStore(client: client, access: CoachTestAccess(), history: disk, userID: { "student-a" }, observeAuth: false)
+        let store = FreeResponseCoachStore(client: client, access: CoachTestAccess(), history: disk, userID: { "student-a" }, observeAuth: false, consent: { _ in })
         store.draft = answer
         let success = await store.submit()
         XCTAssertTrue(success)
@@ -502,7 +502,25 @@ import XCTest
     private func makeStore(client: CoachTestClient? = nil, access: CoachTestAccess? = nil,
                            history: CoachTestHistory? = nil, userID: @escaping () -> String? = { "student-a" }) -> FreeResponseCoachStore {
         FreeResponseCoachStore(courseID: "ap-biology", client: client ?? CoachTestClient(), access: access ?? CoachTestAccess(), history: history ?? CoachTestHistory(),
-                               userID: userID, observeAuth: false)
+                               userID: userID, observeAuth: false, consent: { _ in })
+    }
+
+    func testDecliningConsentKeepsAnswerAndNeverCreatesReceiptOrCallsAI() async throws {
+        let client = CoachTestClient()
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let store = FreeResponseCoachStore(courseID: "ap-biology", client: client, access: CoachTestAccess(), history: CoachTestHistory(),
+            userID: { "student-a" }, observeAuth: false, requests: receipts,
+            consent: { _ in throw StudyAIRequestError.aiPermissionDeclined })
+        store.draft = answer
+        var request = try FreeResponseRequest.build(prompt: store.prompt, answer: answer, previous: nil)
+        request.expectedUserID = "student-a"
+        let success = await store.submit()
+        XCTAssertFalse(success)
+        XCTAssertEqual(store.draft, answer)
+        XCTAssertFalse(store.isSending)
+        XCTAssertFalse(store.canStartNewRequest)
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertFalse(try receipts.contains(userID: "student-a", endpoint: "getMessages", payload: request.payload))
     }
     private func feedback() -> FreeResponseFeedback {
         let quotes = ["The rate falls from 9 to 1 units per minute.", "Heat may change the active site.", "A reaction without enzyme provides a baseline."]

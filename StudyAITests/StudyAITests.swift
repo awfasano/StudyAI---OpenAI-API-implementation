@@ -3,6 +3,133 @@ import UIKit
 import FirebaseFunctions
 @testable import StudyAI
 
+@MainActor final class StudyAIConsentTests: XCTestCase {
+    func testPermissionPersistsForOnlyTheAccountAndDisclosureVersion() async throws {
+        let suite = "StudyAI.Consent.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        var prompts = 0
+        let consent = StudyAIConsent(defaults: defaults, userID: { userID }, prompt: { _ in prompts += 1; return true })
+        try await consent.authorize(userID: "alice")
+        let restarted = StudyAIConsent(defaults: defaults, userID: { userID }, prompt: { _ in prompts += 1; return true })
+        try await restarted.authorize(userID: "alice")
+        XCTAssertEqual(prompts, 1)
+        userID = "bob"
+        try await restarted.authorize(userID: "bob")
+        XCTAssertEqual(prompts, 2)
+        userID = "alice"
+        for key in defaults.persistentDomain(forName: suite)?.keys ?? Dictionary<String, Any>().keys {
+            defaults.set(0, forKey: key)
+        }
+        try await restarted.authorize(userID: "alice")
+        XCTAssertEqual(prompts, 3, "An older disclosure must be accepted again")
+        restarted.erase(userID: "alice")
+        try await restarted.authorize(userID: "alice")
+        XCTAssertEqual(prompts, 4)
+    }
+
+    func testDeclineAndSignedOutRequestsDoNotRetainPermission() async throws {
+        let suite = "StudyAI.Consent.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        var prompts = 0
+        let consent = StudyAIConsent(defaults: defaults, userID: { userID }, prompt: { _ in prompts += 1; return false })
+        for _ in 0..<2 {
+            do { try await consent.authorize(userID: "alice"); XCTFail("Decline must stop authorization") }
+            catch { XCTAssertEqual(error as? StudyAIRequestError, .aiPermissionDeclined) }
+        }
+        userID = nil
+        do { try await consent.authorize(userID: "alice"); XCTFail("Signed-out authorization must fail") }
+        catch { XCTAssertEqual(error as? StudyAIRequestError, .accountChanged) }
+        XCTAssertEqual(prompts, 2)
+        XCTAssertTrue(defaults.persistentDomain(forName: suite)?.isEmpty ?? true)
+    }
+
+    func testAccountSwitchDuringPermissionCannotAuthorizeEitherAccount() async throws {
+        let suite = "StudyAI.Consent.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        let consent = StudyAIConsent(defaults: defaults, userID: { userID }, prompt: { _ in userID = "bob"; return true })
+        do { try await consent.authorize(userID: "alice"); XCTFail("A stale prompt cannot grant permission") }
+        catch { XCTAssertEqual(error as? StudyAIRequestError, .accountChanged) }
+        XCTAssertTrue(defaults.persistentDomain(forName: suite)?.isEmpty ?? true)
+    }
+
+    func testConcurrentRequestsShareOnePermissionPrompt() async throws {
+        let suite = "StudyAI.Consent.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var response: CheckedContinuation<Bool, Never>?
+        var prompts = 0
+        let consent = StudyAIConsent(defaults: defaults, userID: { "alice" }, prompt: { _ in
+            prompts += 1
+            return await withCheckedContinuation { response = $0 }
+        })
+        let first = Task { try await consent.authorize(userID: "alice") }
+        let second = Task { try await consent.authorize(userID: "alice") }
+        for _ in 0..<100 where response == nil { await Task.yield() }
+        let reply = try XCTUnwrap(response)
+        reply.resume(returning: true)
+        try await first.value
+        try await second.value
+        XCTAssertEqual(prompts, 1)
+    }
+
+    func testCancelledPermissionCannotBePersisted() async throws {
+        let suite = "StudyAI.Consent.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var response: CheckedContinuation<Bool, Never>?
+        let consent = StudyAIConsent(defaults: defaults, userID: { "alice" }, prompt: { _ in
+            await withCheckedContinuation { response = $0 }
+        })
+        let pending = Task { try await consent.authorize(userID: "alice") }
+        for _ in 0..<100 where response == nil { await Task.yield() }
+        pending.cancel()
+        try XCTUnwrap(response).resume(returning: true)
+        do { try await pending.value; XCTFail("Cancelled requests cannot retain permission") }
+        catch { XCTAssertTrue(error is CancellationError) }
+        XCTAssertTrue(defaults.persistentDomain(forName: suite)?.isEmpty ?? true)
+    }
+
+    func testLegacyDeclineNeverCreatesReceiptOrInvokesProvider() async throws {
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let finished = expectation(description: "declined")
+        let service = _MessageService(userID: { "alice" }, consent: { _ in throw StudyAIRequestError.aiPermissionDeclined },
+            call: { _, _, _ in XCTFail("No provider call without consent") }, requests: receipts)
+        let payload: [String: Any] = ["message": "Private draft", "max_tokens": 3000]
+        service.requestContent(endpoint: "getDataGrammar", data: payload, onAuthorized: { XCTFail("No loading UI before permission") }) { result in
+            if case .failure(let error) = result { XCTAssertEqual(error as? StudyAIRequestError, .aiPermissionDeclined) }
+            else { XCTFail("Expected decline") }
+            finished.fulfill()
+        }
+        await fulfillment(of: [finished], timeout: 2)
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+        try service.startNewRequest(endpoint: "getDataGrammar", data: payload)
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+    }
+
+    func testLegacyAccountSwitchAfterConsentNeverCreatesReceiptOrInvokesProvider() async throws {
+        var userID: String? = "alice"
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let finished = expectation(description: "account changed")
+        let service = _MessageService(userID: { userID }, consent: { _ in userID = "bob" },
+            call: { _, _, _ in XCTFail("No stale-account provider call") }, requests: receipts)
+        let payload: [String: Any] = ["message": "Private draft", "max_tokens": 3000]
+        service.requestContent(endpoint: "getDataGrammar", data: payload) { result in
+            if case .failure(let error) = result { XCTAssertEqual(error as? StudyAIRequestError, .accountChanged) }
+            else { XCTFail("Expected account change") }
+            finished.fulfill()
+        }
+        await fulfillment(of: [finished], timeout: 2)
+        var accountPayload = payload; accountPayload["expectedUserID"] = "alice"
+        XCTAssertFalse(try receipts.contains(userID: "alice", endpoint: "getDataGrammar", payload: accountPayload))
+    }
+}
+
 final class StudyAITests: XCTestCase {
     func testStudyResponseAcceptsContentWithoutOptionalTokenMetadata() throws {
         let content = try StudyAIResponse.content(from: ["info": ["content": "  A useful explanation.\n\nAn example.  "]])
@@ -168,7 +295,7 @@ final class StudyAITests: XCTestCase {
         let finished = expectation(description: "one completion")
         finished.assertForOverFulfill = true
         var calls = 0
-        let service = _MessageService(userID: { "alice" }) { endpoint, payload, completion in
+        let service = _MessageService(userID: { "alice" }, consent: { _ in }) { endpoint, payload, completion in
             XCTAssertEqual(endpoint, "getMessages")
             XCTAssertEqual(payload["model"] as? String, "gpt-4.1-mini")
             completion(.success(["info": ["content": "Answer"]]))
@@ -185,15 +312,17 @@ final class StudyAITests: XCTestCase {
     }
 
     func testLegacyMessageRejectsResponseAfterAccountChange() {
+        let started = expectation(description: "transport started")
         let finished = expectation(description: "account changed")
         var uid: String? = "alice"
         var reply: ((Result<Any, Error>) -> Void)?
-        let service = _MessageService(userID: { uid }) { _, _, completion in reply = completion }
+        let service = _MessageService(userID: { uid }, consent: { _ in }) { _, _, completion in reply = completion; started.fulfill() }
         service.sendMessage(messages: [["role": "user", "content": "Question"]]) { result in
             guard case .failure(let error) = result else { XCTFail("Must reject stale account response"); finished.fulfill(); return }
             XCTAssertEqual(error as? StudyAIRequestError, .accountChanged)
             finished.fulfill()
         }
+        wait(for: [started], timeout: 1)
         uid = "bob"
         reply?(.success(["info": ["content": "Alice’s answer"]]))
         wait(for: [finished], timeout: 1)
@@ -201,7 +330,7 @@ final class StudyAITests: XCTestCase {
 
     func testSignedOutLegacyRequestDoesNotInvokeTransport() {
         let finished = expectation(description: "signed out")
-        let service = _MessageService(userID: { nil }) { _, _, _ in XCTFail("Signed-out requests must not call the backend") }
+        let service = _MessageService(userID: { nil }, consent: { _ in }) { _, _, _ in XCTFail("Signed-out requests must not call the backend") }
         service.sendMessage(messages: [["role": "user", "content": "Question"]]) { result in
             guard case .failure(let error) = result else { XCTFail("Expected sign-in error"); finished.fulfill(); return }
             XCTAssertEqual(error as? StudyAIRequestError, .signInRequired)
@@ -474,7 +603,7 @@ final class StudyAITests: XCTestCase {
     func testLegacyTransportReusesFailedReceiptAndUsesNewIdentityAfterSuccess() {
         let finished = expectation(description: "three calls")
         var identities: [String] = []
-        let service = _MessageService(userID: { "alice" }, call: { _, payload, completion in
+        let service = _MessageService(userID: { "alice" }, consent: { _ in }, call: { _, payload, completion in
             XCTAssertEqual(payload["expectedUserID"] as? String, "alice")
             identities.append(payload["requestID"] as? String ?? "")
             if identities.count == 1 { completion(.failure(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))) }
@@ -496,7 +625,7 @@ final class StudyAITests: XCTestCase {
     func testLegacyRetryEligibilityRequiresExistingMatchingAccountReceipt() throws {
         var uid: String? = "alice"
         let receipts = StudyAIRequestRegistry(memoryOnly: true)
-        let service = _MessageService(userID: { uid }, call: { _, _, _ in XCTFail("Receipt lookup must not contact a service") }, requests: receipts)
+        let service = _MessageService(userID: { uid }, consent: { _ in }, call: { _, _, _ in XCTFail("Receipt lookup must not contact a service") }, requests: receipts)
         let payload: [String: Any] = ["message": "Correct this sentence.", "max_tokens": 3000]
         XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
         XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload), "Checking retry eligibility must not create a receipt")

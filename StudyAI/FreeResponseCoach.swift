@@ -227,7 +227,9 @@ enum FreeResponseError: LocalizedError, Equatable {
 
 struct FirebaseFreeResponseClient: FreeResponseCalling {
     func call(_ request: FreeResponseRequest) async throws -> Any {
-        try await withCheckedThrowingContinuation { continuation in
+        guard let userID = request.expectedUserID else { throw StudyAIRequestError.signInRequired }
+        try await StudyAIConsent.shared.authorize(userID: userID)
+        return try await withCheckedThrowingContinuation { continuation in
             let callable = Functions.functions().httpsCallable(StudyAICallableNames.serverName(for: "getMessages"))
             callable.timeoutInterval = 120
             callable.call(request.payload) { result, error in
@@ -332,6 +334,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
     @Published private(set) var accountRevision = 0
     @Published private(set) var canStartNewRequest = false
     private let requests: StudyAIRequestRegistry
+    private let consent: StudyAIConsentAuthorization
     private var lastRequest: (String, StudyAIRequestTicket)?
     private var deletionObservers: [NSObjectProtocol] = []
     let isPreview: Bool
@@ -354,12 +357,14 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
 
     init(courseID: String? = nil, client: FreeResponseCalling? = nil, access: SourceStudyAccessChecking? = nil,
          history: FreeResponseHistoryPersisting? = nil, userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
-         observeAuth: Bool = true, isPreview: Bool = false, requests: StudyAIRequestRegistry? = nil) {
+         observeAuth: Bool = true, isPreview: Bool = false, requests: StudyAIRequestRegistry? = nil,
+         consent: @escaping StudyAIConsentAuthorization = { try await StudyAIConsent.shared.authorize(userID: $0) }) {
         prompt = FreeResponseCatalog.prompts.first { $0.courseID == courseID } ?? FreeResponseCatalog.prompts[0]
         self.client = client ?? FirebaseFreeResponseClient()
         self.access = access ?? FirebaseSourceStudyAccess()
         self.history = history ?? FreeResponseDiskHistory()
         self.userID = userID
+        self.consent = consent
         self.isPreview = isPreview
         self.requests = requests ?? (client == nil ? .shared : StudyAIRequestRegistry(memoryOnly: true))
         activeUserID = userID()
@@ -501,23 +506,28 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
         guard let uid = activeUserID, !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else { errorMessage = FreeResponseError.signInRequired.localizedDescription; return false }
         let answer = draft
         let selectedPrompt = prompt
+        revision += 1
+        let token = revision
+        isSending = true
+        errorMessage = nil
+        defer { if revision == token { isSending = false } }
         var request: FreeResponseRequest
         let ticket: StudyAIRequestTicket
         do {
             request = try FreeResponseRequest.build(prompt: selectedPrompt, answer: answer, previous: latestAttempt)
             guard answer.trimmingCharacters(in: .whitespacesAndNewlines) != latestAttempt?.answer.trimmingCharacters(in: .whitespacesAndNewlines)
             else { throw FreeResponseError.unchangedAnswer }
+            try await consent(uid)
+            guard isCurrent(uid, revision: token), !Task.isCancelled else { return false }
             request.expectedUserID = uid
             ticket = try requests.prepare(userID: uid, endpoint: "getMessages", payload: request.payload)
             request.requestIdentity = ticket.identity
             lastRequest = (uid, ticket)
             canStartNewRequest = false
-        } catch { errorMessage = FreeResponseError.message(for: error); return false }
-        revision += 1
-        let token = revision
-        isSending = true
-        errorMessage = nil
-        defer { if revision == token { isSending = false } }
+        } catch {
+            if isCurrent(uid, revision: token), !Task.isCancelled { errorMessage = FreeResponseError.message(for: error) }
+            return false
+        }
         var didSubmit = false
         do {
             let permission = ticket.isRetry ? StudyAccessSnapshot(isPremium: false, remainingFreeUses: 1, dailyLimit: 3)
@@ -596,7 +606,7 @@ struct FreeResponseDiskHistory: FreeResponseHistoryPersisting {
 extension FreeResponseCoachStore {
     static func preview(courseID: String? = nil) -> FreeResponseCoachStore {
         FreeResponseCoachStore(courseID: courseID, client: PreviewFreeResponseClient(), access: PreviewFreeResponseAccess(),
-            history: PreviewFreeResponseHistory(), userID: { "preview-coach" }, observeAuth: false, isPreview: true)
+            history: PreviewFreeResponseHistory(), userID: { "preview-coach" }, observeAuth: false, isPreview: true, consent: { _ in })
     }
 }
 #endif

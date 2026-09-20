@@ -1,6 +1,14 @@
 # StudyAI recovery record
 
-Inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
+Originally inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
+
+## Current release checkpoint — September 20, 2026
+
+Version 3.0 build 4 has a successful signed archive at `artifacts/AIcademy-3.0-4.xcarchive/` and App Store distribution export at `artifacts/AIcademy-3.0-4-AppStore/`. The final native run passed 252 tests (250 unit plus two UI). Apple has acknowledged the upload; processing, App Store submission and real Apple sandbox purchase/restore remain pending.
+
+The authorized production rollout is complete: 29 new exports, compatible rules, ready indexes and active TTL policies, with all six existing exports preserved. The RevenueCat secret is configured. Disposable-account checks include six successful synthetic AI requests with exact replay/accounting, sharing/rules checks and complete account deletion. No existing student records were inspected for those checks. See [current release gates](RELEASE_3_STATUS.md) and [validation evidence](VALIDATION.md) for quality, purchase, legacy-client and physical-device limits.
+
+The sections below preserve the chronology and scope of each earlier recovery bundle. Their “local only,” undeployed, missing-configuration and smaller feature/test descriptions apply to those checkpoints and are superseded by the current checkpoint above. The new archive/export does not establish parity with the old released binary, replace earlier backups, or itself establish an off-device source backup.
 
 ## Best available source
 

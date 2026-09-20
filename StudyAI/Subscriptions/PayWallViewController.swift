@@ -230,9 +230,14 @@ final class PayWallViewController: UIViewController {
         }
         button.configuration?.baseForegroundColor = selected ? .white : AIcademyTheme.ink
         button.configuration?.background.backgroundColor = selected ? AIcademyTheme.ink : AIcademyTheme.surface
+        Self.updatePlanAccessibility(button, selected: selected)
+    }
+
+    static func updatePlanAccessibility(_ button: UIButton, selected: Bool) {
         button.accessibilityValue = selected ? "Selected" : nil
-        if selected { button.accessibilityTraits.insert(.selected) }
-        else { button.accessibilityTraits.remove(.selected) }
+        // Let UIKit derive both .selected and .notEnabled from control state.
+        // Assigning custom traits freezes the enabled state at that moment.
+        button.isSelected = selected
     }
 
     private func updateRenewalDisclosure() {

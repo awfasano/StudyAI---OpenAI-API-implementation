@@ -3,6 +3,41 @@ import UIKit
 import FirebaseFunctions
 @testable import StudyAI
 
+@MainActor final class PaywallAccessibilityTests: XCTestCase {
+    func testLoadedPlansDoNotKeepTheLoadingDisabledTrait() {
+        for selected in [true, false] {
+            let button = UIButton(type: .system)
+            button.isEnabled = false
+            PayWallViewController.updatePlanAccessibility(button, selected: selected)
+            button.isEnabled = true
+
+            XCTAssertTrue(button.accessibilityTraits.contains(.button))
+            XCTAssertEqual(button.accessibilityTraits.contains(.selected), selected)
+            XCTAssertFalse(button.accessibilityTraits.contains(.notEnabled),
+                           "A loaded plan must be available to VoiceOver and UI automation.")
+            XCTAssertEqual(button.accessibilityValue, selected ? "Selected" : nil)
+        }
+    }
+
+    func testPlanAvailabilityTracksBillingAndSelectionChanges() {
+        let button = UIButton(type: .system)
+        PayWallViewController.updatePlanAccessibility(button, selected: true)
+        button.isEnabled = false
+        XCTAssertTrue(button.accessibilityTraits.contains(.notEnabled))
+
+        PayWallViewController.updatePlanAccessibility(button, selected: false)
+        button.isEnabled = true
+        XCTAssertFalse(button.accessibilityTraits.contains(.notEnabled))
+        XCTAssertFalse(button.accessibilityTraits.contains(.selected))
+
+        PayWallViewController.updatePlanAccessibility(button, selected: true)
+        XCTAssertTrue(button.accessibilityTraits.contains(.selected))
+        XCTAssertFalse(button.accessibilityTraits.contains(.notEnabled))
+        button.isEnabled = false
+        XCTAssertTrue(button.accessibilityTraits.contains(.notEnabled))
+    }
+}
+
 @MainActor final class StudyAIConsentTests: XCTestCase {
     func testPermissionPersistsForOnlyTheAccountAndDisclosureVersion() async throws {
         let suite = "StudyAI.Consent.\(UUID().uuidString)"

@@ -401,6 +401,13 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         guard !isGenerating else { return }
         guard let requestedUserID = Auth.auth().currentUser?.uid else { presentGenerationError(StudyAIRequestError.signInRequired); return }
         setGenerating(true)
+        let retryBudget = generationBudget()
+        do {
+            if try MessageService.hasPendingRequest(endpoint: "getData", data: ["message": str, "model": gptType, "max_tokens": retryBudget, "system": system]) {
+                executeOpenAICall(str: str, system: system, maxTokens: retryBudget)
+                return
+            }
+        } catch { setGenerating(false); presentGenerationError(error); return }
         StudyAccessManager.shared.accessSnapshot(for: .generator) { snapshot in
             DispatchQueue.main.async {
                 guard Auth.auth().currentUser?.uid == requestedUserID else { self.setGenerating(false); return }
@@ -412,8 +419,7 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
                 guard snapshot.canUseFeature else {
                     self.setGenerating(false)
                     self.presentUsageLimitAlert(
-                        title: "Free Plan Limit Reached",
-                        message: "Free users get \(StudyAccessFeature.generator.dailyFreeLimit) study generations per day. Upgrade to Premium for fuller access."
+                        title: "Daily Study Limit Reached", message: snapshot.limitMessage
                     )
                     return
                 }
@@ -459,7 +465,16 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
             self.setGenerating(false)
             switch result {
             case .failure(let error):
-                indicator.hideIndicator { self.presentGenerationError(error) }
+                indicator.hideIndicator {
+                    self.presentGenerationError(error, newRequest: {
+                        guard Auth.auth().currentUser?.uid == userID else { return }
+                        do {
+                            try MessageService.startNewRequest(endpoint: "getData", data: data)
+                            self.setGenerating(true)
+                            self.executeOpenAICall(str: str, system: system, maxTokens: maxTokens)
+                        } catch { self.presentGenerationError(error) }
+                    })
+                }
             case .success(let content):
                 self.generatedContent = content
                 self.textStackView.arrangedSubviews.forEach { view in
@@ -494,10 +509,11 @@ class MainViewController: UIViewController, UITextFieldDelegate, UITextViewDeleg
         }
     }
 
-    private func presentGenerationError(_ error: Error) {
-        let message = (error is StudyAIRequestError || (error as NSError).domain == "StudyAccess") ? error.localizedDescription : "We couldn't create your study material. Check your connection and try again. Your topic is still here."
+    private func presentGenerationError(_ error: Error, newRequest: (() -> Void)? = nil) {
+        let message = StudyAIErrorMessage.message(for: error) ?? ((error is StudyAIRequestError || (error as NSError).domain == "StudyAccess") ? error.localizedDescription : "We couldn't create your study material. Check your connection and try again. Your topic is still here.")
         let alert = UIAlertController(title: "Couldn't Generate", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        if let newRequest { alert.addAction(UIAlertAction(title: "Start new request · another session", style: .default) { _ in newRequest() }) }
         present(alert, animated: true)
     }
 

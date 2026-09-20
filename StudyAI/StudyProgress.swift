@@ -54,11 +54,14 @@ struct StudyReviewItem: Identifiable {
 }
 
 /// Each entity syncs independently; attempts are immutable and retries reuse IDs.
-struct StudyProgressDocument: Codable, Equatable {
+struct StudyProgressDocument: Codable, Equatable, Identifiable {
     let id: String
     let kind: String
     let updatedAt: Date
     let payload: Data?
+    var serverRevision: Int? = nil
+    var mutationID: UUID? = nil
+    var version: Int { serverRevision ?? 0 }
 
     static func key(_ kind: String, _ id: String) -> String {
         kind + "-" + SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -70,42 +73,125 @@ protocol StudyProgressSyncing {
     func upload(_ document: StudyProgressDocument, userID: String) async throws -> StudyProgressDocument
 }
 
+/// Mutation identity handles lost acknowledgments; Firestore transaction revisions,
+/// rather than a device clock, decide whether a mutable edit is still current.
+enum StudyProgressRevision {
+    static func accept(_ proposed: StudyProgressDocument, existing: StudyProgressDocument?) throws -> StudyProgressDocument {
+        guard StudyProgressValidation.valid(proposed), proposed.mutationID != nil else { throw CocoaError(.coderReadCorrupt) }
+        if let existing {
+            guard StudyProgressValidation.valid(existing), existing.id == proposed.id else { throw CocoaError(.coderReadCorrupt) }
+            if existing.mutationID == proposed.mutationID {
+                guard existing.kind == proposed.kind, existing.payload == proposed.payload else { throw CocoaError(.coderReadCorrupt) }
+                return existing
+            }
+            if existing.version == 0 && proposed.serverRevision == nil && existing.payload != proposed.payload { return existing }
+            if existing.version != proposed.version { return existing }
+        } else if proposed.version != 0 { throw CocoaError(.coderReadCorrupt) }
+        guard (existing?.version ?? 0) < 1_000_000_000 else { throw CocoaError(.fileWriteUnknown) }
+        var accepted = proposed
+        accepted.serverRevision = (existing?.version ?? 0) + 1
+        return accepted
+    }
+}
+
+struct StudyProgressPage {
+    let documents: [StudyProgressDocument]
+    let nextCursor: String?
+}
+
+enum StudyProgressPagination {
+    static func collect(fetch: (String?) async throws -> StudyProgressPage) async throws -> [StudyProgressDocument] {
+        var result: [StudyProgressDocument] = []
+        var cursor: String?
+        var seen = Set<String>()
+        var ids = Set<String>()
+        var bytes = 0
+        repeat {
+            try Task.checkCancellation()
+            let page = try await fetch(cursor)
+            for document in page.documents where ids.insert(document.id).inserted {
+                bytes += (document.payload?.count ?? 0) + 500
+                guard bytes <= 30_000_000 else { throw CocoaError(.fileReadTooLarge) }
+                result.append(document)
+            }
+            cursor = page.nextCursor
+            if let cursor, !seen.insert(cursor).inserted { throw CocoaError(.coderReadCorrupt) }
+        } while cursor != nil
+        return result
+    }
+}
+
 struct FirebaseStudyProgressSync: StudyProgressSyncing {
+    @MainActor
     func fetch(userID: String) async throws -> [StudyProgressDocument] {
+        try await StudyFirestorePrivacy.shared.waitUntilReady()
         guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
-        let snapshot = try await Firestore.firestore().collection("users").document(userID).collection("studyProgress").order(by: "updatedAt", descending: true).limit(to: 500).getDocuments(source: .server)
-        return snapshot.documents.compactMap { document in
-            guard let text = document.data()["record"] as? String, text.utf8.count <= 700_000,
-                  let data = text.data(using: .utf8), let record = try? JSONDecoder().decode(StudyProgressDocument.self, from: data),
-                  record.id == document.documentID else { return nil }
-            return record
+        var last: DocumentSnapshot?
+        return try await StudyProgressPagination.collect { _ in
+            guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
+            let snapshot: QuerySnapshot = try await withCheckedThrowingContinuation { continuation in
+                do {
+                    try StudyFirestorePrivacy.withDatabase { database in
+                        guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
+                        var query = database.collection("users").document(userID).collection("studyProgress")
+                            .order(by: FieldPath.documentID()).limit(to: 50)
+                        if let last { query = query.start(afterDocument: last) }
+                        query.getDocuments(source: .server) { snapshot, error in
+                            if let error { continuation.resume(throwing: error) }
+                            else if let snapshot { continuation.resume(returning: snapshot) }
+                            else { continuation.resume(throwing: CocoaError(.coderReadCorrupt)) }
+                        }
+                    }
+                } catch { continuation.resume(throwing: error) }
+            }
+            guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
+            last = snapshot.documents.last
+            let records = snapshot.documents.compactMap { document -> StudyProgressDocument? in
+                guard let text = document.data()["record"] as? String, text.utf8.count <= 700_000,
+                      let record = try? JSONDecoder().decode(StudyProgressDocument.self, from: Data(text.utf8)),
+                      record.id == document.documentID, StudyProgressValidation.valid(record) else { return nil }
+                return record
+            }
+            return StudyProgressPage(documents: records, nextCursor: snapshot.documents.count == 50 ? last?.documentID : nil)
         }
     }
 
+    @MainActor
     func upload(_ document: StudyProgressDocument, userID: String) async throws -> StudyProgressDocument {
+        try await StudyFirestorePrivacy.shared.waitUntilReady()
         guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
-        let data = try JSONEncoder().encode(document)
-        guard data.count <= 700_000, let text = String(data: data, encoding: .utf8) else { throw CocoaError(.fileWriteUnknown) }
-        let database = Firestore.firestore()
-        let reference = database.collection("users").document(userID).collection("studyProgress").document(document.id)
         let accepted: String = try await withCheckedThrowingContinuation { continuation in
-            database.runTransaction({ transaction, errorPointer in
-                do {
+            do {
+                try StudyFirestorePrivacy.withDatabase { database in
                     guard Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
-                    let existing = try transaction.getDocument(reference)
-                    if let oldText = existing.data()?["record"] as? String, let oldData = oldText.data(using: .utf8),
-                       let old = try? JSONDecoder().decode(StudyProgressDocument.self, from: oldData), StudyProgressValidation.valid(old), old.id == document.id, old.updatedAt > document.updatedAt {
-                        return oldText
+                    let reference = database.collection("users").document(userID).collection("studyProgress").document(document.id)
+                    database.runTransaction({ transaction, errorPointer in
+                        do {
+                            guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
+                            let snapshot = try transaction.getDocument(reference)
+                            var existing: StudyProgressDocument?
+                            if snapshot.exists {
+                                guard let text = snapshot.data()?["record"] as? String, text.utf8.count <= 700_000 else { throw CocoaError(.coderReadCorrupt) }
+                                existing = try JSONDecoder().decode(StudyProgressDocument.self, from: Data(text.utf8))
+                            }
+                            let accepted = try StudyProgressRevision.accept(document, existing: existing)
+                            let data = try JSONEncoder().encode(accepted)
+                            guard data.count <= 700_000 else { throw CocoaError(.fileWriteUnknown) }
+                            let text = String(decoding: data, as: UTF8.self)
+                            if accepted != existing {
+                                transaction.setData(["record": text, "revision": accepted.version, "updatedAt": FieldValue.serverTimestamp()], forDocument: reference)
+                            }
+                            return text
+                        } catch { errorPointer?.pointee = error as NSError; return nil }
+                    }) { result, error in
+                        if let error { continuation.resume(throwing: error) }
+                        else if let result = result as? String { continuation.resume(returning: result) }
+                        else { continuation.resume(throwing: CocoaError(.coderReadCorrupt)) }
                     }
-                    transaction.setData(["record": text, "updatedAt": Timestamp(date: document.updatedAt)], forDocument: reference)
-                    return text
-                } catch { errorPointer?.pointee = error as NSError; return nil }
-            }) { result, error in
-                if let error { continuation.resume(throwing: error) }
-                else if let result = result as? String { continuation.resume(returning: result) }
-                else { continuation.resume(throwing: CocoaError(.coderReadCorrupt)) }
-            }
+                }
+            } catch { continuation.resume(throwing: error) }
         }
+        guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { throw CancellationError() }
         return try JSONDecoder().decode(StudyProgressDocument.self, from: Data(accepted.utf8))
     }
 }
@@ -130,6 +216,7 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     @Published private(set) var offlineSets: [ImportedStudySet] = []
     @Published private(set) var isSyncing = false
     @Published private(set) var pendingCount = 0
+    @Published private(set) var conflicts: [StudyProgressDocument] = []
     @Published private(set) var accountRevision = 0
     @Published private(set) var checkpointRevision = 0
     @Published var errorMessage: String?
@@ -137,6 +224,15 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     private struct DiskState: Codable {
         var documents: [String: StudyProgressDocument] = [:]
         var pending: Set<String> = []
+        var conflicts: [String: StudyProgressDocument] = [:]
+        init() {}
+        enum CodingKeys: String, CodingKey { case documents, pending, conflicts }
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            documents = try values.decode([String: StudyProgressDocument].self, forKey: .documents)
+            pending = try values.decode(Set<String>.self, forKey: .pending)
+            conflicts = try values.decodeIfPresent([String: StudyProgressDocument].self, forKey: .conflicts) ?? [:]
+        }
     }
     private var state = DiskState()
     private let directory: URL
@@ -146,6 +242,7 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     private var networkMonitor: NWPathMonitor?
     private var revision = 0
     private var storageReadable = true
+    private var erasedAccounts = Set<String>()
     private let automaticallySync: Bool
     private var syncTask: Task<Void, Never>?
     private var syncTaskID: UUID?
@@ -178,7 +275,7 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
         guard uid == userID() else { return }
         guard uid != activeUserID else { requestSync(); return }
         revision += 1; accountRevision += 1; syncTask?.cancel(); syncTask = nil; syncTaskID = nil; isSyncing = false
-        activeUserID = uid; storageReadable = true; state = DiskState(); rounds = []; attempts = []; offlineSets = []; errorMessage = nil
+        activeUserID = uid; storageReadable = true; state = DiskState(); rounds = []; attempts = []; offlineSets = []; conflicts = []; errorMessage = nil
         load(); requestSync()
     }
 
@@ -195,6 +292,10 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
                 state = try JSONDecoder().decode(DiskState.self, from: data)
                 state.documents = state.documents.filter { valid($0.value) && $0.key == $0.value.id }
                 state.pending.formIntersection(state.documents.keys)
+                state.conflicts = state.conflicts.filter { state.pending.contains($0.key) && $0.key == $0.value.id && valid($0.value) }
+                // Older local files have no retry identity or revision. Preserve
+                // their queued payload and let the first server transaction decide.
+                for id in state.pending where state.documents[id]?.mutationID == nil { state.documents[id]?.mutationID = UUID() }
             }
             publish()
         } catch { storageReadable = false; errorMessage = "Saved progress couldn't be opened. Your existing file has been kept." }
@@ -214,13 +315,16 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
         attempts = state.documents.values.filter { $0.kind == "attempt" }.compactMap { $0.payload.flatMap { try? JSONDecoder().decode(StudyAttempt.self, from: $0) } }.sorted { $0.completedAt > $1.completedAt }
         offlineSets = state.documents.values.filter { $0.kind == "set" }.compactMap { $0.payload.flatMap { try? JSONDecoder().decode(ImportedStudySet.self, from: $0) } }.sorted { $0.createdAt > $1.createdAt }
         pendingCount = state.pending.count
+        conflicts = state.conflicts.values.sorted { $0.id < $1.id }
         checkpointRevision += 1
     }
     private func valid(_ record: StudyProgressDocument) -> Bool { StudyProgressValidation.valid(record) }
     @discardableResult private func put<T: Encodable>(_ value: T?, kind: String, id: String, now: Date = Date()) -> Bool {
         guard activeUserID == userID() else { receiveAuthState(userID()); return false }
+        guard activeUserID.map({ !erasedAccounts.contains($0) }) ?? true else { return false }
         do {
-            let document = StudyProgressDocument(id: StudyProgressDocument.key(kind, id), kind: kind, updatedAt: now, payload: try value.map { try JSONEncoder().encode($0) })
+            let key = StudyProgressDocument.key(kind, id)
+            let document = StudyProgressDocument(id: key, kind: kind, updatedAt: now, payload: try value.map { try JSONEncoder().encode($0) }, serverRevision: state.documents[key].map(\.version), mutationID: UUID())
             guard valid(document) else { return false }
             let old = state
             state.documents[document.id] = document; state.pending.insert(document.id)
@@ -257,18 +361,18 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
     func removeRound(_ id: String) { _ = put(Optional<SavedStudyRound>.none, kind: "round", id: id) }
 
     func requestSync() {
-        guard automaticallySync, storageReadable, !isSyncing, syncTask == nil, activeUserID == userID(), activeUserID != nil, syncClient != nil else { return }
+        guard automaticallySync, storageReadable, !isSyncing, syncTask == nil, activeUserID == userID(), activeUserID != nil, !erasedAccounts.contains(activeUserID!), syncClient != nil else { return }
         let taskID = UUID()
         syncTaskID = taskID
         syncTask = Task { [weak self] in
             await self?.synchronize()
             guard let self, self.syncTaskID == taskID else { return }
             self.syncTask = nil; self.syncTaskID = nil
-            if self.errorMessage == nil && self.pendingCount > 0 { self.requestSync() }
+            if self.errorMessage == nil && self.pendingCount > 0 && self.conflicts.isEmpty { self.requestSync() }
         }
     }
     func synchronize() async {
-        guard storageReadable, !isSyncing, let uid = activeUserID, userID() == uid, let syncClient else { return }
+        guard storageReadable, !isSyncing, let uid = activeUserID, userID() == uid, !erasedAccounts.contains(uid), let syncClient else { return }
         let token = revision
         isSyncing = true
         defer { if revision == token { isSyncing = false } }
@@ -277,34 +381,91 @@ struct FirebaseStudyProgressSync: StudyProgressSyncing {
             guard revision == token, userID() == uid, !Task.isCancelled else { return }
             let beforeMerge = state
             for document in remote where valid(document) {
-                let local = state.documents[document.id]
-                if local == nil || document.updatedAt > local!.updatedAt {
-                    state.documents[document.id] = document; state.pending.remove(document.id)
+                if let local = state.documents[document.id], state.pending.contains(document.id) {
+                    if document.mutationID == local.mutationID && document.payload == local.payload && document.version >= local.version {
+                        state.documents[document.id] = document; state.pending.remove(document.id); state.conflicts.removeValue(forKey: document.id)
+                    } else if document.version != local.version || (document.version == 0 && document.payload != local.payload) {
+                        state.conflicts[document.id] = document
+                    }
+                } else if state.documents[document.id] == nil || document.version >= state.documents[document.id]!.version {
+                    state.documents[document.id] = document
                 }
             }
             guard persist() else { state = beforeMerge; publish(); throw ProgressSyncError.localPersistence }
             publish()
             // Capture each record. A newer edit made during upload stays queued.
             for id in Array(state.pending).sorted() {
-                guard let document = state.documents[id] else { continue }
+                guard state.conflicts[id] == nil, let document = state.documents[id] else { continue }
                 let accepted = try await syncClient.upload(document, userID: uid)
                 guard revision == token, userID() == uid, !Task.isCancelled else { return }
-                guard accepted.id == id, valid(accepted),
-                      accepted == document || accepted.updatedAt > document.updatedAt else { throw CocoaError(.coderReadCorrupt) }
+                guard accepted.id == id, valid(accepted), accepted.version >= document.version else { throw CocoaError(.coderReadCorrupt) }
                 let beforeAcknowledgment = state
-                if state.documents[id] == document {
-                    state.documents[id] = accepted
-                    state.pending.remove(id)
+                let confirmsMutation = accepted.mutationID == document.mutationID && accepted.payload == document.payload && accepted.version > document.version
+                if confirmsMutation {
+                    if state.documents[id] == document {
+                        state.documents[id] = accepted; state.pending.remove(id); state.conflicts.removeValue(forKey: id)
+                    } else if state.documents[id]?.version == document.version {
+                        // A local edit during this upload inherits its accepted
+                        // base revision and remains queued with its own identity.
+                        state.documents[id]?.serverRevision = accepted.serverRevision
+                    }
+                } else {
+                    state.conflicts[id] = accepted
                 }
                 guard persist() else { state = beforeAcknowledgment; publish(); throw ProgressSyncError.localPersistence }
                 publish()
             }
-            if revision == token { errorMessage = nil }
+            if revision == token { errorMessage = conflicts.isEmpty ? nil : "Progress changed on another device. Both versions have been kept; choose which one to use below." }
         } catch {
             guard revision == token, userID() == uid else { return }
             if error is ProgressSyncError { return }
             errorMessage = "Saved on this device. Sync will retry when you're online; you can keep studying."
         }
+    }
+
+    /// Call immediately after the server accepts account erasure, before sign-out.
+    /// In-flight callbacks and local editors cannot recreate the erased account file.
+    func eraseLocalAccountData(userID uid: String) throws {
+        erasedAccounts.insert(uid)
+        if activeUserID == uid {
+            revision += 1; accountRevision += 1; syncTask?.cancel(); syncTask = nil; syncTaskID = nil; isSyncing = false
+            state = DiskState(); rounds = []; attempts = []; offlineSets = []; conflicts = []; pendingCount = 0; checkpointRevision += 1
+        }
+        let url = directory.appendingPathComponent(StudyProgressDocument.key("account", uid) + ".json")
+        if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+    }
+
+    func conflictTitle(_ document: StudyProgressDocument) -> String {
+        if let data = state.documents[document.id]?.payload {
+            if document.kind == "round", let round = try? JSONDecoder().decode(SavedStudyRound.self, from: data) { return round.test.title }
+            if document.kind == "set", let set = try? JSONDecoder().decode(ImportedStudySet.self, from: data) { return set.title }
+        }
+        return document.kind == "checkpoint" ? "Flashcard session" : "Study progress"
+    }
+
+    func conflictSummary(_ document: StudyProgressDocument, device: Bool) -> String {
+        let value = device ? state.documents[document.id] : document
+        guard let data = value?.payload else { return "Removed from the study shelf" }
+        if document.kind == "round", let round = try? JSONDecoder().decode(SavedStudyRound.self, from: data) {
+            return "\(round.session.answeredCount) of \(round.session.questions.count) answered" + (round.session.isSubmitted ? " · submitted" : " · in progress")
+        }
+        if document.kind == "set", let set = try? JSONDecoder().decode(ImportedStudySet.self, from: data) { return "\(set.questions.count) questions · \(set.flashcards.count) cards" }
+        return "Saved practice state"
+    }
+
+    @discardableResult func resolveConflict(id: String, useDeviceVersion: Bool) -> Bool {
+        guard activeUserID == userID(), let remote = state.conflicts[id], var local = state.documents[id] else { return false }
+        let previous = state
+        if useDeviceVersion {
+            local.serverRevision = remote.version; local.mutationID = UUID()
+            state.documents[id] = local; state.pending.insert(id)
+        } else {
+            state.documents[id] = remote; state.pending.remove(id)
+        }
+        state.conflicts.removeValue(forKey: id)
+        guard persist() else { state = previous; return false }
+        errorMessage = nil; publish(); requestSync()
+        return true
     }
 
     var reviewItems: [StudyReviewItem] {
@@ -347,7 +508,7 @@ private enum StudyProgressValidation {
     static func valid(_ record: StudyProgressDocument) -> Bool {
         guard record.id.hasPrefix(record.kind + "-"), record.id.utf8.count == record.kind.utf8.count + 65,
               record.id.suffix(64).utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
-              ["round", "attempt", "set", "checkpoint"].contains(record.kind), record.updatedAt.timeIntervalSince1970.isFinite else { return false }
+              (0...1_000_000_000).contains(record.version), ["round", "attempt", "set", "checkpoint"].contains(record.kind), record.updatedAt.timeIntervalSince1970.isFinite else { return false }
         guard let payload = record.payload else { return true }
         guard payload.count <= 450_000 else { return false }
         switch record.kind {

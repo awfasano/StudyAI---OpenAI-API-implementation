@@ -117,6 +117,8 @@ final class MaterialChatTests: XCTestCase {
             let retried = await store.retry()
             XCTAssertTrue(retried)
             XCTAssertEqual(client.requests[0], client.requests[1])
+            XCTAssertNotNil(UUID(uuidString: client.requests[0].requestIdentity.requestID))
+            XCTAssertNotNil(client.requests[0].expectedUserID)
             XCTAssertEqual(store.messages.count, 2)
             XCTAssertFalse(store.canRetry)
         }
@@ -326,6 +328,42 @@ final class MaterialChatTests: XCTestCase {
         XCTAssertTrue(store.messages.isEmpty)
         XCTAssertEqual(store.errorMessage, MaterialChatError.invalidResponse.localizedDescription)
         XCTAssertTrue(store.canRetry)
+    }
+
+    func testUnrelatedBackgroundNotificationsDoNotSynchronouslyWaitForMainThread() {
+        let store = makeStore(ImmediateMaterialChatClient([]))
+        let completed = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            NotificationCenter.default.post(name: Notification.Name("StudyAITests.BackgroundSystemNotification"), object: nil)
+            completed.signal()
+        }
+        // UIKit animation queues can post while the main thread waits on them.
+        // An all-notification observer on OperationQueue.main deadlocks that
+        // cycle. Keep this wait bounded so the regression fails, never hangs.
+        XCTAssertEqual(completed.wait(timeout: .now() + 1), .success)
+        XCTAssertTrue(store.isSignedIn)
+    }
+
+    func testDeletionMarkerDropsLateChatBeforeFirebaseSignsOut() async {
+        let uid = "chat-deletion-" + UUID().uuidString
+        let marker = "studyai.accountDeletion.submitted." + uid
+        defer { UserDefaults.standard.removeObject(forKey: marker) }
+        let started = expectation(description: "Chat request started")
+        let client = ControlledMaterialChatClient { _ in started.fulfill() }
+        defer { client.cancelPending() }
+        let store = MaterialChatStore(context: context, client: client, userID: { uid }, observeAuth: false)
+        store.draft = "Explain these private notes."
+        let pending = Task { await store.send() }
+        await fulfillment(of: [started], timeout: 2)
+        UserDefaults.standard.set("pending", forKey: marker)
+        client.finish(0, .success(reply("A private answer.")))
+        let accepted = await pending.value
+        XCTAssertFalse(accepted)
+        store.receiveAuthState(uid)
+        XCTAssertFalse(store.isSignedIn)
+        XCTAssertTrue(store.messages.isEmpty)
+        XCTAssertTrue(store.context.body.isEmpty)
+        XCTAssertTrue(store.requiresReopen)
     }
 
     private func makeStore(_ client: MaterialChatCalling) -> MaterialChatStore {

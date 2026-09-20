@@ -64,6 +64,9 @@ import SwiftUI
                             VStack(alignment: .leading, spacing: 10) {
                                 Label(error, systemImage: "exclamationmark.circle").font(.subheadline).accessibilityIdentifier("chat.error")
                                 if store.canRetry { Button("Retry question") { Task { await store.retry() } }.frame(minHeight: 44).accessibilityIdentifier("chat.retry") }
+                                if store.canStartNewRequest {
+                                    Button("Start new request · uses another session") { Task { await store.startNewRequest() } }.frame(minHeight: 44)
+                                }
                             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 18))
                         }

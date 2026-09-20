@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 class HttpsError extends Error {
-  constructor(code, message) { super(message); this.code = code; }
+  constructor(code, message, details) { super(message); this.code = code; this.details = details; }
 }
 // Serialized, staged transactions exercise rollback and authorization. This
 // deliberately remains a unit double, not a substitute for emulator integration.
@@ -49,6 +49,7 @@ class Collection {
 class Document {
   constructor(db, path) { this.db = db; this.path = path; this.id = path.split("/").at(-1); }
   collection(path) { return new Collection(this.db, `${this.path}/${path}`); }
+  get() { return this.db.runTransaction((tx) => tx.get(this)); }
   delete() { return this.db.runTransaction(async (tx) => tx.delete(this)); }
 }
 function snapshot(ref, rows) {

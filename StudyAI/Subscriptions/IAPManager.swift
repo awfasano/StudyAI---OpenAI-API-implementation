@@ -5,6 +5,7 @@ import FirebaseAuth
 
 enum StudyPurchaseError: LocalizedError {
     case signInRequired, accountChanged, unavailable, operationInProgress, cancelled
+    case verificationPending
     var errorDescription: String? {
         switch self {
         case .signInRequired: return "Sign in before buying or restoring Premium."
@@ -12,6 +13,7 @@ enum StudyPurchaseError: LocalizedError {
         case .unavailable: return "The App Store service is unavailable. Please try again."
         case .operationInProgress: return "Another purchase or restore is still in progress."
         case .cancelled: return "The purchase was cancelled."
+        case .verificationPending: return "The App Store finished, but Premium could not be verified with the study service yet. Do not buy again. Try Restore Purchases when connected."
         }
     }
 }
@@ -22,6 +24,12 @@ final class IAPManager {
     private init() {}
     private var authListener: AuthStateDidChangeListenerHandle?
     private var premiumByUserID: [String: Bool] = [:]
+    private var migrationMessages: [String: String] = [:]
+
+    func migrationMessage() -> String? {
+        guard let uid = Auth.auth().currentUser?.uid else { return nil }
+        return migrationMessages[uid]
+    }
     private var identityRequests: [(String, (Result<Void, Error>) -> Void)] = []
     private var identityInFlight = false
     private var billingReserved = false
@@ -54,8 +62,14 @@ final class IAPManager {
             guard let uid = Auth.auth().currentUser?.uid else { completion(.failure(StudyPurchaseError.signInRequired)); return }
             self.ensureIdentity(uid) { identity in
                 guard case .success = identity else { completion(identity.map { false }); return }
-                Purchases.shared.getCustomerInfo { info, error in
-                    DispatchQueue.main.async { self.finish(info: info, error: error, userID: uid, completion: completion) }
+                StudyAccessManager.shared.accessSnapshot(for: .generator) { snapshot in
+                    guard Self.identityMatches(requested: uid, authenticated: Auth.auth().currentUser?.uid, customer: Purchases.shared.appUserID) else { completion(.failure(StudyPurchaseError.accountChanged)); return }
+                    guard snapshot.errorMessage == nil else {
+                        self.premiumByUserID.removeValue(forKey: uid)
+                        completion(.failure(StudyAccessError.unavailable)); return
+                    }
+                    self.premiumByUserID[uid] = snapshot.isPremium
+                    completion(.success(snapshot.isPremium))
                 }
             }
         }
@@ -112,7 +126,7 @@ final class IAPManager {
                 operation(uid) { info, error in
                     self.billingUserID = nil
                     self.billingReserved = false
-                    self.finish(info: info, error: error, userID: uid, completion: completion)
+                    self.finishBilling(info: info, error: error, userID: uid, completion: completion)
                     self.processIdentityQueue()
                 }
             }
@@ -133,26 +147,65 @@ final class IAPManager {
         if let billingUserID, billingUserID != uid { completion(.failure(StudyPurchaseError.operationInProgress)); processIdentityQueue(); return }
         if Purchases.shared.appUserID == uid { completion(.success(())); processIdentityQueue(); return }
         identityInFlight = true
-        Purchases.shared.logIn(uid) { _, _, error in
-            DispatchQueue.main.async {
-                self.identityInFlight = false
-                if let error { completion(.failure(error)) }
-                else if !Self.identityMatches(requested: uid, authenticated: Auth.auth().currentUser?.uid, customer: Purchases.shared.appUserID) { completion(.failure(StudyPurchaseError.accountChanged)) }
-                else { completion(.success(())) }
-                self.processIdentityQueue()
+        let wasAnonymous = Purchases.shared.isAnonymous
+        let logIn: (Bool) -> Void = { anonymousHadPremium in
+            Purchases.shared.logIn(uid) { info, _, error in
+                DispatchQueue.main.async {
+                    self.identityInFlight = false
+                    if let error { completion(.failure(error)) }
+                    else if !Self.identityMatches(requested: uid, authenticated: Auth.auth().currentUser?.uid, customer: Purchases.shared.appUserID) { completion(.failure(StudyPurchaseError.accountChanged)) }
+                    else {
+                        if Self.needsMigrationNotice(wasAnonymous: wasAnonymous, anonymousHadPremium: anonymousHadPremium, identifiedHasPremium: Self.hasPremium(info)) {
+                            self.migrationMessages[uid] = "A subscription was found on this device before sign-in. Use Restore Purchases to associate your existing subscription with this account. The App Store may ask you to confirm its account."
+                        }
+                        completion(.success(()))
+                    }
+                    self.processIdentityQueue()
+                }
             }
         }
+        if wasAnonymous {
+            // Observe the previous anonymous receipt before identifying the user.
+            // Restoring can transfer ownership, so it always remains user-initiated.
+            Purchases.shared.getCustomerInfo { info, _ in
+                DispatchQueue.main.async {
+                    guard Auth.auth().currentUser?.uid == uid else {
+                        self.identityInFlight = false
+                        completion(.failure(StudyPurchaseError.accountChanged))
+                        self.processIdentityQueue()
+                        return
+                    }
+                    logIn(Self.hasPremium(info))
+                }
+            }
+        } else { logIn(false) }
     }
 
-    private func finish(info: CustomerInfo?, error: Error?, userID: String, completion: (Result<Bool, Error>) -> Void) {
+    private func finishBilling(info: CustomerInfo?, error: Error?, userID: String, completion: @escaping (Result<Bool, Error>) -> Void) {
         guard Self.identityMatches(requested: userID, authenticated: Auth.auth().currentUser?.uid, customer: Purchases.shared.appUserID) else {
             completion(.failure(StudyPurchaseError.accountChanged)); return
         }
         if let error { premiumByUserID.removeValue(forKey: userID); completion(.failure(error)); return }
-        guard let info else { premiumByUserID.removeValue(forKey: userID); completion(.failure(StudyPurchaseError.unavailable)); return }
-        let active = ["premium", "Premium", "pro", "Pro"].contains { info.entitlements[$0]?.isActive == true }
-        premiumByUserID[userID] = active
-        completion(.success(active))
+        guard info != nil else { completion(.failure(StudyPurchaseError.unavailable)); return }
+        StudyAccessManager.shared.syncBilling { result in
+            guard Self.identityMatches(requested: userID, authenticated: Auth.auth().currentUser?.uid, customer: Purchases.shared.appUserID) else { completion(.failure(StudyPurchaseError.accountChanged)); return }
+            switch result {
+            case .failure:
+                self.premiumByUserID.removeValue(forKey: userID)
+                completion(.failure(StudyPurchaseError.verificationPending))
+            case .success(let access):
+                self.premiumByUserID[userID] = access.isPremium
+                if access.isPremium { self.migrationMessages.removeValue(forKey: userID) }
+                completion(.success(access.isPremium))
+            }
+        }
+    }
+
+    private static func hasPremium(_ info: CustomerInfo?) -> Bool {
+        ["premium", "Premium", "pro", "Pro"].contains { info?.entitlements[$0]?.isActive == true }
+    }
+    static func needsMigrationNotice(wasAnonymous: Bool, anonymousHadPremium: Bool, identifiedHasPremium: Bool) -> Bool {
+        wasAnonymous && anonymousHadPremium && !identifiedHasPremium
     }
 
     static func identityMatches(requested: String, authenticated: String?, customer: String) -> Bool {

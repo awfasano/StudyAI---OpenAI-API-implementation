@@ -1,0 +1,35 @@
+# Reviewed recovery-history false positives only. These exact fingerprints are
+# CocoaPods checksums, BoringSSL ASN.1 tags/OID names, xxhash vector intrinsic
+# expressions, and Xcode generated object IDs. Future changes are still scanned.
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Podfile.lock:generic-api-key:918
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Podfile.lock:generic-api-key:919
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/handoff.cc.grpc_back:generic-api-key:805
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/handoff.cc:generic-api-key:805
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/ssl_asn1.cc.grpc_back:generic-api-key:179
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/ssl_asn1.cc.grpc_back:generic-api-key:193
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/ssl_asn1.cc:generic-api-key:179
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods 2/BoringSSL-GRPC/src/ssl/ssl_asn1.cc:generic-api-key:193
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/crypto/obj/obj_dat.h.grpc_back:generic-api-key:7362
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/crypto/obj/obj_dat.h:generic-api-key:7362
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/handoff.cc.grpc_back:generic-api-key:805
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/handoff.cc:generic-api-key:805
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/ssl_asn1.cc.grpc_back:generic-api-key:179
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/ssl_asn1.cc.grpc_back:generic-api-key:193
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/ssl_asn1.cc:generic-api-key:179
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/BoringSSL-GRPC/src/ssl/ssl_asn1.cc:generic-api-key:193
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Manifest 2.lock:generic-api-key:898
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Manifest 2.lock:generic-api-key:899
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Manifest.lock:generic-api-key:918
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Manifest.lock:generic-api-key:919
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Pods.xcodeproj/project.pbxproj:square-access-token:29557
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/Pods.xcodeproj/project.pbxproj:square-access-token:30834
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-C++/third_party/xxhash/xxhash.h:generic-api-key:3734
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-C++/third_party/xxhash/xxhash.h:generic-api-key:3783
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-C++/third_party/xxhash/xxhash.h:generic-api-key:3849
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-C++/third_party/xxhash/xxhash.h:generic-api-key:3881
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-Core/third_party/xxhash/xxhash.h:generic-api-key:3734
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-Core/third_party/xxhash/xxhash.h:generic-api-key:3783
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-Core/third_party/xxhash/xxhash.h:generic-api-key:3849
+c50764854c8d5694814d23bfbadfa76539fc4f5c:Pods/gRPC-Core/third_party/xxhash/xxhash.h:generic-api-key:3881
+c50764854c8d5694814d23bfbadfa76539fc4f5c:build/Debug-iphonesimulator/BoringSSL-GRPC/openssl_grpc.framework/PrivateHeaders/crypto/obj/obj_dat 2.h:generic-api-key:7362
+c50764854c8d5694814d23bfbadfa76539fc4f5c:build/Debug-iphonesimulator/BoringSSL-GRPC/openssl_grpc.framework/PrivateHeaders/crypto/obj/obj_dat.h:generic-api-key:7362

@@ -8,6 +8,7 @@
 import Foundation
 import UIKit
 import CoreFoundation
+import FirebaseFunctions
 import FirebaseAuth
 import FirebaseFirestore
 
@@ -90,6 +91,8 @@ enum StudyAccessFeature {
         }
     }
 
+    var serverName: String { self == .generator ? "generator" : "grammar" }
+
     var buttonTitle: String {
         switch self {
         case .generator:
@@ -105,17 +108,50 @@ struct StudyAccessSnapshot {
     let remainingFreeUses: Int
     let dailyLimit: Int
     var errorMessage: String? = nil
+    var resetAt: Date? = nil
+    var remainingTokens: Int? = nil
+    var dailyTokenLimit: Int? = nil
 
-    var canUseFeature: Bool { errorMessage == nil && (isPremium || remainingFreeUses > 0) }
+    var canUseFeature: Bool { errorMessage == nil && (remainingTokens == nil || remainingTokens! > 0) && (isPremium || remainingFreeUses > 0) }
+    var resetDescription: String {
+        guard let resetAt else { return "at the next daily reset" }
+        return resetAt.formatted(date: .abbreviated, time: .shortened)
+    }
+    var allowanceDescription: String {
+        let sessions = isPremium ? "Premium study sessions" : "\(remainingFreeUses) of \(dailyLimit) free sessions left"
+        guard let remainingTokens, let dailyTokenLimit, dailyTokenLimit > 0 else { return sessions }
+        let percentage = Int((Double(remainingTokens) / Double(dailyTokenLimit)) * 100)
+        return "\(sessions). Daily AI budget: \(percentage)% remaining. Resets \(resetDescription)."
+    }
+    var limitMessage: String {
+        if let errorMessage { return errorMessage }
+        if remainingTokens == 0 { return "Your daily AI budget is used up. It resets \(resetDescription). Your saved material and offline practice remain available." }
+        return "Your \(dailyLimit) free sessions for today are used up. They reset \(resetDescription). Premium includes more sessions with a daily fair-use budget."
+    }
     var buttonTitle: String {
         if errorMessage != nil { return "Check access" }
+        if remainingTokens == 0 { return "Daily AI budget used" }
         return isPremium ? "Premium Active" : "Free: \(remainingFreeUses) Left"
     }
+    func confirmMessage(for modeName: String) -> String { errorMessage ?? "Mode: \(modeName)\n\(allowanceDescription)" }
 
-    func confirmMessage(for modeName: String) -> String {
-        if let errorMessage { return errorMessage }
-        if isPremium { return "Mode: \(modeName)\nPlan: Premium\nCreate your next study set" }
-        return "Mode: \(modeName)\nPlan: Free\nThis will use 1 of your \(dailyLimit) daily free sessions. Remaining right now: \(remainingFreeUses)"
+    static func parse(_ value: Any, feature: StudyAccessFeature) throws -> StudyAccessSnapshot {
+        guard let data = value as? [String: Any], data["feature"] as? String == feature.serverName,
+              let policy = integer(data["policyVersion"]), policy == 2,
+              let premium = data["isPremium"] as? NSNumber, CFGetTypeID(premium) == CFBooleanGetTypeID(),
+              let dailyLimit = integer(data["dailyLimit"]), dailyLimit > 0, dailyLimit <= 1_000,
+              let remaining = integer(data["remainingFreeUses"]), remaining <= dailyLimit,
+              let tokens = integer(data["remainingTokens"]),
+              let tokenLimit = integer(data["dailyTokenLimit"]), tokenLimit > 0, tokens <= tokenLimit,
+              let reset = data["resetAt"] as? NSNumber, CFGetTypeID(reset) != CFBooleanGetTypeID(),
+              reset.doubleValue.isFinite, (0...32_503_680_000_000).contains(reset.doubleValue) else { throw StudyAccessError.invalidUsage }
+        return StudyAccessSnapshot(isPremium: premium.boolValue, remainingFreeUses: remaining, dailyLimit: dailyLimit,
+                                   resetAt: Date(timeIntervalSince1970: reset.doubleValue / 1000), remainingTokens: tokens, dailyTokenLimit: tokenLimit)
+    }
+    private static func integer(_ value: Any?) -> Int? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), number.doubleValue.isFinite,
+              number.doubleValue == Double(number.intValue), number.intValue >= 0 else { return nil }
+        return number.intValue
     }
 }
 
@@ -131,7 +167,7 @@ enum StudyAccessError: LocalizedError {
 
 /// Small main-queue gate shared by the legacy services. Late SDK callbacks cannot
 /// complete an operation twice after its UI deadline has elapsed.
-final class StudyCallback<Value> {
+final class StudyCallback<Value>: @unchecked Sendable {
     private var completion: ((Value) -> Void)?
     init(_ completion: @escaping (Value) -> Void) { self.completion = completion }
     func finish(_ value: Value) {
@@ -178,97 +214,70 @@ enum StudyUsagePolicy {
 }
 
 final class StudyAccessManager {
-    typealias PremiumCheck = (@escaping (Result<Bool, Error>) -> Void) -> Void
-    typealias UsageRead = (String, @escaping (Result<[String: Any], Error>) -> Void) -> Void
-    typealias UsageUpdate = (String, StudyAccessFeature, String, @escaping (Result<Void, Error>) -> Void) -> Void
+    typealias Callable = _MessageService.Callable
     static let shared = StudyAccessManager()
     private let userID: () -> String?
-    private let premium: PremiumCheck
-    private let readUsage: UsageRead
-    private let updateUsage: UsageUpdate
-    private let today: () -> String
+    private let call: Callable
 
-    init(userID: @escaping () -> String? = { Auth.auth().currentUser?.uid },
-         premium: @escaping PremiumCheck = { IAPManager.shared.subscriptionStatus(completion: $0) },
-         readUsage: UsageRead? = nil, updateUsage: UsageUpdate? = nil,
-         today: @escaping () -> String = { StudyUsagePolicy.todayKey() }) {
+    init(userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, call: Callable? = nil) {
         self.userID = userID
-        self.premium = premium
-        self.today = today
-        self.readUsage = readUsage ?? { uid, completion in
-            Firestore.firestore().collection("users").document(uid).getDocument { snapshot, error in
+        self.call = call ?? { endpoint, payload, completion in
+            let callable = Functions.functions().httpsCallable(endpoint)
+            callable.timeoutInterval = 20
+            callable.call(payload) { result, error in
                 if let error { completion(.failure(error)) }
-                else if let data = snapshot?.data() { completion(.success(data)) }
+                else if let value = result?.data { completion(.success(value)) }
                 else { completion(.failure(StudyAccessError.unavailable)) }
-            }
-        }
-        self.updateUsage = updateUsage ?? { uid, feature, today, completion in
-            let database = Firestore.firestore()
-            let reference = database.collection("users").document(uid)
-            database.runTransaction({ transaction, errorPointer -> Any? in
-                do {
-                    guard Auth.auth().currentUser?.uid == uid else { throw StudyAIRequestError.accountChanged }
-                    let snapshot = try transaction.getDocument(reference)
-                    guard let data = snapshot.data() else { throw StudyAccessError.unavailable }
-                    let update = try StudyUsagePolicy.update(in: data, feature: feature, today: today)
-                    transaction.setData(update, forDocument: reference, merge: true)
-                } catch { errorPointer?.pointee = error as NSError }
-                return nil
-            }) { _, error in
-                if let error { completion(.failure(error)) } else { completion(.success(())) }
             }
         }
     }
 
-    func accessSnapshot(for feature: StudyAccessFeature, completion: @escaping (StudyAccessSnapshot) -> Void) {
+    func accessSnapshot(for feature: StudyAccessFeature, refreshBilling: Bool = false, completion: @escaping (StudyAccessSnapshot) -> Void) {
         let requestedUserID = userID()
         func denied(_ error: Error) -> StudyAccessSnapshot {
-            StudyAccessSnapshot(isPremium: false, remainingFreeUses: 0, dailyLimit: feature.dailyFreeLimit, errorMessage: error.localizedDescription)
+            StudyAccessSnapshot(isPremium: false, remainingFreeUses: 0, dailyLimit: feature.dailyFreeLimit,
+                                errorMessage: StudyAIErrorMessage.message(for: error) ?? error.localizedDescription)
         }
         let callback = StudyCallback<StudyAccessSnapshot> { snapshot in
             completion(self.userID() == requestedUserID ? snapshot : denied(StudyAIRequestError.accountChanged))
         }
         guard let uid = requestedUserID, !uid.isEmpty else { callback.finish(denied(StudyAIRequestError.signInRequired)); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { callback.finish(denied(StudyAccessError.unavailable)) }
-        premium { result in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 22) { callback.finish(denied(StudyAccessError.unavailable)) }
+        call("getStudyAccess", ["feature": feature.serverName, "refreshBilling": refreshBilling, "expectedUserID": uid]) { result in
             guard self.userID() == uid else { callback.finish(denied(StudyAIRequestError.accountChanged)); return }
-            switch result {
-            case .failure: callback.finish(denied(StudyAccessError.unavailable))
-            case .success(true):
-                callback.finish(StudyAccessSnapshot(isPremium: true, remainingFreeUses: feature.dailyFreeLimit, dailyLimit: feature.dailyFreeLimit))
-            case .success(false):
-                self.readUsage(uid) { result in
-                    guard self.userID() == uid else { callback.finish(denied(StudyAIRequestError.accountChanged)); return }
-                    do {
-                        let data = try result.get()
-                        let count = try StudyUsagePolicy.count(in: data, feature: feature, today: self.today())
-                        callback.finish(StudyAccessSnapshot(isPremium: false, remainingFreeUses: feature.dailyFreeLimit - count, dailyLimit: feature.dailyFreeLimit))
-                    } catch { callback.finish(denied(StudyAccessError.unavailable)) }
-                }
-            }
+            do { callback.finish(try StudyAccessSnapshot.parse(result.get(), feature: feature)) }
+            catch { callback.finish(denied(error)) }
         }
     }
 
+    func syncBilling(completion: @escaping (Result<StudyAccessSnapshot, Error>) -> Void) {
+        let uid = userID()
+        let callback = StudyCallback<Result<StudyAccessSnapshot, Error>> { result in
+            completion(self.userID() == uid ? result : .failure(StudyAIRequestError.accountChanged))
+        }
+        guard let uid, !uid.isEmpty else { callback.finish(.failure(StudyAIRequestError.signInRequired)); return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 22) { callback.finish(.failure(StudyAccessError.unavailable)) }
+        call("syncStudyBilling", ["expectedUserID": uid]) { result in
+            do {
+                guard self.userID() == uid else { throw StudyAIRequestError.accountChanged }
+                guard let pair = try result.get() as? [String: Any], let generator = pair["generator"], let grammar = pair["grammar"] else { throw StudyAccessError.invalidUsage }
+                let snapshot = try StudyAccessSnapshot.parse(generator, feature: .generator)
+                let other = try StudyAccessSnapshot.parse(grammar, feature: .grammar)
+                guard snapshot.isPremium == other.isPremium else { throw StudyAccessError.invalidUsage }
+                callback.finish(.success(snapshot))
+            } catch { callback.finish(.failure(error)) }
+        }
+    }
+
+    // The AI callable reserves and settles usage. Retained as an account-checked
+    // compatibility hook so older controllers never write allowance fields.
     func recordSuccessfulUse(for feature: StudyAccessFeature, expectedUserID: String? = nil,
                              completion: ((Result<Void, Error>) -> Void)? = nil) {
-        let requestedUserID = userID()
-        let callback = StudyCallback<Result<Void, Error>> { result in
-            completion?(self.userID() == requestedUserID ? result : .failure(StudyAIRequestError.accountChanged))
-        }
-        guard let uid = requestedUserID, !uid.isEmpty else { callback.finish(.failure(StudyAIRequestError.signInRequired)); return }
-        guard expectedUserID == nil || expectedUserID == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { callback.finish(.failure(StudyAccessError.unavailable)) }
-        premium { result in
-            guard self.userID() == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
-            switch result {
-            case .failure(let error): callback.finish(.failure(error))
-            case .success(true): callback.finish(.success(()))
-            case .success(false):
-                self.updateUsage(uid, feature, self.today()) { result in
-                    guard self.userID() == uid else { callback.finish(.failure(StudyAIRequestError.accountChanged)); return }
-                    callback.finish(result)
-                }
-            }
+        let uid = userID()
+        DispatchQueue.main.async {
+            guard let uid, !uid.isEmpty else { completion?(.failure(StudyAIRequestError.signInRequired)); return }
+            guard self.userID() == uid, expectedUserID == nil || expectedUserID == uid else { completion?(.failure(StudyAIRequestError.accountChanged)); return }
+            completion?(.success(()))
         }
     }
 }
@@ -568,18 +577,18 @@ enum StudyContentRenderer {
         let scriptPolicy: String
         let fontPolicy: String
         if format == .formulaText {
-            scriptPolicy = "'nonce-studyai-math-configuration' https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"
-            fontPolicy = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/"
+            scriptPolicy = "'nonce-studyai-math-configuration' studyai-math://renderer/MathJax/tex-chtml.js"
+            fontPolicy = "studyai-math://renderer/MathJax/output/chtml/fonts/woff-v2/"
             mathScripts = #"""
             <script nonce="studyai-math-configuration">
             window.MathJax = {
               tex: {inlineMath: [['$', '$'], ['\\(', '\\)']], packages: ['base', 'ams', 'newcommand', 'configmacros'], maxMacros: 1000, maxBuffer: 10000},
-              loader: {load: []},
+              loader: {load: [], paths: {mathjax: 'studyai-math://renderer/MathJax'}},
               options: {enableMenu: false},
-              chtml: {fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2/'}
+              chtml: {fontURL: 'studyai-math://renderer/MathJax/output/chtml/fonts/woff-v2'}
             };
             </script>
-            <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+            <script defer src="studyai-math://renderer/MathJax/tex-chtml.js"></script>
             """#
         } else {
             scriptPolicy = "'none'"
@@ -607,18 +616,81 @@ enum StudyContentRenderer {
     }
 
     static func allowsNavigation(to url: URL?, isMainFrame: Bool, isInitialLoad: Bool) -> Bool {
-        isInitialLoad && isMainFrame && url?.absoluteString == "about:blank"
+        isInitialLoad && isMainFrame && ["about:blank", StudyMathAssetHandler.documentURL.absoluteString].contains(url?.absoluteString ?? "")
     }
+}
+
+import CryptoKit
+
+/// Serves only the in-memory document and integrity-checked, bundled MathJax
+/// assets. No file URL, arbitrary bundle path, HTTP redirect, or network fetch.
+final class StudyMathAssetHandler: NSObject, WKURLSchemeHandler {
+    static let documentURL = URL(string: "studyai-math://renderer/document")!
+    private struct Manifest: Decodable { let version: String; let files: [String: String] }
+    private let document: Data
+    private let root: URL?
+    private let files: [String: String]
+    private(set) var servedPaths: [String] = []
+
+    init(document: String, bundle: Bundle = .main) {
+        self.document = Data(document.utf8)
+        root = bundle.url(forResource: "MathJax", withExtension: nil)
+        if let root, let data = try? Data(contentsOf: root.appendingPathComponent("MANIFEST.json")),
+           data.count <= 20_000, let manifest = try? JSONDecoder().decode(Manifest.self, from: data), manifest.version == "3.2.2" {
+            files = manifest.files
+        } else { files = [:] }
+        super.init()
+    }
+
+    func asset(for url: URL) throws -> (data: Data, mimeType: String) {
+        guard url.scheme == "studyai-math", url.host == "renderer", url.user == nil, url.password == nil,
+              url.port == nil, url.query == nil, url.fragment == nil else { throw URLError(.unsupportedURL) }
+        if url == Self.documentURL { return (document, "text/html") }
+        guard url.path.hasPrefix("/MathJax/"), let root else { throw URLError(.fileDoesNotExist) }
+        let name = String(url.path.dropFirst("/MathJax/".count))
+        guard !name.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }),
+              let digest = files[name], digest.count == 64,
+              name == "tex-chtml.js" || (name.hasPrefix("output/chtml/fonts/woff-v2/") && name.hasSuffix(".woff"))
+        else { throw URLError(.noPermissionsToReadFile) }
+        let file = root.appendingPathComponent(name).resolvingSymlinksInPath()
+        guard file.path.hasPrefix(root.resolvingSymlinksInPath().path + "/"),
+              let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 2_000_000 else { throw URLError(.dataLengthExceedsMaximum) }
+        let data = try Data(contentsOf: file)
+        guard SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == digest else { throw URLError(.cannotDecodeContentData) }
+        return (data, name.hasSuffix(".js") ? "application/javascript" : "font/woff")
+    }
+
+    func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        do {
+            guard let url = urlSchemeTask.request.url else { throw URLError(.badURL) }
+            let value = try asset(for: url)
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
+                "Content-Type": value.mimeType, "Content-Length": String(value.data.count),
+                "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"
+            ])!
+            servedPaths.append(url.path)
+            urlSchemeTask.didReceive(response)
+            urlSchemeTask.didReceive(value.data)
+            urlSchemeTask.didFinish()
+        } catch { urlSchemeTask.didFailWithError(error) }
+    }
+    func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {}
 }
 
 /// All navigation and browser state are isolated from generated study content.
 final class StudyContentWebView: WKWebView, WKNavigationDelegate {
     var onHeightChange: ((CGFloat) -> Void)?
+    private(set) var isReadyForExport = false
+    let mathAssets: StudyMathAssetHandler
+    private let format: StudyContentRenderer.Format
     private var isInitialLoad = true
     private var sizeObservation: NSKeyValueObservation?
 
     init(content: String, format: StudyContentRenderer.Format) {
+        self.format = format
+        mathAssets = StudyMathAssetHandler(document: StudyContentRenderer.htmlDocument(content: content, format: format))
         let configuration = WKWebViewConfiguration()
+        configuration.setURLSchemeHandler(mathAssets, forURLScheme: "studyai-math")
         configuration.websiteDataStore = .nonPersistent()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = format == .formulaText
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -630,7 +702,7 @@ final class StudyContentWebView: WKWebView, WKNavigationDelegate {
         sizeObservation = scrollView.observe(\.contentSize, options: [.new]) { [weak self] scrollView, _ in
             self?.reportHeight(scrollView.contentSize.height)
         }
-        loadHTMLString(StudyContentRenderer.htmlDocument(content: content, format: format), baseURL: nil)
+        load(URLRequest(url: StudyMathAssetHandler.documentURL))
     }
 
     required init?(coder: NSCoder) { return nil }
@@ -646,6 +718,28 @@ final class StudyContentWebView: WKWebView, WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if format == .formulaText {
+            callAsyncJavaScript("""
+                await MathJax.startup.promise;
+                if (document.querySelector('mjx-container')) {
+                  // FontFaceSet.ready also resolves after a failed font request.
+                  // Loading the main face explicitly rejects missing local assets.
+                  document.documentElement.getBoundingClientRect();
+                  const main = await document.fonts.load('18px MJXTEX', 'x');
+                  await document.fonts.ready;
+                  if (!main.length || Array.from(document.fonts).some(font => font.status === 'error')) {
+                    throw new Error('Bundled math fonts could not load.');
+                  }
+                }
+                return document.documentElement.scrollHeight;
+                """, arguments: [:], in: nil, in: .page) { [weak self] result in
+                guard let self else { return }
+                if case .success(let height) = result {
+                    self.isReadyForExport = true
+                    self.reportHeight(CGFloat((height as? NSNumber)?.doubleValue ?? 350))
+                }
+            }
+        } else { isReadyForExport = true }
         // This fixed application script is permitted while page scripts remain
         // disabled. Model output is never interpolated into evaluated JavaScript.
         evaluateJavaScript("document.documentElement.scrollHeight") { [weak self] value, _ in

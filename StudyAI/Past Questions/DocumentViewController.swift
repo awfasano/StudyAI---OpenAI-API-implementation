@@ -199,7 +199,7 @@ class DocumentViewController: UIViewController, WKNavigationDelegate,UITextViewD
     func exportPDFHTML() {
         guard let document = docInformation else { return }
         if document.docType == "Latex", let webView = webView as? StudyContentWebView {
-            guard !webView.isLoading else {
+            guard !webView.isLoading, webView.isReadyForExport else {
                 showExportError("Your document is still loading. Try exporting it again in a moment.")
                 return
             }

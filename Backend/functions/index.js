@@ -1,13 +1,45 @@
-const {onCall, HttpsError} = require("firebase-functions/v2/https");
+const {onCall: firebaseOnCall, onRequest, HttpsError} = require("firebase-functions/v2/https");
 const {onInit} = require("firebase-functions/v2/core");
-const admin = require("firebase-admin");
+const {initializeApp} = require("firebase-admin/app");
+const {getFirestore, FieldValue, Timestamp} = require("firebase-admin/firestore");
+const {getAuth} = require("firebase-admin/auth");
+const {getStorage} = require("firebase-admin/storage");
+const {onSchedule} = require("firebase-functions/v2/scheduler");
 
 let db;
 
 onInit(() => {
-  admin.initializeApp();
-  db = admin.firestore();
+  initializeApp();
+  db = getFirestore();
 });
+
+const accountAccess = require("./lib/account-access")({getDB: () => db, HttpsError});
+const requestIdentity = require("./lib/request-identity")(HttpsError);
+const appCheckOptions = require("./lib/app-check-policy")();
+function onCall(options, handler) {
+  return firebaseOnCall({...appCheckOptions, ...options}, async (request) => {
+    if (request.auth?.uid) {
+      requestIdentity.expected(request.auth.uid, request.data?.expectedUserID, false);
+      await accountAccess.check(request.auth.uid);
+    }
+    return handler(request);
+  });
+}
+function registerAI(name, options, handler) {
+  exports[`${name}V2`] = onCall(options, handler);
+  exports[name] = onCall(options, (request) => {
+    // Transitional compatibility for installed clients: same server allowance,
+    // but requests without client identity cannot provide response-loss replay.
+    const data = request.data && typeof request.data === "object" && !Array.isArray(request.data) ? {...request.data} : request.data;
+    if (data && request.auth?.uid) {
+      if (data.requestID === undefined) { data.requestID = require("node:crypto").randomUUID(); data.requestCreatedAt = Date.now(); }
+      if (data.expectedUserID === undefined) data.expectedUserID = request.auth.uid;
+      if (["gpt4", "gpt3", "gpt-3.5-turbo", "gpt-4"].includes(data.model)) data.model = "gpt-4.1-mini";
+    }
+    return handler({...request, data});
+  });
+}
+const billing = require("./lib/billing-service")({getDB: () => db, HttpsError});
 
 let openaiClient = null;
 const OPENAI_TIMEOUT_MS = 90000;
@@ -349,19 +381,11 @@ const PUBLIC_LIBRARY_STARTER_DECKS = [
 // Shared with tests: validation/error handling must use the production implementation.
 const aiHelpers = require("./lib/ai-helpers")(HttpsError);
 const {makeAssistantPayload, validateRequestData, toAIHttpsError} = aiHelpers;
-const aiService = require("./lib/ai-service")({getDB: () => db, getClient: getOpenAIClient, HttpsError, helpers: aiHelpers});
+const aiService = require("./lib/ai-service")({getDB: () => db, getClient: getOpenAIClient, HttpsError, helpers: aiHelpers, getEntitlement: billing.getEntitlement});
 const requestAIText = (options) => aiService.complete(options);
-const {validateDeckCards} = require("./lib/legacy-deck-validation")(HttpsError);
-function validateDocumentID(data, field) {
-  const value = data?.[field];
-  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
-    throw new HttpsError("invalid-argument", `Provide a valid ${field}.`);
-  }
-  return value;
-}
-
-exports.getData = onCall(
-    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY"]},
+const messageResponseFormat = require("./lib/message-response-format")(HttpsError);
+registerAI("getData",
+    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY", "REVENUECAT_SECRET_KEY"]},
     async (request) => {
       if (!request.auth) {
         throw new HttpsError(
@@ -381,7 +405,7 @@ exports.getData = onCall(
 
       try {
         const completion = await requestAIText({
-          uid,
+          uid, expectedUserID: data.expectedUserID, requestID: data.requestID, requestCreatedAt: data.requestCreatedAt,
           operation: "getData",
           model: data.model,
           instructions: data.system,
@@ -401,8 +425,8 @@ exports.getData = onCall(
     },
 );
 
-exports.getMessages = onCall(
-    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY"]},
+registerAI("getMessages",
+    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY", "REVENUECAT_SECRET_KEY"]},
     async (request) => {
       if (!request.auth) {
         throw new HttpsError(
@@ -421,14 +445,16 @@ exports.getMessages = onCall(
 
       const uid = request.auth.uid;
       const maxTokens = data.max_tokens ?? 2000;
+      const formatOptions = messageResponseFormat.optionsForMessages(data);
 
       try {
         const completion = await requestAIText({
-          uid,
+          uid, expectedUserID: data.expectedUserID, requestID: data.requestID, requestCreatedAt: data.requestCreatedAt,
           operation: "getMessages",
           model: data.model ?? "gpt-4.1-mini",
           messages: data.messages,
           maxOutputTokens: maxTokens,
+          ...formatOptions,
         });
         const tokensConsumed = completion.tokensConsumed;
 
@@ -443,8 +469,8 @@ exports.getMessages = onCall(
     },
 );
 
-exports.getDataWithImage = onCall(
-    {timeoutSeconds: 300, memory: "2GiB", secrets: ["OPENAI_API_KEY"]},
+registerAI("getDataWithImage",
+    {timeoutSeconds: 300, memory: "2GiB", secrets: ["OPENAI_API_KEY", "REVENUECAT_SECRET_KEY"]},
     async (request) => {
       if (!request.auth) {
         throw new HttpsError(
@@ -485,7 +511,7 @@ exports.getDataWithImage = onCall(
 
       try {
         const completion = await requestAIText({
-          uid,
+          uid, expectedUserID: data.expectedUserID, requestID: data.requestID, requestCreatedAt: data.requestCreatedAt,
           operation: "getDataWithImage",
           model: data.model,
           instructions: data.system,
@@ -505,8 +531,8 @@ exports.getDataWithImage = onCall(
     },
 );
 
-exports.getDataGrammar = onCall(
-    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY"]},
+registerAI("getDataGrammar",
+    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY", "REVENUECAT_SECRET_KEY"]},
     async (request) => {
       if (!request.auth) {
         throw new HttpsError(
@@ -530,7 +556,7 @@ exports.getDataGrammar = onCall(
 
       try {
         const completion = await requestAIText({
-          uid,
+          uid, expectedUserID: data.expectedUserID, requestID: data.requestID, requestCreatedAt: data.requestCreatedAt,
           operation: "getDataGrammar",
           model: data.model ?? "gpt-5-mini",
           instructions: systemMessage,
@@ -550,135 +576,8 @@ exports.getDataGrammar = onCall(
     },
 );
 
-exports.shareDeck = onCall(
-    {timeoutSeconds: 60, memory: "256MiB"},
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "You must be logged in to share a deck.",
-        );
-      }
-
-      const deckId = validateDocumentID(request.data, "deckId");
-      if (!deckId || typeof deckId !== "string") {
-        throw new HttpsError(
-            "invalid-argument",
-            "\"deckId\" is required.",
-        );
-      }
-
-      const uid = request.auth.uid;
-      const deckDoc = await db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc(deckId).get();
-
-      if (!deckDoc.exists) {
-        throw new HttpsError("not-found", "Deck not found.");
-      }
-
-      const deckData = deckDoc.data();
-      const cards = validateDeckCards(deckData);
-
-      const shareRef = db.collection("sharedDecks").doc();
-      const expiresAt = new Date();
-      expiresAt.setDate(expiresAt.getDate() + 30);
-
-      await shareRef.set({
-        ownerId: uid,
-        topic: deckData.topic || "",
-        field: deckData.field || "",
-        subject: deckData.subject || "",
-        cards: cards,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        expiresAt: admin.firestore.Timestamp.fromDate(expiresAt),
-        importCount: 0,
-      });
-
-      return {
-        shareId: shareRef.id,
-        shareUrl: `https://aicademy.us/share/${shareRef.id}`,
-      };
-    },
-);
-
-exports.importSharedDeck = onCall(
-    {timeoutSeconds: 60, memory: "256MiB"},
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "You must be logged in to import a deck.",
-        );
-      }
-
-      const shareId = validateDocumentID(request.data, "shareId");
-      if (!shareId || typeof shareId !== "string") {
-        throw new HttpsError(
-            "invalid-argument",
-            "\"shareId\" is required.",
-        );
-      }
-
-      const shareDoc = await db.collection("sharedDecks").doc(shareId).get();
-      if (!shareDoc.exists) {
-        throw new HttpsError(
-            "not-found",
-            "Shared deck not found or has expired.",
-        );
-      }
-
-      const shareData = shareDoc.data();
-
-      if (shareData.expiresAt && shareData.expiresAt.toDate() < new Date()) {
-        throw new HttpsError(
-            "not-found",
-            "This shared deck has expired.",
-        );
-      }
-
-      const uid = request.auth.uid;
-      const cards = validateDeckCards(shareData).map((card) => ({
-        term: card.term,
-        definition: card.definition,
-        mastered: false,
-        interval: 1,
-        easeFactor: 2.5,
-        repetitions: 0,
-      }));
-
-      const fmt = new Date().toLocaleDateString("en-US", {
-        month: "2-digit",
-        day: "2-digit",
-        year: "numeric",
-      });
-
-      const deckRef = db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc();
-      const batch = db.batch();
-      batch.set(deckRef, {
-        topic: shareData.topic || "",
-        field: shareData.field || "",
-        subject: shareData.subject || "",
-        date: admin.firestore.FieldValue.serverTimestamp(),
-        dateString: fmt,
-        cards: cards,
-      });
-
-      batch.update(db.collection("sharedDecks").doc(shareId), {
-        importCount: admin.firestore.FieldValue.increment(1),
-      });
-      await batch.commit();
-
-      return {
-        deckId: deckRef.id,
-        topic: shareData.topic,
-        cardCount: cards.length,
-      };
-    },
-);
-
-exports.generateStudyPlan = onCall(
-    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY"]},
+registerAI("generateStudyPlan",
+    {timeoutSeconds: 300, memory: "1GiB", secrets: ["OPENAI_API_KEY", "REVENUECAT_SECRET_KEY"]},
     async (request) => {
       if (!request.auth) {
         throw new HttpsError(
@@ -698,7 +597,8 @@ exports.generateStudyPlan = onCall(
 
       const uid = request.auth.uid;
       const examDate = new Date(data.examDate);
-      const today = new Date();
+      requestIdentity.check(data);
+      const today = new Date(data.requestCreatedAt);
       const daysUntilExam = Math.max(
           1,
           Math.ceil((examDate - today) / (1000 * 60 * 60 * 24)),
@@ -738,8 +638,9 @@ Keep each day concise and practical.`;
 
       try {
         const completion = await requestAIText({
-          uid,
+          uid, expectedUserID: data.expectedUserID, requestID: data.requestID, requestCreatedAt: data.requestCreatedAt,
           operation: "generateStudyPlan",
+          requestMetadata: {title: data.title || null},
           model: data.model ?? "gpt-5-mini",
           instructions: systemPrompt,
           messages: [
@@ -747,7 +648,7 @@ Keep each day concise and practical.`;
           ],
           maxOutputTokens: studyPlanMaxOutputTokens,
           textFormat: STUDY_PLAN_TEXT_FORMAT,
-          ...((data.model ?? "gpt-5-mini").startsWith("gpt-5") ? {reasoning: {effort: "minimal"}} : {}),
+          ...(data.model === "gpt-5.4-mini" ? {reasoning: {effort: "low"}} : (data.model ?? "gpt-5-mini").startsWith("gpt-5") ? {reasoning: {effort: "minimal"}} : {}),
         });
         const reply = completion.text;
         const tokensConsumed = completion.tokensConsumed;
@@ -762,6 +663,7 @@ Keep each day concise and practical.`;
               {
                 provider: "openai",
                 operation: "generateStudyPlan",
+          requestMetadata: {title: data.title || null},
                 responseId: completion.responseId,
               },
           );
@@ -784,31 +686,41 @@ Keep each day concise and practical.`;
               {
                 provider: "openai",
                 operation: "generateStudyPlan",
+          requestMetadata: {title: data.title || null},
                 responseId: completion.responseId,
               },
           );
         }
 
         const planRef = db.collection("users").doc(uid)
-            .collection("studyPlans").doc();
+            .collection("studyPlans").doc(requestIdentity.hash({uid, requestID: data.requestID.toLowerCase()}).slice(0, 40));
         const planData = {
           title: data.title || `${data.subject} Study Plan`,
-          examDate: admin.firestore.Timestamp.fromDate(examDate),
+          examDate: Timestamp.fromDate(examDate),
           subject: data.subject,
           field: data.field || "",
           topics: topics,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: Timestamp.fromMillis(Date.now()),
           status: "active",
           notificationsEnabled: false,
           dailyStudyTime: "",
           dailyPlan: dailyPlan,
         };
 
-        await planRef.set(planData);
+        const saveReceipt = db.collection("legacyMutationRequests").doc(uid).collection("receipts").doc(`plan-${data.requestID.toLowerCase()}`);
+        const storedPlan = await db.runTransaction(async (tx) => {
+          await accountAccess.check(uid, tx, true);
+          const [saved, existing] = await tx.getAll(saveReceipt, planRef);
+          if (saved.exists && !existing.exists) throw new HttpsError("not-found", "This study plan was deleted. Start a new request to create another.");
+          if (existing.exists) return existing.data();
+          tx.set(planRef, planData);
+          tx.set(saveReceipt, {planID: planRef.id, expiresAt: requestIdentity.check(data).expiresAt});
+          return planData;
+        });
 
         return {
           planId: planRef.id,
-          plan: planData,
+          plan: storedPlan,
           tokensUsed: tokensConsumed,
           responseId: completion.responseId,
         };
@@ -857,14 +769,14 @@ exports.seedPublicLibraryIfEmpty = onCall(
             subject: deck.subject,
             cards: deck.cards,
             cardCount: deck.cards.length,
-            publishedAt: admin.firestore.FieldValue.serverTimestamp(),
+            publishedAt: FieldValue.serverTimestamp(),
             importCount: 0,
             isStarterSeed: true,
           });
         });
 
         batch.set(markerRef, {
-          seededAt: admin.firestore.FieldValue.serverTimestamp(),
+          seededAt: FieldValue.serverTimestamp(),
           source: "carlisle-starter-library",
           deckCount: PUBLIC_LIBRARY_STARTER_DECKS.length,
         }, {merge: true});
@@ -875,194 +787,6 @@ exports.seedPublicLibraryIfEmpty = onCall(
       return {
         seeded: decksToCreate.length > 0,
         count: decksToCreate.length,
-      };
-    },
-);
-
-exports.publishDeck = onCall(
-    {timeoutSeconds: 60, memory: "256MiB"},
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "You must be logged in to publish a deck.",
-        );
-      }
-
-      const deckId = validateDocumentID(request.data, "deckId");
-      if (!deckId || typeof deckId !== "string") {
-        throw new HttpsError(
-            "invalid-argument",
-            "\"deckId\" is required.",
-        );
-      }
-
-      const uid = request.auth.uid;
-      const deckDoc = await db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc(deckId).get();
-
-      if (!deckDoc.exists) {
-        throw new HttpsError("not-found", "Deck not found.");
-      }
-
-      const deckData = deckDoc.data();
-      const cards = validateDeckCards(deckData);
-
-      if (cards.length === 0) {
-        throw new HttpsError(
-            "failed-precondition",
-            "Cannot publish an empty deck.",
-        );
-      }
-
-      // Get user display name
-      const userDoc = await db.collection("users").doc(uid).get();
-      const userData = userDoc.exists ? userDoc.data() : {};
-      const ownerName = [userData.firstName, userData.lastName]
-          .filter(Boolean).join(" ") || "Anonymous";
-
-      const publicRef = db.collection("publicDecks").doc();
-      const batch = db.batch();
-      batch.set(publicRef, {
-        ownerId: uid,
-        ownerName: ownerName,
-        sourceDeckId: deckId,
-        topic: deckData.topic || "",
-        field: deckData.field || "",
-        subject: deckData.subject || "",
-        cards: cards,
-        cardCount: cards.length,
-        publishedAt: admin.firestore.FieldValue.serverTimestamp(),
-        importCount: 0,
-      });
-
-      // Mark the original deck as published
-      batch.update(db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc(deckId), {publishedId: publicRef.id});
-      await batch.commit();
-
-      return {
-        publicDeckId: publicRef.id,
-        cardCount: cards.length,
-      };
-    },
-);
-
-exports.unpublishDeck = onCall(
-    {timeoutSeconds: 60, memory: "256MiB"},
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "You must be logged in.",
-        );
-      }
-
-      const publicDeckId = validateDocumentID(request.data, "publicDeckId");
-      if (!publicDeckId || typeof publicDeckId !== "string") {
-        throw new HttpsError(
-            "invalid-argument",
-            "\"publicDeckId\" is required.",
-        );
-      }
-
-      const uid = request.auth.uid;
-      const publicDoc = await db.collection("publicDecks")
-          .doc(publicDeckId).get();
-
-      if (!publicDoc.exists) {
-        throw new HttpsError("not-found", "Public deck not found.");
-      }
-
-      if (publicDoc.data().ownerId !== uid) {
-        throw new HttpsError(
-            "permission-denied",
-            "You can only unpublish your own decks.",
-        );
-      }
-
-      // Missing/deleted source material must never prevent removing a public copy.
-      await db.runTransaction(async (tx) => {
-        const ref = db.collection("publicDecks").doc(publicDeckId);
-        const current = await tx.get(ref);
-        if (!current.exists) return;
-        if (current.data().ownerId !== uid) throw new HttpsError("permission-denied", "You can only unpublish your own decks.");
-        const sourceDeckId = current.data().sourceDeckId;
-        const sourceRef = typeof sourceDeckId === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(sourceDeckId) ?
-          db.collection("users").doc(uid).collection("flashcardDecks").doc(sourceDeckId) : null;
-        const source = sourceRef ? await tx.get(sourceRef) : null;
-        if (source?.exists && source.data().publishedId === publicDeckId) tx.update(sourceRef, {publishedId: admin.firestore.FieldValue.delete()});
-        tx.delete(ref);
-      });
-      return {success: true};
-    },
-);
-
-exports.importPublicDeck = onCall(
-    {timeoutSeconds: 60, memory: "256MiB"},
-    async (request) => {
-      if (!request.auth) {
-        throw new HttpsError(
-            "unauthenticated",
-            "You must be logged in to import a deck.",
-        );
-      }
-
-      const publicDeckId = validateDocumentID(request.data, "publicDeckId");
-      if (!publicDeckId || typeof publicDeckId !== "string") {
-        throw new HttpsError(
-            "invalid-argument",
-            "\"publicDeckId\" is required.",
-        );
-      }
-
-      const publicDoc = await db.collection("publicDecks")
-          .doc(publicDeckId).get();
-
-      if (!publicDoc.exists) {
-        throw new HttpsError("not-found", "Public deck not found.");
-      }
-
-      const publicData = publicDoc.data();
-      const uid = request.auth.uid;
-
-      const cards = validateDeckCards(publicData).map((card) => ({
-        term: card.term,
-        definition: card.definition,
-        mastered: false,
-        interval: 1,
-        easeFactor: 2.5,
-        repetitions: 0,
-      }));
-
-      const fmt = new Date().toLocaleDateString("en-US", {
-        month: "2-digit",
-        day: "2-digit",
-        year: "numeric",
-      });
-
-      const deckRef = db.collection("users").doc(uid)
-          .collection("flashcardDecks").doc();
-      const batch = db.batch();
-      batch.set(deckRef, {
-        topic: publicData.topic || "",
-        field: publicData.field || "",
-        subject: publicData.subject || "",
-        date: admin.firestore.FieldValue.serverTimestamp(),
-        dateString: fmt,
-        cards: cards,
-      });
-
-      // Increment import count on the public deck
-      batch.update(db.collection("publicDecks").doc(publicDeckId), {
-        importCount: admin.firestore.FieldValue.increment(1),
-      });
-      await batch.commit();
-
-      return {
-        deckId: deckRef.id,
-        topic: publicData.topic,
-        cardCount: cards.length,
       };
     },
 );
@@ -1090,3 +814,42 @@ exports.sharedPackReport = onCall(sharedLibraryOptions, sharedPacks.report);
 exports.sharedPackResolve = onCall(sharedLibraryOptions, sharedPacks.resolve);
 
 module.exports.__testing = aiHelpers;
+
+const legacyDecks = require("./lib/legacy-decks")({getDB: () => db, HttpsError, FieldValue, Timestamp});
+for (const name of ["shareDeck", "publishDeck", "unpublishDeck", "importSharedDeck", "importPublicDeck"]) {
+  exports[name] = onCall({timeoutSeconds: 60, memory: "256MiB", maxInstances: 10}, legacyDecks[name]);
+}
+function accessRequest(request) {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to check your study allowance.");
+  requestIdentity.expected(request.auth.uid, request.data?.expectedUserID);
+  return request.auth.uid;
+}
+exports.getStudyAccess = onCall({timeoutSeconds: 30, memory: "256MiB", secrets: ["REVENUECAT_SECRET_KEY"]}, async (request) => {
+  const uid = accessRequest(request);
+  if (request.data.refreshBilling !== undefined && typeof request.data.refreshBilling !== "boolean") throw new HttpsError("invalid-argument", "Invalid billing refresh option.");
+  return aiService.access(uid, request.data.feature, request.data.refreshBilling === true);
+});
+exports.syncStudyBilling = onCall({timeoutSeconds: 30, memory: "256MiB", secrets: ["REVENUECAT_SECRET_KEY"]}, async (request) => {
+  const uid = accessRequest(request);
+  await billing.getEntitlement(uid, {force: true});
+  const [generator, grammar] = await Promise.all([aiService.access(uid, "generator"), aiService.access(uid, "grammar")]);
+  return {generator, grammar};
+});
+exports.revenueCatWebhook = onRequest({timeoutSeconds: 60, memory: "256MiB", maxInstances: 10, concurrency: 8,
+  secrets: ["REVENUECAT_SECRET_KEY", "REVENUECAT_WEBHOOK_AUTH"]}, async (request, response) => {
+  if (request.method !== "POST") return response.status(405).json({error: "method-not-allowed"});
+  try { return response.status(200).json(await billing.processWebhook(request.rawBody, request.headers)); }
+  catch (error) {
+    const status = error.code === "unauthenticated" ? 401 : error.code === "invalid-argument" ? 400 : 503;
+    return response.status(status).json({error: "webhook-not-processed"});
+  }
+});
+const cleanup = require("./lib/account-cleanup")({getDB: () => db, getAuth, getBucket: () => getStorage().bucket(),
+  deleteBillingCustomer: billing.deleteCustomer, HttpsError});
+// Cleanup deliberately bypasses the ordinary deletion guard: authenticated
+// retries need the existing job receipt. The module requires recent auth.
+exports.deleteStudyAccount = firebaseOnCall({timeoutSeconds: 60, memory: "256MiB", ...appCheckOptions}, cleanup.requestDeletion);
+exports.processAccountDeletionJobs = onSchedule({schedule: "every 5 minutes", timeoutSeconds: 540,
+  memory: "512MiB", maxInstances: 1, secrets: ["REVENUECAT_SECRET_KEY"]}, cleanup.runScheduled);
+
+exports.enqueueDeletedStudyAccount = require("firebase-functions/v1").auth.user().onDelete(cleanup.enqueueDeletedUser);

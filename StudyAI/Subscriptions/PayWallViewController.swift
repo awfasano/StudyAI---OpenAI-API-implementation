@@ -74,6 +74,7 @@ class PayWallViewController: UIViewController {
         AIcademyTheme.styleSubtitle(packageStatusLabel, size: 13)
         packageStatusLabel.text = "Loading plans..."
         loadPackages()
+        if let migration = IAPManager.shared.migrationMessage() { termsView.text = migration }
         
     }
     
@@ -171,6 +172,7 @@ class PayWallViewController: UIViewController {
             case .success(true): self.completePremiumFlow()
             case .success(false): self.showBillingMessage(title: "Premium Not Active", message: "The App Store finished without an active Premium entitlement. Try Restore Purchases or check your subscription in Settings.")
             case .failure(StudyPurchaseError.cancelled): break
+            case .failure(StudyPurchaseError.verificationPending): self.showBillingMessage(title: "Premium Verification Pending", message: StudyPurchaseError.verificationPending.localizedDescription)
             case .failure(let error): self.showBillingMessage(title: "Purchase Did Not Complete", message: error.localizedDescription)
             }
         }

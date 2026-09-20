@@ -335,16 +335,25 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             finishProfileOperation(indicator, userID: user.uid)
             return
         }
-        // Release follow-up: Auth deletion does not remove Firestore profile or
-        // study history. Remote data cleanup needs a verified backend workflow.
-        user.delete { [weak self] error in
-            guard let self else { indicator.hideIndicator(completion: nil); return }
-            self.finishProfileOperation(indicator, userID: user.uid, allowSignedOut: error == nil) {
-                if let error {
-                    self.displayAlertviewController(title: "Unable to Delete Account", msg: error.localizedDescription)
-                    return
+        Task { [weak self] in
+            do {
+                let outcome = try await AccountDeletionCoordinator.shared.delete(userID: user.uid)
+                indicator.hideIndicator {
+                    self?.isProfileOperationInProgress = false
+                    guard Auth.auth().currentUser == nil || Auth.auth().currentUser?.uid == user.uid else { return }
+                    // The SwiftUI session observes the coordinator's completion and
+                    // displays its accepted/complete result after leaving Profile.
+                    guard !AIcademyRuntime.usesSwiftUIRoot, let self else { return }
+                    self.logOutUser()
+                    let alert = UIAlertController(title: outcome.status == .complete ? "Account Deleted" : "Deletion Requested", message: outcome.message, preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .default))
+                    UIWindow.key?.rootViewController?.present(alert, animated: true)
                 }
-                self.logOutUser()
+            } catch {
+                guard let self else { indicator.hideIndicator(completion: nil); return }
+                self.finishProfileOperation(indicator, userID: user.uid) {
+                    self.displayAlertviewController(title: "Unable to Confirm Deletion", msg: error.localizedDescription)
+                }
             }
         }
     }
@@ -379,28 +388,36 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
                   let answer = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !answer.isEmpty,
                   let indicator = self.beginProfileOperation(title: "Updating your profile...") else { return }
-            let database = Firestore.firestore()
-            let document = database.collection("users").document(user.uid)
-            database.runTransaction({ transaction, errorPointer -> Any? in
-                guard Auth.auth().currentUser?.uid == user.uid else {
-                    errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
-                    return nil
-                }
-                do {
-                    _ = try transaction.getDocument(document)
-                    transaction.updateData([field: answer], forDocument: document)
-                } catch {
-                    errorPointer?.pointee = error as NSError
-                }
-                return nil
-            }) { [weak self] _, error in
-                guard let self else { indicator.hideIndicator(completion: nil); return }
-                self.finishProfileOperation(indicator, userID: user.uid) {
-                    if let error {
-                        self.displayAlertviewController(title: "Unable to Update Profile", msg: error.localizedDescription)
-                    } else {
-                        self.displayAlertviewController(title: "Profile Updated", msg: "Successfully updated your information.")
+            do {
+                try StudyFirestorePrivacy.withDatabase { database in
+                    guard Auth.auth().currentUser?.uid == user.uid else { throw StudyAIRequestError.accountChanged }
+                    let document = database.collection("users").document(user.uid)
+                    database.runTransaction({ transaction, errorPointer -> Any? in
+                        guard Auth.auth().currentUser?.uid == user.uid else {
+                            errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
+                            return nil
+                        }
+                        do {
+                            _ = try transaction.getDocument(document)
+                            transaction.updateData([field: answer], forDocument: document)
+                        } catch {
+                            errorPointer?.pointee = error as NSError
+                        }
+                        return nil
+                    }) { [weak self] _, error in
+                        guard let self else { indicator.hideIndicator(completion: nil); return }
+                        self.finishProfileOperation(indicator, userID: user.uid) {
+                            if let error {
+                                self.displayAlertviewController(title: "Unable to Update Profile", msg: error.localizedDescription)
+                            } else {
+                                self.displayAlertviewController(title: "Profile Updated", msg: "Successfully updated your information.")
+                            }
+                        }
                     }
+                }
+            } catch {
+                self.finishProfileOperation(indicator, userID: user.uid) {
+                    self.displayAlertviewController(title: "Unable to Update Profile", msg: error.localizedDescription)
                 }
             }
         })
@@ -419,7 +436,8 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
 
         guard !isProfileOperationInProgress, let user = Auth.auth().currentUser, let currentEmail = user.email else { return }
         let isDeleting = type == "delete"
-        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+        let message = isDeleting ? "This permanently deletes your account and study data. This also clears cached cloud data on this device. Sync any other accounts first. Any App Store subscription must be managed separately in your Apple subscription settings." : nil
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addTextField { textField in
             textField.placeholder = isDeleting ? "Your email address" : "New email address"
             textField.keyboardType = .emailAddress
@@ -431,6 +449,12 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
             textField.placeholder = "Current password"
             textField.textContentType = .password
             textField.isSecureTextEntry = true
+        }
+        if isDeleting {
+            alert.addAction(UIAlertAction(title: "Manage Apple Subscription", style: .default) { _ in
+                guard let url = URL(string: "https://apps.apple.com/account/subscriptions") else { return }
+                UIApplication.shared.open(url)
+            })
         }
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: isDeleting ? "Delete Account" : "Update Email", style: isDeleting ? .destructive : .default) { [weak self, weak alert] _ in
@@ -469,40 +493,15 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
                     self.deleteAccount(user, indicator: indicator)
                     return
                 }
-                user.updateEmail(to: address) { [weak self] error in
+                // Firebase changes the sign-in address only after the new inbox
+                // verifies ownership. Keep the current profile email until then.
+                user.sendEmailVerification(beforeUpdatingEmail: address) { [weak self] error in
                     guard let self else { indicator.hideIndicator(completion: nil); return }
-                    guard Auth.auth().currentUser?.uid == user.uid else {
-                        self.finishProfileOperation(indicator, userID: user.uid)
-                        return
-                    }
-                    if let error {
-                        self.finishProfileOperation(indicator, userID: user.uid) {
-                            self.displayAlertviewController(title: "Unable to Update Email", msg: error.localizedDescription)
-                        }
-                        return
-                    }
-                    let database = Firestore.firestore()
-                    let document = database.collection("users").document(user.uid)
-                    database.runTransaction({ transaction, errorPointer -> Any? in
-                        guard Auth.auth().currentUser?.uid == user.uid else {
-                            errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
-                            return nil
-                        }
-                        do {
-                            _ = try transaction.getDocument(document)
-                            transaction.updateData([field: address, "isVerifiable": false], forDocument: document)
-                        } catch {
-                            errorPointer?.pointee = error as NSError
-                        }
-                        return nil
-                    }) { [weak self] _, error in
-                        guard let self else { indicator.hideIndicator(completion: nil); return }
-                        self.finishProfileOperation(indicator, userID: user.uid) {
-                            if let error {
-                                self.displayAlertviewController(title: "Profile Update Failed", msg: "Your sign-in email changed, but your profile could not be updated. " + error.localizedDescription)
-                            } else {
-                                self.displayAlertviewController(title: "Email Updated", msg: "Your email address was successfully updated.")
-                            }
+                    self.finishProfileOperation(indicator, userID: user.uid) {
+                        if let error {
+                            self.displayAlertviewController(title: "Unable to Verify New Email", msg: error.localizedDescription)
+                        } else {
+                            self.displayAlertviewController(title: "Check Your New Email", msg: "We sent a verification link to \(address). Open that link to confirm the change. Your current email stays in use until verification is complete.")
                         }
                     }
                 }
@@ -530,4 +529,386 @@ class ProfileViewController: UIViewController, UITableViewDelegate, UITableViewD
     }
     */
 
+}
+
+import Combine
+import FirebaseFunctions
+
+extension Notification.Name {
+    static let studyAIAccountDeletionSubmitted = Notification.Name("StudyAIAccountDeletionSubmitted")
+    static let studyAIAccountDeletionAccepted = Notification.Name("StudyAIAccountDeletionAccepted")
+    static let studyAIAccountDeletionRejected = Notification.Name("StudyAIAccountDeletionRejected")
+    static let studyAIAccountDeletionFinished = Notification.Name("StudyAIAccountDeletionFinished")
+}
+
+struct AccountDeletionReply: Equatable {
+    enum Status: String, Codable { case complete, pending }
+    let status: Status
+    let requestID: String
+
+    init(status: Status, requestID: String) {
+        self.status = status
+        self.requestID = requestID
+    }
+
+    init(data: Any) throws {
+        guard let dictionary = data as? [String: Any],
+              let statusValue = dictionary["status"] as? String,
+              let status = Status(rawValue: statusValue),
+              let requestID = dictionary["requestID"] as? String,
+              !requestID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              requestID.utf8.count <= 256 else { throw AccountDeletionError.invalidResponse }
+        self.init(status: status, requestID: requestID)
+    }
+}
+
+struct AccountDeletionOutcome: Equatable {
+    let userID: String
+    let status: AccountDeletionReply.Status
+    let requestID: String
+    let localCleanupError: String?
+    let serverConfirmed: Bool
+
+    init(userID: String, status: AccountDeletionReply.Status, requestID: String, localCleanupError: String?, serverConfirmed: Bool = true) {
+        self.userID = userID
+        self.status = status
+        self.requestID = requestID
+        self.localCleanupError = localCleanupError
+        self.serverConfirmed = serverConfirmed
+    }
+
+    var message: String {
+        let remoteMessage: String
+        if !serverConfirmed {
+            remoteMessage = "We could not confirm server deletion. Your request may still be processing. Sign in again to retry and confirm deletion."
+        } else if status == .complete {
+            remoteMessage = "Your account and its server data have been deleted."
+        } else {
+            remoteMessage = "Your deletion request has been accepted. Server cleanup is queued and can take several minutes."
+        }
+        let subscriptionMessage = " Deleting an account does not cancel an App Store subscription. Manage any subscription in your Apple subscription settings."
+        if let localCleanupError {
+            return remoteMessage + " Some local cleanup needs another attempt: " + localCleanupError + subscriptionMessage
+        }
+        return remoteMessage + " Local study data has been removed from this device." + subscriptionMessage
+    }
+}
+
+enum AccountDeletionError: LocalizedError {
+    case accountChanged, alreadyRunning, invalidResponse, timedOut
+    var errorDescription: String? {
+        switch self {
+        case .accountChanged: return "The signed-in account changed. Sign in again before deleting an account."
+        case .alreadyRunning: return "An account deletion request is already running."
+        case .invalidResponse: return "The server did not confirm your deletion request. Please try again."
+        case .timedOut: return "We couldn't confirm deletion before the request timed out. Please check your connection and try again."
+        }
+    }
+}
+
+/// The accepted marker survives interrupted cleanup and prevents a pending
+/// deletion from opening a normal signed-in session on a later launch.
+@MainActor
+final class AccountDeletionCoordinator: ObservableObject {
+    typealias Transport = (String, TimeInterval) async throws -> AccountDeletionReply
+    typealias LocalWipe = (String) throws -> Void
+    typealias CacheWipe = (String) async throws -> Void
+
+    static let shared = AccountDeletionCoordinator(
+        transport: firebaseTransport,
+        localWipe: eraseAccountFiles,
+        cacheWipe: { try await StudyFirestorePrivacy.shared.purgeForDeletion(userID: $0) },
+        currentUserID: { Auth.auth().currentUser?.uid },
+        currentUserEmail: { Auth.auth().currentUser?.email },
+        signOut: { userID in
+            guard Auth.auth().currentUser?.uid == userID || Auth.auth().currentUser == nil else { return }
+            try Auth.auth().signOut()
+            UserService.reset()
+            KeychainHelper.shared.save(false, forKey: "premium")
+        }
+    )
+
+    @Published private(set) var activeUserID: String?
+    @Published private(set) var lastOutcome: AccountDeletionOutcome?
+    private let transport: Transport
+    private let localWipe: LocalWipe
+    private let cacheWipe: CacheWipe
+    private let currentUserID: () -> String?
+    private let currentUserEmail: () -> String?
+    private let signOut: (String) throws -> Void
+    private let defaults: UserDefaults
+    private let notifications: NotificationCenter
+    private let now: () -> TimeInterval
+    private let sleep: (TimeInterval) async throws -> Void
+    private let maximumDuration: TimeInterval
+    private let maximumAttempts: Int
+    private static let markerPrefix = "studyai.accountDeletion.accepted."
+    private static let submissionPrefix = "studyai.accountDeletion.submitted."
+
+    private struct AcceptedRequest: Codable {
+        let requestID: String
+        var status: AccountDeletionReply.Status
+    }
+
+    init(
+        transport: @escaping Transport,
+        localWipe: @escaping LocalWipe,
+        cacheWipe: @escaping CacheWipe = { _ in },
+        currentUserID: @escaping () -> String?,
+        currentUserEmail: @escaping () -> String? = { nil },
+        signOut: @escaping (String) throws -> Void,
+        defaults: UserDefaults = .standard,
+        notifications: NotificationCenter = .default,
+        now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+        sleep: @escaping (TimeInterval) async throws -> Void = { interval in
+            try await Task.sleep(nanoseconds: UInt64(max(0, interval) * 1_000_000_000))
+        },
+        maximumDuration: TimeInterval = 15,
+        maximumAttempts: Int = 4
+    ) {
+        self.transport = transport
+        self.localWipe = localWipe
+        self.cacheWipe = cacheWipe
+        self.currentUserID = currentUserID
+        self.currentUserEmail = currentUserEmail
+        self.signOut = signOut
+        self.defaults = defaults
+        self.notifications = notifications
+        self.now = now
+        self.sleep = sleep
+        self.maximumDuration = max(0.1, min(maximumDuration, 15))
+        self.maximumAttempts = max(1, min(maximumAttempts, 4))
+    }
+
+    func isRunning(userID: String) -> Bool { activeUserID == userID }
+
+    func isDeletionPending(userID: String) -> Bool {
+        // A malformed marker also blocks access; it must never reopen an account
+        // merely because local deletion metadata could not be decoded.
+        defaults.object(forKey: Self.markerPrefix + userID) != nil
+            || defaults.object(forKey: Self.submissionPrefix + userID) != nil
+    }
+
+    func isDeletionServerConfirmed(userID: String) -> Bool {
+        acceptedRequest(userID: userID) != nil
+    }
+
+    func resumeAllPendingLocalCleanup() throws {
+        let prefixes = [Self.markerPrefix, Self.submissionPrefix]
+        let userIDs = Set(defaults.dictionaryRepresentation().keys.compactMap { key -> String? in
+            guard let prefix = prefixes.first(where: { key.hasPrefix($0) }) else { return nil }
+            let userID = String(key.dropFirst(prefix.count))
+            return userID.isEmpty ? nil : userID
+        })
+        var failures: [String] = []
+        for userID in userIDs.sorted() {
+            do { try erasePendingLocalData(userID: userID) }
+            catch { failures.append(error.localizedDescription) }
+        }
+        // Keep every marker, including successfully erased accounts: unconfirmed
+        // server requests still need confirmation, and accepted accounts stay closed.
+        if !failures.isEmpty {
+            throw NSError(domain: "StudyAI.AccountDeletion", code: 3, userInfo: [NSLocalizedDescriptionKey: failures.joined(separator: " ")])
+        }
+    }
+
+    func erasePendingLocalData(userID: String) throws {
+        guard isDeletionPending(userID: userID) else { return }
+        defaults.removeObject(forKey: "studyai.registration.pending." + userID)
+        if let data = defaults.data(forKey: "studyai.registration.draft"),
+           let draft = try? JSONDecoder().decode(AIcademyAppSession.PendingRegistration.self, from: data),
+           draft.userID == userID || (currentUserID() == userID && draft.email.caseInsensitiveCompare(currentUserEmail() ?? "") == .orderedSame) {
+            defaults.removeObject(forKey: "studyai.registration.draft")
+        }
+        try localWipe(userID)
+    }
+
+    func delete(userID: String) async throws -> AccountDeletionOutcome {
+        guard activeUserID == nil else { throw AccountDeletionError.alreadyRunning }
+        guard !userID.isEmpty, currentUserID() == userID else { throw AccountDeletionError.accountChanged }
+        activeUserID = userID
+        lastOutcome = nil
+        defer { if activeUserID == userID { activeUserID = nil } }
+        let deadline = now() + maximumDuration
+        var accepted = acceptedRequest(userID: userID)
+        let hadUnconfirmedSubmission = defaults.object(forKey: Self.submissionPrefix + userID) != nil
+        let submissionID = defaults.string(forKey: Self.submissionPrefix + userID) ?? "unconfirmed-" + UUID().uuidString
+        if accepted == nil {
+            defaults.set(submissionID, forKey: Self.submissionPrefix + userID)
+            notifications.post(name: .studyAIAccountDeletionSubmitted, object: self, userInfo: ["userID": userID])
+        }
+        var cleanupError: String?
+
+        for attempt in 0..<maximumAttempts {
+            guard currentUserID() == userID else {
+                if accepted != nil || hadUnconfirmedSubmission { break }
+                defaults.removeObject(forKey: Self.submissionPrefix + userID)
+                notifications.post(name: .studyAIAccountDeletionRejected, object: self, userInfo: ["userID": userID, "message": AccountDeletionError.accountChanged.localizedDescription])
+                throw AccountDeletionError.accountChanged
+            }
+            let remaining = deadline - now()
+            guard remaining > 0 else { break }
+            do {
+                let reply = try await transport(userID, min(remaining, 8))
+                if let existing = accepted, existing.requestID != reply.requestID {
+                    throw AccountDeletionError.invalidResponse
+                }
+                let isFirstAcceptance = accepted == nil
+                accepted = AcceptedRequest(requestID: reply.requestID, status: reply.status)
+                // Persistence precedes notification and filesystem mutation so a
+                // crash cannot leave the accepted account usable on relaunch.
+                accepted = try save(accepted!, userID: userID)
+                if isFirstAcceptance {
+                    notifications.post(name: .studyAIAccountDeletionAccepted, object: self, userInfo: ["userID": userID])
+                    do { try erasePendingLocalData(userID: userID) }
+                    catch { cleanupError = error.localizedDescription }
+                }
+                if accepted?.status == .complete { break }
+            } catch {
+                // Once accepted, transport failure cannot undo deletion or reopen
+                // access. The backend worker continues and the result stays pending.
+                accepted = accepted ?? acceptedRequest(userID: userID)
+                if accepted == nil, !hadUnconfirmedSubmission, Self.isDefinitiveRejection(error) {
+                    defaults.removeObject(forKey: Self.submissionPrefix + userID)
+                    notifications.post(name: .studyAIAccountDeletionRejected, object: self, userInfo: ["userID": userID, "message": error.localizedDescription])
+                    throw error
+                }
+                break
+            }
+            guard attempt + 1 < maximumAttempts, deadline - now() > 1, currentUserID() == userID else { break }
+            do { try await sleep(min(1, deadline - now())) }
+            catch { break }
+        }
+        // An unknown transport outcome keeps its submission marker. The user
+        // requested deletion, so local cleanup is authorized even without a reply.
+        // Never label this as server acceptance or completion.
+        // Retry every independent local store even if an earlier attempt failed.
+        do {
+            try erasePendingLocalData(userID: userID)
+            cleanupError = nil
+        } catch {
+            cleanupError = error.localizedDescription
+        }
+        if currentUserID() == userID || currentUserID() == nil {
+            do { try await cacheWipe(userID) }
+            catch { cleanupError = [cleanupError, error.localizedDescription].compactMap { $0 }.joined(separator: " ") }
+        }
+        // Cache cleanup can suspend while another account signs in.
+        if currentUserID() == userID || currentUserID() == nil {
+            do { try signOut(userID) }
+            catch { cleanupError = [cleanupError, error.localizedDescription].compactMap { $0 }.joined(separator: " ") }
+        }
+        let outcome = AccountDeletionOutcome(userID: userID, status: accepted?.status ?? .pending, requestID: accepted?.requestID ?? submissionID, localCleanupError: cleanupError, serverConfirmed: accepted != nil)
+        activeUserID = nil
+        lastOutcome = outcome
+        notifications.post(name: .studyAIAccountDeletionFinished, object: self, userInfo: [
+            "userID": userID, "status": outcome.status.rawValue,
+            "requestID": outcome.requestID, "message": outcome.message, "serverConfirmed": outcome.serverConfirmed
+        ])
+        return outcome
+    }
+
+    func reconcileAcceptedResponse(_ reply: AccountDeletionReply, userID: String) async {
+        if let existing = acceptedRequest(userID: userID), existing.requestID != reply.requestID { return }
+        let isFirstAcceptance = acceptedRequest(userID: userID) == nil
+        let saved: AcceptedRequest
+        do { saved = try save(AcceptedRequest(requestID: reply.requestID, status: reply.status), userID: userID) }
+        catch { return }
+        if isFirstAcceptance {
+            notifications.post(name: .studyAIAccountDeletionAccepted, object: self, userInfo: ["userID": userID])
+        }
+        var cleanupError: String?
+        do { try erasePendingLocalData(userID: userID) }
+        catch { cleanupError = error.localizedDescription }
+        if currentUserID() == userID || currentUserID() == nil {
+            do { try await cacheWipe(userID) }
+            catch { cleanupError = [cleanupError, error.localizedDescription].compactMap { $0 }.joined(separator: " ") }
+        }
+        // Cache cleanup can suspend while another account signs in.
+        if currentUserID() == userID || currentUserID() == nil {
+            do { try signOut(userID) }
+            catch { cleanupError = [cleanupError, error.localizedDescription].compactMap { $0 }.joined(separator: " ") }
+        }
+        let outcome = AccountDeletionOutcome(userID: userID, status: saved.status, requestID: saved.requestID, localCleanupError: cleanupError)
+        lastOutcome = outcome
+        notifications.post(name: .studyAIAccountDeletionFinished, object: self, userInfo: [
+            "userID": userID, "status": outcome.status.rawValue,
+            "requestID": outcome.requestID, "message": outcome.message, "serverConfirmed": outcome.serverConfirmed
+        ])
+    }
+
+    private func acceptedRequest(userID: String) -> AcceptedRequest? {
+        guard let data = defaults.data(forKey: Self.markerPrefix + userID) else { return nil }
+        return try? JSONDecoder().decode(AcceptedRequest.self, from: data)
+    }
+
+    private func save(_ request: AcceptedRequest, userID: String) throws -> AcceptedRequest {
+        let existing = acceptedRequest(userID: userID)
+        let saved = existing?.requestID == request.requestID && existing?.status == .complete ? existing! : request
+        defaults.set(try JSONEncoder().encode(saved), forKey: Self.markerPrefix + userID)
+        defaults.removeObject(forKey: Self.submissionPrefix + userID)
+        return saved
+    }
+
+    static func isDefinitiveRejection(_ error: Error) -> Bool {
+        if let local = error as? AccountDeletionError {
+            if case .accountChanged = local { return true }
+            if case .alreadyRunning = local { return true }
+        }
+        let error = error as NSError
+        guard error.domain == FunctionsErrorDomain else { return false }
+        return [FunctionsErrorCode.unauthenticated, .permissionDenied, .invalidArgument, .failedPrecondition]
+            .contains { $0.rawValue == error.code }
+    }
+
+    private static func firebaseTransport(userID: String, timeout: TimeInterval) async throws -> AccountDeletionReply {
+        guard Auth.auth().currentUser?.uid == userID else { throw AccountDeletionError.accountChanged }
+        return try await withCheckedThrowingContinuation { continuation in
+            var finished = false
+            let finish: (Result<AccountDeletionReply, Error>) -> Void = { result in
+                guard !finished else { return }
+                finished = true
+                continuation.resume(with: result)
+            }
+            let callable = Functions.functions().httpsCallable("deleteStudyAccount")
+            callable.timeoutInterval = timeout
+            callable.call(["expectedUserID": userID]) { result, error in
+                Task { @MainActor in
+                    if let error { finish(.failure(error)) }
+                    else if let data = result?.data {
+                        do {
+                            let reply = try AccountDeletionReply(data: data)
+                            if finished {
+                                // Timing out the UI must not discard a later
+                                // server acceptance or leave this UID's files behind.
+                                await AccountDeletionCoordinator.shared.reconcileAcceptedResponse(reply, userID: userID)
+                            } else { finish(.success(reply)) }
+                        } catch { finish(.failure(error)) }
+                    } else { finish(.failure(AccountDeletionError.invalidResponse)) }
+                }
+            }
+            // Also bound token/context preparation, which can precede the SDK's
+            // HTTP timeout. A late callback cannot resume the continuation twice.
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) {
+                finish(.failure(AccountDeletionError.timedOut))
+            }
+        }
+    }
+
+    private static func eraseAccountFiles(userID: String) throws {
+        var failures: [String] = []
+        let erasers: [LocalWipe] = [
+            { try StudyProgressStore.shared.eraseLocalAccountData(userID: $0) },
+            { try FreeResponseDiskHistory().erase(userID: $0) },
+            { try SourceEvidenceVault.shared.erase(userID: $0) },
+            { try StudyAIRequestRegistry.shared.erase(userID: $0) }
+        ]
+        for erase in erasers {
+            do { try erase(userID) }
+            catch { failures.append(error.localizedDescription) }
+        }
+        if !failures.isEmpty {
+            throw NSError(domain: "StudyAI.AccountDeletion", code: 2, userInfo: [NSLocalizedDescriptionKey: failures.joined(separator: " ")])
+        }
+    }
 }

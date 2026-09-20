@@ -4,11 +4,14 @@ const LIMITS = Object.freeze({packs: 30, packHistory: 100, cards: 50, questions:
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
+  const checkAccount = require("./account-access")({getDB, HttpsError}).check;
+  const identity = require("./request-identity")(HttpsError, now);
   const fail = (code, message) => { throw new HttpsError(code, message); };
   function string(value, max, optional = false) {
     if (typeof value !== "string") fail("invalid-argument", "Use plain text for pack content.");
     const result = value.trim();
     if ((!optional && !result) || Array.from(result).length > max || Buffer.byteLength(result) > max * 4 ||
+        // eslint-disable-next-line no-control-regex -- Reject nonprinting control bytes in student text.
         /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(result) || /<\/?[A-Za-z!][^>]*>/.test(result)) {
       fail("invalid-argument", "Pack text is empty, too long, or contains HTML.");
     }
@@ -55,12 +58,14 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
     return async (request) => {
       const uid = request.auth?.uid;
       if (typeof uid !== "string" || !uid || uid.includes("/")) fail("unauthenticated", "Sign in to use class study packs.");
+      identity.expected(uid, request.data?.expectedUserID, false);
       const data = request.data;
       if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.libraryID !== "string" || !/^[a-f0-9]{32}$/.test(data.libraryID)) fail("invalid-argument", "Choose a valid library.");
       if (Buffer.byteLength(JSON.stringify(data)) > LIMITS.bytes + 10000) fail("invalid-argument", "This study pack request is too large.");
       const db = getDB();
       const usage = db.collection("sharedLibraryUsage").doc(`packs-${hash(uid)}`);
       await db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
         const previous = (await tx.get(usage)).data() || {};
         const minute = Math.floor(now() / 60000);
         const count = previous.minute === minute ? previous.count : 0;
@@ -69,6 +74,7 @@ module.exports = function sharedPacks({getDB, HttpsError, now = Date.now}) {
       });
       const ref = db.collection("sharedLibraries").doc(data.libraryID);
       return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
         const library = (await tx.get(ref)).data();
         if (library?.deleted || !library?.memberUIDs?.includes(uid)) fail("permission-denied", "This library is not available to your account.");
         return action({tx, ref, library, uid, data});

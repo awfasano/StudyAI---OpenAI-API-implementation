@@ -16,7 +16,7 @@ protocol reloadUserDelegate: AnyObject {
 final class _UserService {
     var user = User()
     let auth = Auth.auth()
-    let db = Firestore.firestore()
+    var db: Firestore { Firestore.firestore() }
     var userListener: ListenerRegistration?
     var currentUser = Auth.auth().currentUser
     weak var delegate: reloadUserDelegate?
@@ -33,6 +33,13 @@ final class _UserService {
     }
 
     func getCurrentUser() {
+        guard StudyFirestorePrivacy.mayAccessFirestore else {
+            Task { @MainActor [weak self] in
+                do { try await StudyFirestorePrivacy.shared.waitUntilReady(); self?.getCurrentUser() }
+                catch { self?.reset() }
+            }
+            return
+        }
         guard let authUser = auth.currentUser else {
             reset()
             return
@@ -48,15 +55,20 @@ final class _UserService {
         userListener?.remove()
         loadID = UUID()
         let requestID = loadID
-        userListener = db.collection("users").document(authUser.uid).addSnapshotListener { [weak self] snapshot, error in
+        do {
+        userListener = try StudyFirestorePrivacy.withDatabase { database in
+        database.collection("users").document(authUser.uid).addSnapshotListener { [weak self] snapshot, error in
             guard let self, self.loadID == requestID,
                   self.auth.currentUser?.uid == authUser.uid,
                   error == nil, let data = snapshot?.data() else { return }
             self.user = User(data: data)
             self.user.id = authUser.uid
+            self.user.email = authUser.email ?? self.user.email
             self.currentUser = authUser
             self.publishChange()
         }
+        }
+        } catch { reset() }
     }
 
     private func publishChange() {
@@ -72,17 +84,22 @@ final class _UserService {
         // A one-time read cannot over-release the dispatch group on profile changes,
         // which the former snapshot listener used to do during sign-in.
         let requestID = loadID
-        db.collection("users").document(authUser.uid).getDocument { [weak self] snapshot, _ in
+        do {
+        try StudyFirestorePrivacy.withDatabase { database in
+        database.collection("users").document(authUser.uid).getDocument { [weak self] snapshot, _ in
             indicator.hideIndicator {
                 guard let self, self.loadID == requestID, self.auth.currentUser?.uid == authUser.uid,
                       let data = snapshot?.data() else { return }
                 self.user = User(data: data)
                 self.user.id = authUser.uid
+                self.user.email = authUser.email ?? self.user.email
                 self.publishChange()
                 let controller = UIStoryboard(name: "Main", bundle: nil).instantiateViewController(withIdentifier: "MainVC")
                 UIWindow.key?.rootViewController = controller
                 UIWindow.key?.makeKeyAndVisible()
             }
         }
+        }
+        } catch { indicator.hideIndicator(completion: nil) }
     }
 }

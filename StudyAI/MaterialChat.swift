@@ -35,9 +35,8 @@ enum MaterialChatLimits {
     static let assistantBytes = 24_000
     static let displayedMessages = 40
     static let outputTokens = 1_200
-    // Match the existing AI client's timeout. The recovered backend has no
-    // request-id deduplication: timing out/closing cannot cancel server work,
-    // and a manual retry can start another generation.
+    // Closing cannot cancel accepted server work. Exact retries reuse the
+    // persisted request receipt instead of starting another paid generation.
     static let timeoutSeconds: TimeInterval = 120
 
     /// Character limits alone do not bound long combining-character sequences.
@@ -71,12 +70,14 @@ struct MaterialChatMessage: Identifiable, Equatable {
 }
 
 struct MaterialChatRequest: Equatable {
+    var requestIdentity = StudyAIRequestIdentity()
+    var expectedUserID: String? = nil
     let messages: [[String: String]]
     let maxTokens: Int
     let model: String
 
     var payload: [String: Any] {
-        ["messages": messages, "max_tokens": maxTokens, "model": model]
+        requestIdentity.adding(to: ["messages": messages, "max_tokens": maxTokens, "model": model, "expectedUserID": expectedUserID ?? ""])
     }
 
     private static let instructions = """
@@ -156,6 +157,7 @@ enum MaterialChatError: LocalizedError {
     }
 
     static func message(for error: Error) -> String {
+        if let message = StudyAIErrorMessage.message(for: error) { return message }
         if let error = error as? MaterialChatError { return error.localizedDescription }
         if error is StudyAIRequestError { return MaterialChatError.invalidResponse.localizedDescription }
         let nsError = error as NSError
@@ -184,7 +186,7 @@ protocol MaterialChatCalling {
 struct FirebaseMaterialChatClient: MaterialChatCalling {
     func call(_ request: MaterialChatRequest) async throws -> Any {
         try await withCheckedThrowingContinuation { continuation in
-            let callable = Functions.functions().httpsCallable("getMessages")
+            let callable = Functions.functions().httpsCallable(StudyAICallableNames.serverName(for: "getMessages"))
             callable.timeoutInterval = MaterialChatLimits.timeoutSeconds
             callable.call(request.payload) { result, error in
                 if let error { continuation.resume(throwing: error) }
@@ -207,6 +209,10 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     @Published private(set) var requiresReopen = false
     @Published var errorMessage: String?
     @Published private(set) var failedQuestion: String?
+    @Published private(set) var canStartNewRequest = false
+    private let requests: StudyAIRequestRegistry
+    private var lastRequest: (String, StudyAIRequestTicket)?
+    private var deletionObservers: [NSObjectProtocol] = []
 
     var canRetry: Bool {
         !isSending && isSignedIn && failedQuestion != nil &&
@@ -220,12 +226,22 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     private var authListener: AuthStateDidChangeListenerHandle?
 
     init(context: StudyMaterialContext, client: MaterialChatCalling = FirebaseMaterialChatClient(),
-         userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, observeAuth: Bool = true) {
+         userID: @escaping () -> String? = { Auth.auth().currentUser?.uid }, observeAuth: Bool = true, requests: StudyAIRequestRegistry? = nil) {
         self.context = context
         self.client = client
+        self.requests = requests ?? (client is FirebaseMaterialChatClient ? .shared : StudyAIRequestRegistry(memoryOnly: true))
         self.userID = userID
         activeUserID = userID()
         isSignedIn = activeUserID != nil
+        deletionObservers = [Notification.Name.studyAIAccountDeletionSubmitted, .studyAIAccountDeletionAccepted].map { name in
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] notification in
+                let uid = notification.userInfo?["userID"] as? String
+                Task { @MainActor [weak self] in
+                    guard let self, self.activeUserID == uid else { return }
+                    self.receiveAuthState(nil)
+                }
+            }
+        }
         if observeAuth {
             authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
                 let callbackID = user?.uid
@@ -235,10 +251,12 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     }
 
     deinit {
+        deletionObservers.forEach(NotificationCenter.default.removeObserver)
         if let authListener { Auth.auth().removeStateDidChangeListener(authListener) }
     }
 
-    func receiveAuthState(_ callbackUserID: String?) {
+    func receiveAuthState(_ incomingUserID: String?) {
+        let callbackUserID = incomingUserID.flatMap { AccountDeletionCoordinator.shared.isDeletionPending(userID: $0) ? nil : $0 }
         guard callbackUserID != activeUserID else { return }
         activeUserID = callbackUserID
         isSignedIn = callbackUserID != nil
@@ -262,6 +280,8 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
     func clearConversation() {
         generation += 1
         messages = []
+        lastRequest = nil
+        canStartNewRequest = false
         draft = ""
         pendingQuestion = nil
         failedQuestion = nil
@@ -280,6 +300,15 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
         errorMessage = nil
     }
 
+    func startNewRequest() async -> Bool {
+        guard let (uid, ticket) = lastRequest, userID() == uid, !isSending else { return false }
+        do { try requests.complete(ticket, userID: uid) }
+        catch { errorMessage = error.localizedDescription; return false }
+        lastRequest = nil
+        canStartNewRequest = false
+        return await send()
+    }
+
     @discardableResult func retry() async -> Bool {
         guard canRetry else { return false }
         return await send()
@@ -296,13 +325,21 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
             errorMessage = MaterialChatError.materialNeedsReopen.localizedDescription
             return false
         }
-        guard let uid = userID() else {
+        guard let uid = userID(), !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else {
             errorMessage = MaterialChatError.signInRequired.localizedDescription
             return false
         }
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let request: MaterialChatRequest
-        do { request = try MaterialChatRequest.build(context: context, history: messages, question: question) }
+        var request: MaterialChatRequest
+        let ticket: StudyAIRequestTicket
+        do {
+            request = try MaterialChatRequest.build(context: context, history: messages, question: question)
+            request.expectedUserID = uid
+            ticket = try requests.prepare(userID: uid, endpoint: "getMessages", payload: request.payload)
+            request.requestIdentity = ticket.identity
+            lastRequest = (uid, ticket)
+            canStartNewRequest = false
+        }
         catch { errorMessage = MaterialChatError.message(for: error); return false }
 
         let requestGeneration = generation
@@ -319,7 +356,7 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
         do {
             let payload = try await client.call(request)
             guard requestGeneration == generation, !Task.isCancelled else { return false }
-            guard userID() == uid else { receiveAuthState(userID()); return false }
+            guard userID() == uid, !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else { receiveAuthState(userID()); return false }
             let content: String
             do { content = try StudyAIResponse.content(from: payload) }
             catch { throw MaterialChatError.invalidResponse }
@@ -332,6 +369,9 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
                     characters: MaterialChatLimits.assistantCharacters - notice.count,
                     bytes: MaterialChatLimits.assistantBytes - notice.utf8.count) + notice
             }
+            try? requests.complete(ticket, userID: uid)
+            lastRequest = nil
+            canStartNewRequest = false
             messages.append(MaterialChatMessage(role: .user, content: question))
             messages.append(MaterialChatMessage(role: .assistant, content: answer))
             if messages.count > MaterialChatLimits.displayedMessages {
@@ -341,7 +381,8 @@ struct FirebaseMaterialChatClient: MaterialChatCalling {
             return true
         } catch {
             guard requestGeneration == generation, !Task.isCancelled else { return false }
-            guard userID() == uid else { receiveAuthState(userID()); return false }
+            guard userID() == uid, !AccountDeletionCoordinator.shared.isDeletionPending(userID: uid) else { receiveAuthState(userID()); return false }
+            canStartNewRequest = true
             failedQuestion = question
             if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = question }
             errorMessage = MaterialChatError.message(for: error)

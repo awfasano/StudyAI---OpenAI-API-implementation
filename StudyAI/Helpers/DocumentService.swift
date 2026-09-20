@@ -14,7 +14,7 @@ protocol alertDelegate: AnyObject {
 }
 
 final class _DocumentService {
-    let db = Firestore.firestore()
+    var db: Firestore { Firestore.firestore() }
 
     var updated = false
     private static let emptyFields: [String: [String: [docInfo]]] = [
@@ -30,6 +30,16 @@ final class _DocumentService {
     var keysFields = ["Math", "Science", "Social Sciences", "History", "English", "Foreign Languages"]
     weak var delegate: reloadDelegate?
     var listener: ListenerRegistration?
+    private var historyListener: ListenerRegistration?
+    private var individualEntries: [String: docInfo] = [:]
+    private var legacyEntries: [docInfo] = []
+    private var lastHistoryDocument: DocumentSnapshot?
+    private var scope: (subject: String, field: String)?
+    private(set) var hasMoreHistory = false
+    private(set) var isLoadingHistory = false
+    private var legacyLoaded = false
+    private var historyLoaded = false
+    private var loadedOlderHistory = false
     private var listeningUserID: String?
     private var listenerGeneration = UUID()
     private var loadingIndicator: Indicator?
@@ -43,63 +53,180 @@ final class _DocumentService {
         loadingIndicator?.hideIndicator(completion: nil)
         loadingIndicator = nil
         listener?.remove()
+        historyListener?.remove()
+        historyListener = nil
+        individualEntries = [:]; legacyEntries = []; lastHistoryDocument = nil
+        hasMoreHistory = false; isLoadingHistory = false; legacyLoaded = false; historyLoaded = false; loadedOlderHistory = false
         listener = nil
         listeningUserID = nil
         fields = Self.emptyFields
         updated = false
     }
 
-    func getData() {
+    func getData(subject: String? = nil, field: String? = nil, refresh: Bool = false) {
         guard let userID = Auth.auth().currentUser?.uid else {
-            reset()
-            delegate?.reload(success: false)
+            reset(); delegate?.reload(success: false); return
+        }
+        let requestedScope = (subject ?? scope?.subject ?? "Science", field ?? scope?.field ?? "Biology")
+        guard StudyFirestorePrivacy.mayAccessFirestore else {
+            afterPrivacyReady(userID: userID) { service in
+                service.getData(subject: requestedScope.0, field: requestedScope.1, refresh: refresh)
+            }
             return
         }
-        if listeningUserID == userID, listener != nil {
-            if updated { delegate?.reload(success: true) }
-            return
+        if !refresh, listeningUserID == userID, scope?.subject == requestedScope.0, scope?.field == requestedScope.1, listener != nil, historyListener != nil {
+            if updated { delegate?.reload(success: true) }; return
         }
         reset()
+        scope = (requestedScope.0, requestedScope.1)
         listeningUserID = userID
         let generation = listenerGeneration
-        let indicator = Indicator()
-        loadingIndicator = indicator
-        indicator.showIndicator()
-
-        listener = db.collection("users").document(userID).collection("Past Questions").addSnapshotListener { [weak self] snapshot, error in
-            guard let self, Auth.auth().currentUser?.uid == userID,
-                  self.listeningUserID == userID, self.listenerGeneration == generation else {
-                indicator.hideIndicator(completion: nil)
-                return
-            }
-            guard error == nil, let snapshot else {
-                self.listener?.remove()
-                self.listener = nil
-                self.updated = false
-                indicator.hideIndicator {
-                    guard self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
-                    self.delegate?.reload(success: false)
+        let indicator = Indicator(); loadingIndicator = indicator; indicator.showIndicator()
+        do {
+            try StudyFirestorePrivacy.withDatabase { database in
+                guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
+                let root = database.collection("users").document(userID)
+                // Legacy maps remain untouched and readable. New material never enlarges them.
+                listener = root.collection("Past Questions").addSnapshotListener { [weak self] snapshot, error in
+                    guard let self, self.isCurrent(userID, generation) else { return }
+                    guard error == nil, let snapshot else { self.historyFailed(); return }
+                    self.legacyEntries = snapshot.documents.flatMap { document in
+                        document.data().compactMap { key, value -> docInfo? in
+                            guard let data = value as? [String: Any] else { return nil }
+                            let entry = docInfo(data: data, key: key, subjecID: document.documentID)
+                            return entry.field.isEmpty ? nil : entry
+                        }
+                    }
+                    self.legacyLoaded = true; self.publishHistory()
                 }
-                return
-            }
-
-            var fields = Self.emptyFields
-            for document in snapshot.documents {
-                for (key, value) in document.data() {
-                    guard let data = value as? [String: Any] else { continue }
-                    let entry = docInfo(data: data, key: key, subjecID: document.documentID)
-                    guard !entry.field.isEmpty else { continue }
-                    if fields[entry.subject] == nil { fields[entry.subject] = [:] }
-                    if fields[entry.subject]?[entry.field] == nil { fields[entry.subject]?[entry.field] = [] }
-                    fields[entry.subject]?[entry.field]?.append(entry)
+                let query = root.collection(HistoryEntrySchema.collection)
+                    .whereField("subject", isEqualTo: requestedScope.0).whereField("field", isEqualTo: requestedScope.1)
+                    .order(by: "createdAt", descending: true).order(by: FieldPath.documentID(), descending: true)
+                historyListener = query.limit(to: HistoryEntrySchema.pageSize).addSnapshotListener { [weak self] snapshot, error in
+                    guard let self, self.isCurrent(userID, generation) else { return }
+                    guard error == nil, let snapshot else { self.historyFailed(); return }
+                    for change in snapshot.documentChanges where change.type != .removed {
+                        if let entry = HistoryEntrySchema.decode(change.document.data(), id: change.document.documentID) { self.individualEntries[entry.id] = entry }
+                        else { self.individualEntries.removeValue(forKey: change.document.documentID) }
+                    }
+                    // An item leaving a full live page may have been deleted or merely
+                    // pushed onto the next page. Confirm before removing a loaded item.
+                    for change in snapshot.documentChanges where change.type == .removed && !snapshot.metadata.isFromCache {
+                        do {
+                            try StudyFirestorePrivacy.withDatabase { database in
+                                guard Auth.auth().currentUser?.uid == userID, self.listenerGeneration == generation else { throw SourceStudyError.accountChanged }
+                                database.collection("users").document(userID).collection(HistoryEntrySchema.collection)
+                                    .document(change.document.documentID).getDocument(source: .server) { [weak self] document, error in
+                                        guard let self, self.isCurrent(userID, generation), error == nil, let document, !document.exists else { return }
+                                        self.individualEntries.removeValue(forKey: document.documentID); self.publishHistory()
+                                    }
+                            }
+                        } catch { /* Cleanup or an account switch invalidates this confirmation. */ }
+                    }
+                    // A short first page contains the full collection, including deletions.
+                    if snapshot.documents.count < HistoryEntrySchema.pageSize && !snapshot.metadata.isFromCache {
+                        let ids = Set(snapshot.documents.map(\.documentID))
+                        self.individualEntries = self.individualEntries.filter { ids.contains($0.key) }
+                        self.hasMoreHistory = false
+                    }
+                    if !self.loadedOlderHistory {
+                        self.hasMoreHistory = snapshot.documents.count == HistoryEntrySchema.pageSize
+                        self.lastHistoryDocument = snapshot.documents.last
+                    }
+                    self.historyLoaded = true; self.publishHistory()
                 }
             }
-            self.fields = fields
-            self.updated = true
-            indicator.hideIndicator {
-                guard self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
-                self.delegate?.reload(success: true)
+        } catch { historyFailed() }
+    }
+
+    private func isCurrent(_ userID: String, _ generation: UUID) -> Bool {
+        StudyFirestorePrivacy.mayAccessFirestore && Auth.auth().currentUser?.uid == userID && listeningUserID == userID && listenerGeneration == generation
+    }
+    /// Resume only the same account/screen request. A reset during cleanup makes
+    /// old work obsolete, so it cannot recreate listeners from the old cache.
+    private func afterPrivacyReady(userID: String, action: @escaping (_DocumentService) -> Void) {
+        let generation = listenerGeneration
+        Task { @MainActor [weak self] in
+            do {
+                try await StudyFirestorePrivacy.shared.waitUntilReady()
+                guard let self, self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
+                action(self)
+            } catch {
+                guard let self, self.listenerGeneration == generation, Auth.auth().currentUser?.uid == userID else { return }
+                self.delegate?.reload(success: false)
             }
+        }
+    }
+    private func historyFailed() {
+        updated = false; isLoadingHistory = false
+        listener?.remove(); listener = nil; historyListener?.remove(); historyListener = nil
+        loadingIndicator?.hideIndicator(completion: nil); loadingIndicator = nil
+        delegate?.reload(success: false)
+    }
+    private func publishHistory() {
+        fields = Self.emptyFields
+        for entry in HistoryEntrySchema.merge(legacy: legacyEntries, individual: Array(individualEntries.values)) {
+            if fields[entry.subject] == nil { fields[entry.subject] = [:] }
+            fields[entry.subject]?[entry.field, default: []].append(entry)
+        }
+        updated = legacyLoaded && historyLoaded
+        if updated {
+            loadingIndicator?.hideIndicator(completion: nil); loadingIndicator = nil
+            delegate?.reload(success: true)
+        }
+    }
+    func loadMoreHistory() {
+        guard StudyFirestorePrivacy.mayAccessFirestore else {
+            if let uid = listeningUserID {
+                afterPrivacyReady(userID: uid) { $0.getData(refresh: true) }
+            }
+            return
+        }
+        guard hasMoreHistory, !isLoadingHistory, let scope, let cursor = lastHistoryDocument,
+              let uid = listeningUserID, uid == Auth.auth().currentUser?.uid else { return }
+        let generation = listenerGeneration
+        isLoadingHistory = true
+        do {
+            try StudyFirestorePrivacy.withDatabase { database in
+                guard Auth.auth().currentUser?.uid == uid, listenerGeneration == generation else { throw SourceStudyError.accountChanged }
+                database.collection("users").document(uid).collection(HistoryEntrySchema.collection)
+                    .whereField("subject", isEqualTo: scope.subject).whereField("field", isEqualTo: scope.field)
+                    .order(by: "createdAt", descending: true).order(by: FieldPath.documentID(), descending: true)
+                    .start(afterDocument: cursor).limit(to: HistoryEntrySchema.pageSize).getDocuments { [weak self] snapshot, error in
+                        guard let self, self.isCurrent(uid, generation) else { return }
+                        self.isLoadingHistory = false
+                        guard error == nil, let snapshot else { self.delegate?.reload(success: false); return }
+                        for document in snapshot.documents {
+                            if let entry = HistoryEntrySchema.decode(document.data(), id: document.documentID) { self.individualEntries[entry.id] = entry }
+                        }
+                        self.loadedOlderHistory = true
+                        self.lastHistoryDocument = snapshot.documents.last ?? cursor
+                        self.hasMoreHistory = snapshot.documents.count == HistoryEntrySchema.pageSize
+                        self.publishHistory()
+                    }
+            }
+        } catch { isLoadingHistory = false; delegate?.reload(success: false) }
+    }
+
+    /// One stable document per result. Repeating an explicit save targets the same
+    /// identity; old subject maps are neither copied nor destructively migrated.
+    @MainActor
+    func saveHistoryEntry(userID: String, id: String, subject: String, entry: [String: Any]) async throws {
+        try await StudyFirestorePrivacy.shared.waitUntilReady()
+        guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
+        let data = try HistoryEntrySchema.payload(entry, id: id, subject: subject)
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            let callback = StudyCallback<Result<Void, Error>> { continuation.resume(with: $0) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { callback.finish(.failure(URLError(.timedOut))) }
+            do {
+                try StudyFirestorePrivacy.withDatabase { database in
+                    guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
+                    database.collection("users").document(userID).collection(HistoryEntrySchema.collection).document(id).setData(data) { error in
+                        guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { callback.finish(.failure(SourceStudyError.accountChanged)); return }
+                        if let error { callback.finish(.failure(error)) } else { callback.finish(.success(())) }
+                    }
+                }
+            } catch { callback.finish(.failure(error)) }
         }
     }
 
@@ -125,37 +252,51 @@ final class _DocumentService {
             "createdAt": now.timeIntervalSince1970, "field": field,
             "questionType": questionType, "questionTopic": questionTopic
         ]
-        let ref = db.collection("users").document(userID).collection("Past Questions").document(subject)
-        let callback = StudyCallback<Bool> { confirmed in
-            let isCurrentAccount = Auth.auth().currentUser?.uid == userID
-            if let completion { completion(isCurrentAccount && confirmed) }
-            else if isCurrentAccount { self.delegate?.reload(success: confirmed) }
-        }
-        // Firestore may queue an offline write indefinitely. A false result means
-        // cloud confirmation is unavailable; it does not cancel that queued write.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { callback.finish(false) }
-        ref.setData([UUID().uuidString: entry], merge: true) { error in
-            if Auth.auth().currentUser?.uid == userID, self.listener == nil { self.updated = false }
-            callback.finish(error == nil)
+        Task {
+            do {
+                try await saveHistoryEntry(userID: userID, id: UUID().uuidString, subject: subject, entry: entry)
+                await MainActor.run {
+                    let isCurrent = Auth.auth().currentUser?.uid == userID
+                    if let completion { completion(isCurrent) } else if isCurrent { self.delegate?.reload(success: true) }
+                }
+            } catch {
+                await MainActor.run { if let completion { completion(false) } else if Auth.auth().currentUser?.uid == userID { self.delegate?.reload(success: false) } }
+            }
         }
     }
 
     func deletePastQuestion(doc: docInfo) {
         guard let userID = Auth.auth().currentUser?.uid,
               LegacyHistoryValidation.isDocumentID(doc.subject), LegacyHistoryValidation.isFieldName(doc.id) else {
-            delegate?.reload(success: false)
+            delegate?.reload(success: false); return
+        }
+        guard StudyFirestorePrivacy.mayAccessFirestore else {
+            afterPrivacyReady(userID: userID) { $0.deletePastQuestion(doc: doc) }
             return
         }
-        let ref = db.collection("users").document(userID).collection("Past Questions").document(doc.subject)
-        // Snapshot listeners immediately reflect Firestore's locally queued delete.
-        // Offline writes must not put a blocking overlay over the entire app.
-        ref.updateData([FieldPath([doc.id]): FieldValue.delete()]) { error in
-            guard Auth.auth().currentUser?.uid == userID else { return }
-            if error == nil, let index = self.fields[doc.subject]?[doc.field]?.firstIndex(where: { $0.id == doc.id }) {
-                self.fields[doc.subject]?[doc.field]?.remove(at: index)
-            }
-            self.delegate?.reload(success: error == nil)
+        let completion: (Error?) -> Void = { [weak self] error in
+            guard let self, StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { return }
+            if error == nil {
+                self.individualEntries.removeValue(forKey: doc.id)
+                self.legacyEntries.removeAll { $0.id == doc.id && $0.subject == doc.subject }
+                self.publishHistory()
+            } else { self.delegate?.reload(success: false) }
         }
+        do {
+            try StudyFirestorePrivacy.withDatabase { database in
+                guard Auth.auth().currentUser?.uid == userID else { throw SourceStudyError.accountChanged }
+                let root = database.collection("users").document(userID)
+                if doc.isIndividualEntry {
+                    let batch = database.batch()
+                    batch.deleteDocument(root.collection(HistoryEntrySchema.collection).document(doc.id))
+                    if legacyEntries.contains(where: { $0.id == doc.id && $0.subject == doc.subject }) {
+                        batch.updateData([FieldPath([doc.id]): FieldValue.delete()], forDocument: root.collection("Past Questions").document(doc.subject))
+                    }
+                    batch.commit(completion: completion)
+                }
+                else { root.collection("Past Questions").document(doc.subject).updateData([FieldPath([doc.id]): FieldValue.delete()], completion: completion) }
+            }
+        } catch { completion(error) }
     }
 
     func formatNumber(_ n: Int) -> String {
@@ -188,8 +329,7 @@ final class _DocumentService {
     }
 }
 
-/// Bounds one legacy history entry; the subject collection retains its original
-/// map schema so recovered saved sets remain readable.
+/// Bounds an ordinary generated entry; recovered subject maps remain readable.
 enum LegacyHistoryValidation {
     static func isDocumentID(_ value: String) -> Bool {
         isFieldName(value) && !value.contains("/") && value != "." && value != ".."
@@ -206,5 +346,48 @@ enum LegacyHistoryValidation {
         question.utf8.count <= 128_000 && field.utf8.count <= 1_000 &&
         questionType.utf8.count <= 1_000 && questionTopic.utf8.count <= 8_000 &&
         [field, text, question, questionType, questionTopic].allSatisfy { value in !value.unicodeScalars.contains(where: { $0.value == 0 }) }
+    }
+}
+
+
+/// Pure schema/merge helpers shared by the paginated reader and both generators.
+enum HistoryEntrySchema {
+    static let collection = "historyEntries"
+    static let pageSize = 50
+    static func payload(_ entry: [String: Any], id: String, subject: String) throws -> [String: Any] {
+        guard subject.utf8.count <= 200, let created = entry["createdAt"] as? Double,
+              created.isFinite, created >= 0, created < 100_000_000_000 else { throw CocoaError(.coderReadCorrupt) }
+        return try validatedPayload(entry, id: id, subject: subject)
+    }
+    // Older entries remain readable even if their date or subject predates the
+    // current server write limits. Opening history never migrates it implicitly.
+    private static func validatedPayload(_ entry: [String: Any], id: String, subject: String) throws -> [String: Any] {
+        guard LegacyHistoryValidation.isDocumentID(id), LegacyHistoryValidation.isDocumentID(subject),
+              let text = entry["text"] as? String, !text.isEmpty, text.utf8.count <= 256_000,
+              let field = entry["field"] as? String, !field.isEmpty, field.utf8.count <= 1_000,
+              let type = entry["docType"] as? String, ["html", "Latex", "txt", "sourceStudySet"].contains(type),
+              let created = entry["createdAt"] as? Double, created.isFinite,
+              let question = entry["question"] as? String, question.utf8.count <= 128_000,
+              let questionType = entry["questionType"] as? String, questionType.utf8.count <= 1_000,
+              let topic = entry["questionTopic"] as? String, topic.utf8.count <= 8_000,
+              let date = entry["date"] as? String, date.utf8.count <= 100 else { throw CocoaError(.coderReadCorrupt) }
+        let result: [String: Any] = ["schemaVersion": 1, "subject": subject, "field": field, "text": text, "docType": type,
+            "createdAt": created, "question": question, "questionType": questionType, "questionTopic": topic, "date": date]
+        guard try JSONSerialization.data(withJSONObject: result).count <= 500_000 else { throw CocoaError(.fileWriteUnknown) }
+        return result
+    }
+    static func decode(_ data: [String: Any], id: String) -> docInfo? {
+        guard data["schemaVersion"] as? Int == 1, let subject = data["subject"] as? String,
+              (try? validatedPayload(data, id: id, subject: subject)) != nil else { return nil }
+        var entry = docInfo(data: data, key: id, subjecID: subject)
+        entry.isIndividualEntry = true
+        return entry
+    }
+    static func merge(legacy: [docInfo], individual: [docInfo]) -> [docInfo] {
+        // Explicit copies with matching subject/id use the individual entry;
+        // distinct original IDs are retained, even if their text happens to match.
+        var values: [String: docInfo] = [:]
+        for entry in legacy + individual { values[entry.subject + "\u{0}" + entry.id] = entry }
+        return values.values.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date > $1.date }
     }
 }

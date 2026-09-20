@@ -71,6 +71,9 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
             tableView.separatorStyle = .none
             DocumentService.delegate = self
             installHeaderIfNeeded()
+            let refresh = UIRefreshControl()
+            refresh.addTarget(self, action: #selector(refreshHistory), for: .valueChanged)
+            tableView.refreshControl = refresh
         }
         // Do any additional setup after loading the view.
     }
@@ -78,7 +81,7 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
         
         super.viewDidAppear(animated)
         DocumentService.delegate = self
-        DocumentService.getData()
+        DocumentService.getData(subject: subject, field: field)
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -130,12 +133,30 @@ class PastDocumentListViewController: UIViewController, UITableViewDelegate, UIT
         DocumentService.deletePastQuestion(doc: docTypesArray[indexPath.row])
     }
 
+    @objc private func refreshHistory() {
+        DocumentService.getData(subject: subject, field: field, refresh: true)
+    }
+    @objc private func loadOlderHistory() {
+        DocumentService.loadMoreHistory()
+    }
     func reload(success: Bool) {
+        tableView.refreshControl?.endRefreshing()
+        if DocumentService.hasMoreHistory {
+            let button = UIButton(type: .system)
+            button.setTitle("Load older saved work", for: .normal)
+            button.frame = CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 56)
+            button.accessibilityIdentifier = "history.loadMore"
+            button.addTarget(self, action: #selector(loadOlderHistory), for: .touchUpInside)
+            tableView.tableFooterView = button
+        } else { tableView.tableFooterView = nil }
         if success {
             sortingMech(criteria: sorting)
         } else {
             let alert = UIAlertController(title: "Couldn't Update Library", message: "Check your connection and try again. Your saved material will appear here when it is available.", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Retry", style: .default) { _ in DocumentService.getData() })
+            alert.addAction(UIAlertAction(title: "Retry", style: .default) { _ in
+                if DocumentService.updated && DocumentService.hasMoreHistory { DocumentService.loadMoreHistory() }
+                else { DocumentService.getData(subject: self.subject, field: self.field, refresh: true) }
+            })
             alert.addAction(UIAlertAction(title: "OK", style: .cancel))
             if presentedViewController == nil { present(alert, animated: true) }
         }

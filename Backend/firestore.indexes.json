@@ -1,4 +1,22 @@
 {
-  "indexes": [],
-  "fieldOverrides": []
+  "indexes": [
+    {
+      "collectionGroup": "historyEntries", "queryScope": "COLLECTION",
+      "fields": [
+        {"fieldPath": "subject", "order": "ASCENDING"},
+        {"fieldPath": "field", "order": "ASCENDING"},
+        {"fieldPath": "createdAt", "order": "DESCENDING"},
+        {"fieldPath": "__name__", "order": "DESCENDING"}
+      ]
+    },
+    {
+      "collectionGroup": "accountDeletionJobs", "queryScope": "COLLECTION",
+      "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "notBefore", "order": "ASCENDING"}]
+    }
+  ],
+  "fieldOverrides": [
+    {"collectionGroup": "receipts", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "results", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "accountDeletionJobs", "fieldPath": "expiresAt", "ttl": true, "indexes": [{"order": "ASCENDING", "queryScope": "COLLECTION"}]}
+  ]
 }

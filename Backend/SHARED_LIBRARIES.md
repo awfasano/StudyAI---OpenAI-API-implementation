@@ -1,5 +1,7 @@
 # Private AP study libraries
 
+**September 19–20 remediation supersedes historical status below.** Node 22/Admin 14 and the targeted UUID update now pass a zero-finding dependency audit. Server billing/daily quotas, retry receipts, deletion guards and scheduled cleanup are implemented. App Check providers/configuration and capacity bounds are included; enforcement awaits deployment metrics. Read [SERVER_ALLOWANCE_AND_RETRIES.md](SERVER_ALLOWANCE_AND_RETRIES.md) and [the current full audit](../API_AUDIT.md) for release status. Older counts and remaining-work paragraphs below are retained as the original sharing implementation record, not the current release checklist.
+
 This is an invite-only, authenticated library API for the iOS app. It is separate from the recovered backend's legacy public deck endpoints. Nothing in this change deploys Firebase functions or changes existing users' data.
 
 ## Callable contract

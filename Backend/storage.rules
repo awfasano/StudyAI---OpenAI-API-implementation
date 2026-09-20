@@ -1,13 +1,17 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function ownsActiveAccount(userId) {
+      return request.auth != null && request.auth.uid == userId
+        && !firestore.exists(/databases/(default)/documents/accountDeletionJobs/$(userId));
+    }
     // Users can only access files in their own directory
     match /users/{userId}/{allPaths=**} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow create, update: if request.auth != null && request.auth.uid == userId
+      allow read: if ownsActiveAccount(userId);
+      allow create, update: if ownsActiveAccount(userId)
                    && request.resource.size < 10 * 1024 * 1024; // 10MB max
       // Deletes have no request.resource, so evaluate ownership separately.
-      allow delete: if request.auth != null && request.auth.uid == userId;
+      allow delete: if ownsActiveAccount(userId);
     }
 
     // Deny all other access

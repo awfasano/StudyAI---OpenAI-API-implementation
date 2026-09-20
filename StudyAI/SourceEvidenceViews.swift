@@ -72,6 +72,12 @@ import FirebaseAuth
                 let available = mayShowArchive && archive?.studySetID == studySet.id ? archive : stored
                 sourceItem = available?.items.first { $0.id == location.id && $0.location == location }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .studyAIAccountDeletionSubmitted)) { notice in
+                if notice.userInfo?["userID"] as? String == accountID { sourceItem = nil; dismiss() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .studyAIAccountDeletionAccepted)) { notice in
+                if notice.userInfo?["userID"] as? String == accountID { sourceItem = nil; dismiss() }
+            }
             .onReceive(NotificationCenter.default.publisher(for: .studyAIUserDidChange)) { _ in
                 if Auth.auth().currentUser?.uid != accountID { sourceItem = nil; dismiss() }
             }

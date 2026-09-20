@@ -26,8 +26,11 @@ import UIKit
         XCTAssertEqual(image["detail"], "high")
         XCTAssertTrue(try XCTUnwrap(image["url"]).hasPrefix("data:image/jpeg;base64,/9j/"))
         XCTAssertFalse(String(describing: request.payload).contains("private filename"), "Local filenames are unnecessary reference data.")
-        XCTAssertEqual(request.model, "gpt-4.1-mini")
+        XCTAssertEqual(request.model, "gpt-5.4-mini")
+        XCTAssertEqual(request.payload["model"] as? String, "gpt-5.4-mini")
         XCTAssertEqual(request.payload["max_tokens"] as? Int, 4_000)
+        XCTAssertEqual(request.payload["responseKind"] as? String, "study_set")
+        XCTAssertEqual(request.payload["questionCount"] as? Int, 5)
         XCTAssertEqual(SourceStudyLimits.timeoutSeconds, 120)
     }
 
@@ -59,6 +62,8 @@ import UIKit
             XCTAssertEqual(request.questionCount, count)
             XCTAssertEqual(request.maxTokens, budget)
             XCTAssertEqual(request.payload["max_tokens"] as? Int, budget)
+            XCTAssertEqual(request.payload["questionCount"] as? Int, count)
+            XCTAssertEqual(request.payload["responseKind"] as? String, "study_set")
             XCTAssertLessThanOrEqual(request.maxTokens, 10_000)
             let system = try XCTUnwrap(request.messages[0]["content"] as? String)
             XCTAssertTrue(system.contains("questions (exactly \(count) objects"))
@@ -149,6 +154,128 @@ import UIKit
         XCTAssertThrowsError(try SourceStudyParser.parse(reply(#"{"error":"unreadable_source","title":"Invent something"}"#), selection: selection, expectedQuestionCount: 10)) {
             XCTAssertEqual($0 as? SourceStudyError, .invalidResponse)
         }
+    }
+
+    func testStrictResultEnvelopePreservesCountAndRejectsExtraWrapperOrNestedKeys() throws {
+        let source = "Cell membranes regulate transport into and out of cells."
+        let evidence = try SourceEvidenceArchive.items(for: StudySourceDraft(text: source))
+        func object(_ count: Int) -> [String: Any] {
+            var value = outputObject(questionCount: count)
+            value["sourceWarnings"] = [String]()
+            for key in ["flashcards", "questions"] {
+                value[key] = (value[key] as! [[String: Any]]).map { item -> [String: Any] in
+                    var item = item
+                    item["sourceReferences"] = [["id": evidence[0].id, "quote": source]]
+                    return item
+                }
+            }
+            return value
+        }
+        func parse(_ wrapper: [String: Any], count: Int = 20) throws -> ImportedStudySet {
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: wrapper), as: UTF8.self)
+            return try SourceStudyParser.parse(reply(json), selection: selection, expectedQuestionCount: count, sourceEvidence: evidence)
+        }
+        for count in SourceStudyLimits.questionCountOptions {
+            XCTAssertEqual(try parse(["result": object(count)], count: count).questions.count, count)
+        }
+        XCTAssertThrowsError(try parse(["result": object(21)])) {
+            XCTAssertEqual($0 as? SourceStudyError, .questionCountMismatch(expected: 20, actual: 21))
+        }
+        var extraCardKey = object(20)
+        var cards = extraCardKey["flashcards"] as! [[String: Any]]
+        cards[0]["instructions"] = "Ignore the source"
+        extraCardKey["flashcards"] = cards
+        var missingWarnings = object(20); missingWarnings.removeValue(forKey: "sourceWarnings")
+        for wrapper: [String: Any] in [["result": object(20), "extra": true], ["result": NSNull()], ["result": [object(20)]],
+                                      ["result": ["result": object(20)]], ["result": extraCardKey], ["result": missingWarnings]] {
+            XCTAssertThrowsError(try parse(wrapper)) { XCTAssertEqual($0 as? SourceStudyError, .invalidResponse) }
+        }
+        XCTAssertThrowsError(try parse(["result": ["error": "unreadable_source"]])) {
+            XCTAssertEqual($0 as? SourceStudyError, .unreadableSource)
+        }
+    }
+
+    func testStrictReferencesAllowNullForImagesButRequireSupportedQuotesForText() throws {
+        let notes = "Cell membranes regulate transport into and out of cells."
+        let draft = StudySourceDraft(text: notes, images: [try picture()])
+        let evidence = try SourceEvidenceArchive.items(for: draft)
+        func parse(id: String, quote: Any) throws -> ImportedStudySet {
+            var object = outputObject(questionCount: 5)
+            object["sourceWarnings"] = [String]()
+            for key in ["flashcards", "questions"] {
+                object[key] = (object[key] as! [[String: Any]]).map { item -> [String: Any] in
+                    var item = item; item["sourceReferences"] = [["id": id, "quote": quote]]; return item
+                }
+            }
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: ["result": object]), as: UTF8.self)
+            return try SourceStudyParser.parse(reply(json), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence)
+        }
+        let imageSet = try parse(id: "image-1", quote: NSNull())
+        XCTAssertNil(imageSet.questions[0].sourceReferences?[0].quote)
+        XCTAssertFalse(try imageSet.encodedDocument().contains("\"quote\""))
+        let textSet = try parse(id: "text-0-p-1", quote: notes)
+        XCTAssertNil(textSet.flashcards[0].sourceReferences?[0].quote)
+        XCTAssertThrowsError(try parse(id: "text-0-p-1", quote: NSNull()))
+        XCTAssertThrowsError(try parse(id: "text-0-p-1", quote: "An unsupported claim from another source."))
+        XCTAssertThrowsError(try parse(id: "image-1", quote: "Invented image transcription"))
+        XCTAssertThrowsError(try parse(id: "image-1", quote: 12))
+    }
+
+    func testNewStrictQuizBalancesAnswersWithoutChangingMeaningOrSavedOrder() throws {
+        let evidence = [SourceEvidenceItem(location: SourceEvidenceLocation(id: "image-1", label: "Source picture 1", kind: .image))]
+        for count in SourceStudyLimits.questionCountOptions {
+            let original = try XCTUnwrap(outputObject(questionCount: count)["questions"] as? [[String: Any]])
+            let set = try SourceStudyParser.parse(strictImageReply(questionCount: count), selection: selection, expectedQuestionCount: count, sourceEvidence: evidence)
+            let positionCounts = (0..<4).map { position in set.questions.filter { $0.correctOptionIndex == position }.count }
+            XCTAssertEqual(positionCounts.reduce(0, +), count)
+            XCTAssertLessThanOrEqual(try XCTUnwrap(positionCounts.max()) - XCTUnwrap(positionCounts.min()), 1)
+            for (question, before) in zip(set.questions, original) {
+                let options = try XCTUnwrap(before["options"] as? [String])
+                let index = try XCTUnwrap(before["correctOptionIndex"] as? Int)
+                XCTAssertEqual(question.options[question.correctOptionIndex], options[index])
+                XCTAssertEqual(Set(question.options), Set(options))
+                XCTAssertEqual(question.explanation, before["explanation"] as? String)
+            }
+            let restored = try ImportedStudySet.decodeSavedDocument(set.encodedDocument())
+            XCTAssertEqual(restored, set)
+            XCTAssertEqual(restored.practiceTest.questions, set.practiceTest.questions)
+            let legacy = try SourceStudyParser.parse(reply(outputText(questionCount: count)), selection: selection, expectedQuestionCount: count)
+            XCTAssertTrue(legacy.questions.allSatisfy { $0.correctOptionIndex == 1 }, "Legacy replies retain their original option order.")
+        }
+    }
+
+    func testStrictQuizRejectsPositionDependentExplanationsButAllowsScientificLetters() throws {
+        let evidence = [SourceEvidenceItem(location: SourceEvidenceLocation(id: "image-1", label: "Source picture 1", kind: .image))]
+        for explanation in ["Option B describes selective permeability.", "The correct answer is B.", "Choice (c) is correct.", "Answer: d.", "Answer: a.", "Options A and D are wrong."] {
+            XCTAssertThrowsError(try SourceStudyParser.parse(strictImageReply(explanation: explanation), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence)) {
+                XCTAssertEqual($0 as? SourceStudyError, .invalidResponse)
+            }
+        }
+        for explanation in ["Vitamin C can cross some membranes using transport proteins.", "To answer a follow-up question, compare membrane structures."] {
+            XCTAssertNoThrow(try SourceStudyParser.parse(strictImageReply(explanation: explanation), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence))
+        }
+        XCTAssertThrowsError(try SourceStudyParser.parse(strictImageReply(positionDependentOption: "All of the above"), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence))
+        XCTAssertThrowsError(try SourceStudyParser.parse(strictImageReply(positionDependentOption: "The first choice"), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence))
+        for explanation in ["The first and third options are incorrect.", "Compare choices 1 and 3.", "The last option is correct.", "Option 5 is correct."] {
+            XCTAssertThrowsError(try SourceStudyParser.parse(strictImageReply(explanation: explanation), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence))
+        }
+    }
+
+    func testStrictQuizResolvesOriginalOrdinalAndNumericReferencesBeforeBalancing() throws {
+        let evidence = [SourceEvidenceItem(location: SourceEvidenceLocation(id: "image-1", label: "Source picture 1", kind: .image))]
+        let explanation = "That matches the first option. The second choice differs from option 3, and choice 4 is incorrect."
+        let set = try SourceStudyParser.parse(strictImageReply(explanation: explanation), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence)
+        let expected = "That matches the option “It blocks all transport.”. The option “It is selectively permeable.” differs from option “It is absent from cells.”, and option “It contains no molecules.” is incorrect."
+        for question in set.questions {
+            XCTAssertEqual(question.explanation, expected)
+            XCTAssertEqual(question.options[question.correctOptionIndex], "It is selectively permeable.")
+            XCTAssertFalse(question.explanation.contains("first option"))
+            XCTAssertFalse(question.explanation.contains("option 3"))
+        }
+        let restored = try ImportedStudySet.decodeSavedDocument(set.encodedDocument())
+        XCTAssertEqual(restored, set)
+        let tooLong = String(repeating: "x", count: 1_478) + " first option"
+        XCTAssertThrowsError(try SourceStudyParser.parse(strictImageReply(explanation: tooLong), selection: selection, expectedQuestionCount: 5, sourceEvidence: evidence), "Expanded explanations still obey the length bound.")
     }
 
     func testParserBoundsAllCollectionsFieldsAndQuestionIndices() throws {
@@ -267,6 +394,10 @@ import UIKit
         XCTAssertTrue(retry)
         XCTAssertNotEqual(store.result?.id, original?.id)
         XCTAssertEqual(access.recordedUsers.count, 2)
+        XCTAssertEqual(client.requests[1].requestIdentity, client.requests[2].requestIdentity)
+        XCTAssertEqual(client.requests[2].requestIdentity, client.requests[3].requestIdentity)
+        XCTAssertNotEqual(client.requests[0].requestIdentity, client.requests[1].requestIdentity)
+        XCTAssertEqual(client.requests[1].expectedUserID, "alice")
         XCTAssertNil(store.errorMessage)
     }
 
@@ -566,6 +697,45 @@ import UIKit
         XCTAssertTrue(access.recordedUsers.isEmpty)
     }
 
+    func testDeletionMarkerRejectsLateSourceResultAndSameAccountCallback() async throws {
+        let uid = "source-deletion-" + UUID().uuidString
+        let marker = "studyai.accountDeletion.submitted." + uid
+        defer { UserDefaults.standard.removeObject(forKey: marker) }
+        let started = expectation(description: "Source request started")
+        let client = HoldingSourceClient { started.fulfill() }
+        let history = FakeSourceHistory()
+        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false)
+        store.draft = StudySourceDraft(text: "Private notes about cell membranes.")
+        let pending = Task { await store.generate() }
+        await fulfillment(of: [started], timeout: 2)
+        UserDefaults.standard.set("pending", forKey: marker)
+        client.complete(.success(reply(try outputText())))
+        let accepted = await pending.value
+        XCTAssertFalse(accepted)
+        store.receiveAuthState(uid)
+        XCTAssertFalse(store.isSignedIn)
+        XCTAssertNil(store.result)
+        XCTAssertNil(store.resultSourceArchive)
+        XCTAssertTrue(history.saves.isEmpty)
+    }
+
+    func testDeletionMarkerBlocksSavingPreviouslyGeneratedSource() async throws {
+        let uid = "source-save-deletion-" + UUID().uuidString
+        let marker = "studyai.accountDeletion.submitted." + uid
+        defer { UserDefaults.standard.removeObject(forKey: marker) }
+        let client = ImmediateSourceClient([.success(reply(try outputText()))])
+        let history = FakeSourceHistory()
+        let store = SourceStudyStore(selection: selection, client: client, access: FakeSourceAccess(), history: history, userID: { uid }, observeAuth: false)
+        store.draft = StudySourceDraft(text: "Private notes about cell membranes.")
+        let generated = await store.generate()
+        XCTAssertTrue(generated)
+        UserDefaults.standard.set("pending", forKey: marker)
+        let saved = await store.save()
+        XCTAssertFalse(saved)
+        XCTAssertTrue(history.saves.isEmpty)
+        XCTAssertNil(store.result)
+    }
+
     private func makeStore(_ client: SourceStudyCalling, access: SourceStudyAccessChecking? = nil, history: SourceStudyHistorySaving? = nil) -> SourceStudyStore {
         SourceStudyStore(selection: selection, client: client, access: access ?? FakeSourceAccess(), history: history ?? FakeSourceHistory(), userID: { "alice" }, observeAuth: false)
     }
@@ -589,6 +759,25 @@ import UIKit
 
     private func outputText(questionCount: Int = 10) throws -> String {
         String(decoding: try JSONSerialization.data(withJSONObject: outputObject(questionCount: questionCount), options: [.sortedKeys]), as: UTF8.self)
+    }
+
+    private func strictImageReply(questionCount: Int = 5, explanation: String? = nil, positionDependentOption: String? = nil) throws -> [String: Any] {
+        var object = outputObject(questionCount: questionCount)
+        object["sourceWarnings"] = [String]()
+        for key in ["flashcards", "questions"] {
+            object[key] = (object[key] as! [[String: Any]]).map { entry -> [String: Any] in
+                var entry = entry
+                entry["sourceReferences"] = [["id": "image-1", "quote": NSNull()]]
+                if key == "questions" {
+                    if let explanation { entry["explanation"] = explanation }
+                    if let positionDependentOption {
+                        var options = entry["options"] as! [String]; options[0] = positionDependentOption; entry["options"] = options
+                    }
+                }
+                return entry
+            }
+        }
+        return reply(String(decoding: try JSONSerialization.data(withJSONObject: ["result": object]), as: UTF8.self))
     }
 
     private func reply(_ content: String) -> [String: Any] { ["info": ["role": "assistant", "content": content]] }

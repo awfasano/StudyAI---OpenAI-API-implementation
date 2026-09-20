@@ -16,8 +16,9 @@ if (!projectID || !projectID.startsWith("demo-") ||
 }
 
 const {initializeApp, deleteApp, getApps} = require("firebase-admin/app");
-const {getFirestore} = require("firebase-admin/firestore");
+const {getFirestore, FieldValue} = require("firebase-admin/firestore");
 const {getAuth} = require("firebase-admin/auth");
+const {getStorage} = require("firebase-admin/storage");
 const {HttpsError} = require("firebase-functions/v2/https");
 const makeService = require("../lib/shared-libraries");
 const makePacks = require("../lib/shared-packs");
@@ -34,7 +35,7 @@ async function signUp(name) {
 const rejects = (promise, code) => assert.rejects(promise, (error) => error instanceof HttpsError && error.code === code);
 
 test("shared libraries work against isolated Auth and Firestore emulators", async (t) => {
-  const app = initializeApp({projectId: projectID}, `shared-library-test-${randomUUID()}`);
+  const app = initializeApp({projectId: projectID, storageBucket: `${projectID}.appspot.com`}, `shared-library-test-${randomUUID()}`);
   const db = getFirestore(app);
   const auth = getAuth(app);
   const service = makeService({getDB: () => db, HttpsError});
@@ -74,7 +75,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const bindings = require("../index");
       const httpApp = express();
       httpApp.use(express.json());
-      for (const name of ["sharedLibraryList", "sharedLibraryGet", "sharedPackList", "sharedPackGet", "getMessages", "shareDeck", "importSharedDeck", "publishDeck", "importPublicDeck", "unpublishDeck"]) {
+      for (const name of ["sharedLibraryList", "sharedLibraryGet", "sharedPackList", "sharedPackGet", "getMessages", "getMessagesV2", "getStudyAccess", "syncStudyBilling", "shareDeck", "importSharedDeck", "publishDeck", "importPublicDeck", "unpublishDeck"]) {
         httpApp.post(`/${name}`, bindings[name]);
       }
       bindingServer = await new Promise((resolve, reject) => {
@@ -86,7 +87,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
         method: "POST", headers: {
           "Content-Type": "application/json",
           ...(user ? {Authorization: `Bearer ${user.idToken}`} : {}),
-        }, body: JSON.stringify({data}),
+        }, body: JSON.stringify({data: user ? {expectedUserID: user.localId, ...data} : data}),
       });
       bindingRequest = request;
       const list = await request("sharedLibraryList", owner, {});
@@ -104,11 +105,21 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const emptyPacks = await request("sharedPackList", owner, {libraryID: library.id});
       assert.equal(emptyPacks.status, 200);
       assert.deepEqual((await emptyPacks.json()).result.packs, []);
+      await db.doc(`users/${owner.localId}`).set({});
       const aiInput = {model: "unknown-paid-model", messages: [{role: "user", content: "Explain mitosis."}], maxTokens: 1000};
       const noAuthAI = await request("getMessages", null, aiInput);
       assert.equal(noAuthAI.status, 401);
       const invalidAI = await request("getMessages", owner, aiInput);
       assert.equal(invalidAI.status, 400); assert.equal((await invalidAI.json()).error.status, "INVALID_ARGUMENT");
+      const strict = await request("getMessagesV2", owner, {...aiInput, model: "gpt-4.1-mini"});
+      assert.equal(strict.status, 400); assert.equal((await strict.json()).error.details.reason, "request_identity_required");
+      const changedAccount = await request("getStudyAccess", owner, {feature: "generator", expectedUserID: outsider.localId});
+      assert.equal(changedAccount.status, 400); assert.equal((await changedAccount.json()).error.details.reason, "account_changed");
+      for (const patch of [{responseKind: "study_set", questionCount: 21}, {responseKind: "study_set", questionCount: 20}, {responseKind: "free_response_coach"}, {responseKind: "arbitrary"}, {textFormat: {type: "json_schema"}}]) {
+        const invalidFormat = await request("getMessagesV2", owner, {...aiInput, model: "gpt-4.1-mini", requestID: randomUUID(), requestCreatedAt: Date.now(), ...patch});
+        assert.equal(invalidFormat.status, 400); assert.equal((await invalidFormat.json()).error.status, "INVALID_ARGUMENT");
+      }
+      await db.doc(`users/${owner.localId}`).delete();
     });
 
     await t.test("rules deny direct reads/writes even to authenticated owners and nested cards", async () => {
@@ -233,10 +244,16 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const record = JSON.stringify({schemaVersion: 1, testID: "local-test", answered: [1, 2]});
       const body = JSON.stringify({fields: {record: {stringValue: record}, updatedAt: {timestampValue: new Date().toISOString()}}});
       const headers = {Authorization: `Bearer ${owner.idToken}`, "Content-Type": "application/json"};
-      const saved = await fetch(url, {method: "PATCH", headers, body});
+      const commitURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents:commit`;
+      const commit = (revision) => fetch(commitURL, {method: "POST", headers, body: JSON.stringify({writes: [{update: {name: `projects/${projectID}/databases/(default)/documents/${path}`, fields: {record: {stringValue: record}, ...(revision == null ? {} : {revision: {integerValue: String(revision)}})}}, updateTransforms: [{fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME"}]}]})});
+      const saved = await commit(1);
       assert.equal(saved.status, 200, await saved.clone().text());
       const read = await fetch(url, {headers});
       assert.equal(read.status, 200); assert.equal((await read.json()).fields.record.stringValue, record);
+      assert.equal((await commit(2)).status, 200);
+      assert.equal((await commit(2)).status, 403);
+      assert.equal((await commit(null)).status, 403);
+      assert.equal((await commit(1)).status, 403);
     });
 
     await t.test("progress rules deny another account and guests without altering the owner's record", async () => {
@@ -313,27 +330,31 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       assert.equal(deleted.status, 204, await deleted.text());
     });
 
-    await t.test("real AI quota transactions admit only one tight-budget request and clients cannot alter the ledger", async () => {
+    await t.test("real AI daily reservations admit only one last-free-use request and clients cannot alter the ledger", async () => {
       const helpers = require("../lib/ai-helpers")(HttpsError);
       let finish;
       let started;
       const providerStarted = new Promise((resolve) => { started = resolve; });
       const providerReply = new Promise((resolve) => { finish = resolve; });
       let providerCalls = 0;
-      const ai = require("../lib/ai-service")({getDB: () => db, HttpsError, helpers,
+      const ai = require("../lib/ai-service")({getDB: () => db, HttpsError, helpers, getEntitlement: async () => ({isPremium: false}),
         getClient: () => ({responses: {create: async () => { providerCalls++; started(); return providerReply; }}})});
-      const input = {uid: member.localId, operation: "getMessages", model: "gpt-4.1-mini", messages: [{role: "user", content: "Explain mitosis."}], maxOutputTokens: 1000};
+      const input = {uid: member.localId, expectedUserID: member.localId, requestID: randomUUID(), requestCreatedAt: Date.now(), operation: "getMessages", model: "gpt-4.1-mini", messages: [{role: "user", content: "Explain mitosis."}], maxOutputTokens: 1000};
       pathsToClean.push(`users/${member.localId}`, `aiUsage/${member.localId}`);
-      await db.doc(`users/${member.localId}`).set({tokenBudget: ai.validate(input).reservation, tokensUsed: 0});
+      await db.doc(`users/${member.localId}`).set({tokenBudget: 999999999, subscribed: true});
+      await db.doc(`aiUsage/${member.localId}`).set({...require("../lib/study-policy").normalizeLedger({}, Date.now()), counts: {generator: 2, grammar: 0}});
       const first = ai.complete(input);
       try {
         await providerStarted;
-        await rejects(ai.complete(input), "resource-exhausted");
+        await rejects(ai.complete(input), "aborted");
+        await rejects(ai.complete({...input, requestID: randomUUID()}), "resource-exhausted");
         assert.equal(providerCalls, 1);
       } finally {
         finish({id: "local-fake-response", status: "completed", output_text: "Cells divide.", usage: {total_tokens: 30}});
       }
-      await first;
+      const original = await first;
+      assert.deepEqual(await ai.complete(input), original);
+      assert.equal(providerCalls, 1);
       const ledger = (await db.doc(`aiUsage/${member.localId}`).get()).data();
       assert.equal(ledger.usedTokens, 30); assert.deepEqual(ledger.reservations, {});
       const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/aiUsage/${member.localId}`;
@@ -354,26 +375,37 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const path = `users/${owner.localId}/flashcardDecks/${deckID}`;
       pathsToClean.push(path);
       await db.doc(path).set({topic: "Local audit only", subject: "Science", field: "Biology", cards: [{term: "Osmosis", definition: "Water movement across a selectively permeable membrane."}]});
-      const shared = await bindingRequest("shareDeck", owner, {deckId: deckID});
+      const retryData = (data) => ({requestID: randomUUID(), requestCreatedAt: Date.now(), ...data});
+      const shareInput = retryData({deckId: deckID});
+      const shared = await bindingRequest("shareDeck", owner, shareInput);
       assert.equal(shared.status, 200); const {shareId} = (await shared.json()).result;
       pathsToClean.push(`sharedDecks/${shareId}`);
-      const importedShare = await bindingRequest("importSharedDeck", member, {shareId});
+      assert.equal((await (await bindingRequest("shareDeck", owner, shareInput)).json()).result.shareId, shareId);
+      const sharedImportInput = retryData({shareId});
+      const importedShare = await bindingRequest("importSharedDeck", member, sharedImportInput);
       assert.equal(importedShare.status, 200); const importedShareID = (await importedShare.json()).result.deckId;
       pathsToClean.push(`users/${member.localId}/flashcardDecks/${importedShareID}`);
       assert.equal((await db.doc(pathsToClean.at(-1)).get()).data().cards.length, 1);
       assert.equal((await db.doc(`sharedDecks/${shareId}`).get()).data().importCount, 1);
-      const published = await bindingRequest("publishDeck", owner, {deckId: deckID});
+      assert.equal((await (await bindingRequest("importSharedDeck", member, sharedImportInput)).json()).result.deckId, importedShareID);
+      assert.equal((await db.doc(`sharedDecks/${shareId}`).get()).data().importCount, 1);
+      const published = await bindingRequest("publishDeck", owner, retryData({deckId: deckID}));
       assert.equal(published.status, 200); const {publicDeckId} = (await published.json()).result;
       pathsToClean.push(`publicDecks/${publicDeckId}`);
       assert.equal((await db.doc(path).get()).data().publishedId, publicDeckId);
-      const importedPublic = await bindingRequest("importPublicDeck", member, {publicDeckId});
+      const publicImportInput = retryData({publicDeckId});
+      const importedPublic = await bindingRequest("importPublicDeck", member, publicImportInput);
       assert.equal(importedPublic.status, 200); const importedPublicID = (await importedPublic.json()).result.deckId;
       pathsToClean.push(`users/${member.localId}/flashcardDecks/${importedPublicID}`);
       assert.equal((await db.doc(pathsToClean.at(-1)).get()).data().cards.length, 1);
       assert.equal((await db.doc(`publicDecks/${publicDeckId}`).get()).data().importCount, 1);
-      assert.equal((await bindingRequest("unpublishDeck", member, {publicDeckId})).status, 403);
+      assert.equal((await (await bindingRequest("importPublicDeck", member, publicImportInput)).json()).result.deckId, importedPublicID);
+      assert.equal((await db.doc(`publicDecks/${publicDeckId}`).get()).data().importCount, 1);
+      assert.equal((await bindingRequest("unpublishDeck", member, retryData({publicDeckId}))).status, 403);
       await db.doc(path).delete();
-      assert.equal((await bindingRequest("unpublishDeck", owner, {publicDeckId})).status, 200);
+      const unpublishInput = retryData({publicDeckId});
+      assert.equal((await bindingRequest("unpublishDeck", owner, unpublishInput)).status, 200);
+      assert.equal((await bindingRequest("unpublishDeck", owner, unpublishInput)).status, 200);
       assert.equal((await db.doc(`publicDecks/${publicDeckId}`).get()).exists, false);
     });
 
@@ -416,18 +448,99 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       assert.deepEqual((await call("list", member)).libraries, []);
       assert.deepEqual((await call("list", owner)).libraries, []);
     });
+
+    await t.test("flat history exceeds 1 MiB collectively, pages deterministically, and rejects other accounts", async () => {
+      const parent = `projects/${projectID}/databases/(default)/documents/users/${owner.localId}`;
+      const headers = {Authorization: `Bearer ${owner.idToken}`, "Content-Type": "application/json"};
+      const createdAt = Date.now() / 1000;
+      for (const suffix of ["a", "b", "c", "d", "e"]) {
+        const path = `users/${owner.localId}/historyEntries/history-${suffix}`;
+        pathsToClean.push(path);
+        const fields = {schemaVersion: {integerValue: "1"}, subject: {stringValue: "Science"}, field: {stringValue: "Biology"},
+          text: {stringValue: "x".repeat(240000)}, docType: {stringValue: "sourceStudySet"}, createdAt: {doubleValue: createdAt}, question: {stringValue: ""}, questionType: {stringValue: "Study set"}, questionTopic: {stringValue: "Cells"}, date: {stringValue: "09/19/2026"}};
+        const response = await fetch(`http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`, {method: "PATCH", headers, body: JSON.stringify({fields})});
+        assert.equal(response.status, 200, await response.clone().text());
+      }
+      const structuredQuery = {from: [{collectionId: "historyEntries"}], where: {compositeFilter: {op: "AND", filters: [
+        {fieldFilter: {field: {fieldPath: "subject"}, op: "EQUAL", value: {stringValue: "Science"}}},
+        {fieldFilter: {field: {fieldPath: "field"}, op: "EQUAL", value: {stringValue: "Biology"}}}]}},
+        orderBy: [{field: {fieldPath: "createdAt"}, direction: "DESCENDING"}, {field: {fieldPath: "__name__"}, direction: "DESCENDING"}], limit: 2};
+      const query = (value, user = owner) => fetch(`http://${firestoreHost}/v1/${parent}:runQuery`, {method: "POST", headers: {...headers, Authorization: `Bearer ${user.idToken}`}, body: JSON.stringify({structuredQuery: value})});
+      const page = await query(structuredQuery); assert.equal(page.status, 200);
+      const docs = (await page.json()).filter((row) => row.document).map((row) => row.document);
+      assert.equal(docs.length, 2); assert.ok(docs[0].name.endsWith("history-e"));
+      const next = await query({...structuredQuery, startAt: {before: false, values: [{doubleValue: createdAt}, {referenceValue: docs.at(-1).name}]}});
+      assert.equal(next.status, 200); const secondPage = (await next.json()).filter((row) => row.document); assert.equal(secondPage.length, 2);
+      const last = await query({...structuredQuery, startAt: {before: false, values: [{doubleValue: createdAt}, {referenceValue: secondPage.at(-1).document.name}]}});
+      assert.equal((await last.json()).filter((row) => row.document).length, 1);
+      assert.equal((await query(structuredQuery, member)).status, 403);
+    });
+
+    await t.test("server billing cache and AI receipts are private even to their account owner", async () => {
+      let lookups = 0;
+      const billing = require("../lib/billing-service")({getDB: () => db, HttpsError, env: {REVENUECAT_SECRET_KEY: "local-fake-key"},
+        fetchImpl: async () => { lookups++; return {status: 200, text: async () => JSON.stringify({subscriber: {entitlements: {}}})}; }});
+      assert.equal((await billing.getEntitlement(owner.localId)).isPremium, false);
+      assert.equal((await billing.getEntitlement(owner.localId)).isPremium, false); assert.equal(lookups, 1);
+      for (const path of [`billingEntitlements/${owner.localId}`, `aiRequests/${member.localId}/receipts/test`, `aiRequests/${member.localId}/results/test`, `legacyMutationRequests/${owner.localId}/receipts/test`]) {
+        const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`;
+        for (const user of [owner, member]) {
+          const headers = {Authorization: `Bearer ${user.idToken}`, "Content-Type": "application/json"};
+          assert.equal((await fetch(url, {headers})).status, 403);
+          assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {isPremium: {booleanValue: true}}})})).status, 403);
+        }
+      }
+    });
+
+    await t.test("accepted deletion denies stale tokens, survives billing failure, and worker removes real Firestore/Auth/Storage fixtures", async () => {
+      const uid = outsider.localId, profileRef = db.doc(`users/${uid}`);
+      await profileRef.set({firstName: "Local deletion fixture"});
+      await profileRef.collection("historyEntries").doc("private").set({text: "Private local fixture"});
+      await db.doc(`aiRequests/${uid}/receipts/old`).set({status: "completed"});
+      await db.doc(`aiRequests/${uid}/results/old`).set({result: {text: "Private local fixture"}});
+      const bucket = getStorage(app).bucket(), filename = `users/${uid}/private.txt`;
+      await bucket.file(filename).save("Local fixture only");
+      let time = Date.now(), billingCalls = 0;
+      const cleanup = require("../lib/account-cleanup")({getDB: () => db, getAuth: () => auth, getBucket: () => bucket, HttpsError, now: () => time,
+        deleteBillingCustomer: async () => { billingCalls++; if (billingCalls === 1) throw new Error("simulated unavailable"); }, log: () => {}});
+      const request = {auth: {uid, token: {auth_time: Math.floor(time / 1000)}}, data: {expectedUserID: uid}};
+      const accepted = await cleanup.requestDeletion(request);
+      assert.equal(accepted.status, "pending"); assert.deepEqual(await cleanup.requestDeletion(request), accepted);
+      assert.equal((await auth.getUser(uid)).disabled, true);
+      await rejects(call("list", outsider), "failed-precondition");
+      const headers = {Authorization: `Bearer ${outsider.idToken}`, "Content-Type": "application/json"};
+      const profileURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/users/${uid}`;
+      assert.equal((await fetch(profileURL, {headers})).status, 403);
+      assert.equal((await fetch(profileURL, {method: "PATCH", headers, body: JSON.stringify({fields: {firstName: {stringValue: "Resurrection"}}})})).status, 403);
+      const storageURL = `http://${storageHost}/v0/b/${projectID}.appspot.com/o/${encodeURIComponent(filename)}`;
+      assert.equal((await fetch(`${storageURL}?alt=media`, {headers})).status, 403);
+      await cleanup.runScheduled(); assert.equal((await profileRef.get()).exists, true);
+      time += 360001;
+      await cleanup.runScheduled();
+      assert.equal((await db.doc(`accountDeletionJobs/${uid}`).get()).data().status, "pending");
+      assert.equal((await profileRef.get()).exists, false);
+      time += 300001; await cleanup.runScheduled();
+      assert.equal((await db.doc(`accountDeletionJobs/${uid}`).get()).data().status, "complete");
+      assert.equal((await db.collection(`aiRequests/${uid}/results`).get()).size, 0);
+      assert.equal((await bucket.file(filename).exists())[0], false);
+      await assert.rejects(auth.getUser(uid), (error) => error.code === "auth/user-not-found");
+      assert.equal((await fetch(profileURL, {method: "PATCH", headers, body: JSON.stringify({fields: {firstName: {stringValue: "Resurrection"}}})})).status, 403);
+      assert.equal(billingCalls, 2);
+    });
   } finally {
     if (bindingServer) await new Promise((resolve) => bindingServer.close(resolve));
     // Always clean up only this run's demo data, including failed intermediate runs.
     if (library) await db.recursiveDelete(db.doc(`sharedLibraries/${library.id}`));
     const cleanups = [
+      db.doc("maintenanceState/libraryCleanup").delete(),
       ...pathsToClean.map((path) => db.doc(path).delete()),
       ...[owner, member, outsider].flatMap((user) => [
         db.doc(`sharedLibraryMemberships/${user.localId}`).delete(),
         db.doc(`sharedLibraryUsage/${user.localId}`).delete(),
         db.doc(`sharedLibraryUsage/libraries-${createHash("sha256").update(user.localId).digest("hex")}`).delete(),
         db.doc(`sharedLibraryUsage/packs-${createHash("sha256").update(user.localId).digest("hex")}`).delete(),
-        auth.deleteUser(user.localId),
+        ...["users", "aiRequests", "aiUsage", "billingEntitlements", "billingEvents", "billingRefreshUsage", "legacyMutationRequests", "accountDeletionJobs"].map((name) => db.recursiveDelete(db.doc(`${name}/${user.localId}`))),
+        auth.deleteUser(user.localId).catch((e) => { if (e.code !== "auth/user-not-found") throw e; }),
       ]),
     ];
     await Promise.all(cleanups);

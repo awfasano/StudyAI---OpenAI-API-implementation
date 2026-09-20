@@ -82,3 +82,12 @@ Progress is account-scoped, saved locally first, and queued for the existing pri
 The follow-up audit tightens the paid AI boundary, protects quota fields, adds transactional server usage accounting, and fixes account-switch, shared-edit, deletion, billing identity, history, and generated-HTML issues. `API_AUDIT.md` records the tested scope and remaining deployment, billing-policy, data-migration, and account-deletion work. It does not claim the deployed service has these fixes.
 
 Source, regression tests, rules, emulator coverage, and the audit report are preserved together on `codex/studyai-refresh`. Its additional recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-api-audit-2026-09-19.bundle`; earlier recovery copies remain untouched. This backup preserves code and Git history on this Mac, not private student data or an off-device copy.
+
+
+## Full audit remediation preservation
+
+The next local update resolves the complete prior audit's implementable findings: server-verified billing and daily allowances, durable AI retry identities, V2 rollout boundaries, resumable account/library erasure, App Check readiness, paginated history, revision-based progress conflicts, local privacy cleanup, bundled offline math, dependency remediation and full-history secret scanning. Live synthetic provider checks led to strict source/coach schemas, source-bound quotations, updated model selection and stable balanced quiz answers. `API_AUDIT.md` is the current item-by-item record; `VALIDATION.md` starts with the current evidence and labels older checkpoints as historical.
+
+The companion recovery bundle is `/Users/awfasano/StudyAI-Backups/StudyAI-release-fixes-2026-09-19.bundle`. It contains the committed branch and reachable Git history, including authored tests and the offline math distribution/license. Earlier bundles, original working copies and Xcode archives are preserved. This remains a local Mac backup, not an off-device copy. Secrets, student material, temporary tools and simulator result bundles are excluded from Git; local verification evidence remains under ignored `artifacts/` and the XcodeBuildMCP result directory.
+
+No remote push, backend deployment, purchase, App Store submission or production account mutation was made. Existing RevenueCat configuration is incomplete for the new backend and legacy subscriber identity migration still requires verification; preserving code does not complete those release steps.

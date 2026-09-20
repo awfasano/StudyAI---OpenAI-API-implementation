@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ADBDBB13A3D442C28E137562 /* LiveServiceFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */; };
+		A4EC9F5A46C84487A78533D9 /* MathJax in Resources */ = {isa = PBXBuildFile; fileRef = AD27FA2D8C1D40E88307BF3F /* MathJax */; };
+		BAE57A9074684726A95FDAA1 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 945A83095D564C069B8CDAFE /* FirebaseAppCheck */; };
 		75D20C815B062894D9F0F5A5 /* TestPrepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97A7738DF1202F9243E44A14; };
 		6E1D185A083CA1FC04D6271A /* SourceEvidenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49DFFE2202C43D49D6D1E6; };
 		BA40046CF4E5AB7C9E783991 /* SharedStudyPackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD691F6E391AAC484B133C4B; };
@@ -146,6 +149,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/LiveServiceFixtureTests.swift"; sourceTree = SOURCE_ROOT; };
+		AD27FA2D8C1D40E88307BF3F /* MathJax */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MathJax; sourceTree = "<group>"; };
 		97A7738DF1202F9243E44A14 /* TestPrepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/TestPrepTests.swift"; sourceTree = SOURCE_ROOT; };
 		8E49DFFE2202C43D49D6D1E6 /* SourceEvidenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/SourceEvidenceTests.swift"; sourceTree = SOURCE_ROOT; };
 		DD691F6E391AAC484B133C4B /* SharedStudyPackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/SharedStudyPackTests.swift"; sourceTree = SOURCE_ROOT; };
@@ -269,6 +274,7 @@
 			files = (
 				9E21DE4429DFCBC5009E9F65 /* StoreKit.framework in Frameworks */,
 				967CC891C9A0A6FFA0F7A09E /* FirebaseCore in Frameworks */,
+				BAE57A9074684726A95FDAA1 /* FirebaseAppCheck in Frameworks */,
 				98EB5581D1B651FFAB5817B8 /* FirebaseAuth in Frameworks */,
 				5EC7D6401883911A2F023546 /* FirebaseFirestore in Frameworks */,
 				DA0C31645ADB70CEBB778629 /* FirebaseFunctions in Frameworks */,
@@ -328,6 +334,7 @@
 				DD691F6E391AAC484B133C4B /* SharedStudyPackTests.swift */,
 				3DAC3F2E1383623E52FD86EC /* FreeResponseCoachTests.swift */,
 				5596424C7601CC74E529D575 /* StudyProgressTests.swift */,
+				873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */,
 				770DE23B3346174BADB911D2 /* TestPrepViews.swift */,
 				2EBAE6C51AC9F832F58EEFCB /* TestPrep.swift */,
 				F7EBC9897E41734622685C3C /* SourceEvidenceViews.swift */,
@@ -399,6 +406,7 @@
 				9E4B86B429C0F32C0041C047 /* LaunchScreen.storyboard */,
 				9E4B86B729C0F32C0041C047 /* Info.plist */,
 				29ACC182D6F7164F955429BC /* Config.plist */,
+				AD27FA2D8C1D40E88307BF3F /* MathJax */,
 			);
 			path = StudyAI;
 			sourceTree = "<group>";
@@ -546,6 +554,7 @@
 			name = StudyAI;
 			packageProductDependencies = (
 				FB3FE0086B869885F9ACAAB1 /* FirebaseCore */,
+				945A83095D564C069B8CDAFE /* FirebaseAppCheck */,
 				2FFCFB08407E44F81DE16D5C /* FirebaseAuth */,
 				F9DBDE2E3648B88383F64F41 /* FirebaseFirestore */,
 				FBAD6C8D491FE4B3A504DD9D /* FirebaseFunctions */,
@@ -606,6 +615,9 @@
 				TargetAttributes = {
 					9E4B86A529C0F32A0041C047 = {
 						CreatedOnToolsVersion = 14.2;
+						SystemCapabilities = {
+							com.apple.AppAttest = { enabled = 1; };
+						};
 					};
 					9E4B86BB29C0F32C0041C047 = {
 						CreatedOnToolsVersion = 14.2;
@@ -669,6 +681,7 @@
 				9E30D3FE2A5DCD9F00FC08C0 /* firstalt.jpg in Resources */,
 				9E30D4002A5DCD9F00FC08C0 /* dynamic.jpg in Resources */,
 				62AC48494C02E6F561A39F8F /* Config.plist in Resources */,
+				A4EC9F5A46C84487A78533D9 /* MathJax in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -769,6 +782,7 @@
 				BA40046CF4E5AB7C9E783991 /* SharedStudyPackTests.swift in Sources */,
 				1B34E5C57D5261DA20FAA5C0 /* FreeResponseCoachTests.swift in Sources */,
 				30686FE96FF5081E3F1DD64F /* StudyProgressTests.swift in Sources */,
+				ADBDBB13A3D442C28E137562 /* LiveServiceFixtureTests.swift in Sources */,
 				F19400000000000000000006 /* APPracticeTestTests.swift in Sources */,
 				F19400000000000000000007 /* MaterialChatTests.swift in Sources */,
 				F19600000000000000000004 /* SourceStudyTests.swift in Sources */,
@@ -1169,6 +1183,7 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		945A83095D564C069B8CDAFE /* FirebaseAppCheck */ = {isa = XCSwiftPackageProductDependency; package = 12872E9393ADFBDBB35176BE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */; productName = FirebaseAppCheck; };
 		2FFCFB08407E44F81DE16D5C /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 12872E9393ADFBDBB35176BE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

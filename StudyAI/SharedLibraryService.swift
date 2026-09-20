@@ -190,7 +190,9 @@ struct FirebaseSharedLibraryClient: SharedLibraryCalling {
         errorMessage = nil
         defer { if generation == requestGeneration { isBusy = false } }
         do {
-            let result = try await client.call(name, data: data)
+            var payload = data
+            payload["expectedUserID"] = uid
+            let result = try await client.call(name, data: payload)
             if userID() != activeUserID { receiveAuthState(userID()) }
             guard generation == requestGeneration, userID() == uid, !Task.isCancelled else { return false }
             try apply(result)

@@ -42,6 +42,9 @@ import SwiftUI
                                 .font(.subheadline).padding(16).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Color.orange.opacity(0.13), in: RoundedRectangle(cornerRadius: 18))
                                 .accessibilityIdentifier("coach.error")
+                            if store.canStartNewRequest {
+                                Button("Start new request · uses another session") { Task { await store.startNewRequest() } }.frame(minHeight: 44).disabled(store.isSending)
+                            }
                         }
                         if let message = store.historyMessage {
                             Text(message).font(.footnote).foregroundColor(.secondary).accessibilityIdentifier("coach.historyNotice")
@@ -181,7 +184,7 @@ import SwiftUI
                     Label(store.isSending ? "Reading your reasoning…" : store.isRecordingUsage ? "Syncing study use…" : store.errorMessage != nil ? "Retry feedback" : "Get practice feedback", systemImage: "sparkles")
                 }.frame(maxWidth: .infinity)
             }.buttonStyle(AIcademyFilledButtonStyle()).disabled(!store.canSubmit).accessibilityIdentifier("coach.submit")
-            Text("Submitting sends this response to AI and uses one study generation. The last 30 completed attempts stay on this device for your account.")
+            Text("Submitting sends this response to AI and uses one study generation. Feedback, including quoted parts of your answer, is privately cached on our server for retries and queued for deletion after one hour. The last 30 completed attempts stay on this device for your account.")
                 .font(.footnote).foregroundColor(.secondary)
         }.id("coach-composer")
     }

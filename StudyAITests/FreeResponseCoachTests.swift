@@ -35,7 +35,10 @@ import XCTest
         XCTAssertEqual(reference["student_answer"] as? String, hostile)
         XCTAssertEqual(reference["earlier_answer"] as? String, answer)
         XCTAssertEqual(request.payload["max_tokens"] as? Int, 2_400)
-        XCTAssertEqual(request.model, "gpt-4.1-mini")
+        XCTAssertEqual(request.model, "gpt-5.4-mini")
+        XCTAssertEqual(request.payload["model"] as? String, "gpt-5.4-mini")
+        XCTAssertEqual(request.payload["responseKind"] as? String, "free_response_coach")
+        XCTAssertTrue(system.contains("an OBJECT keyed by the exact supplied criterion IDs"))
         let otherPrompt = FreeResponseAttempt(promptID: "other", answer: answer, feedback: feedback())
         let unrelated = try FreeResponseRequest.build(prompt: prompt, answer: hostile, previous: otherPrompt)
         XCTAssertFalse(try XCTUnwrap(unrelated.messages[1]["content"]).contains("earlier_answer"))
@@ -83,6 +86,72 @@ import XCTest
         }
     }
 
+    func testParserAcceptsKeyedFeedbackForEveryCatalogPromptAndPreservesLegacyArrays() throws {
+        for selected in FreeResponseCatalog.prompts {
+            let expected = FreeResponseFeedback(summary: "Review the reasoning for each practice criterion.",
+                criteria: selected.criteria.map {
+                    FreeResponseCriterionFeedback(criterionID: $0.id, status: .developing,
+                        evidenceQuote: "Heat may change the active site.", explanation: "Explain this reasoning further.", nextStep: "Connect the evidence to your conclusion.")
+                }, hint: "Explain the connection in one more sentence.")
+            let object = try keyedFeedbackObject(expected)
+            let parsed = try FreeResponseParser.parse(payload(object), prompt: selected, answer: answer)
+            XCTAssertEqual(parsed, expected)
+            XCTAssertEqual(parsed.criteria.map(\.criterionID), selected.criteria.map(\.id))
+            XCTAssertEqual(try FreeResponseParser.parse(payload(parsed), prompt: selected, answer: answer), expected)
+            XCTAssertEqual(try JSONDecoder().decode(FreeResponseFeedback.self, from: JSONEncoder().encode(parsed)), expected)
+        }
+    }
+
+    func testKeyedParserRejectsMissingUnknownMismatchedAndMalformedCriterionIDs() throws {
+        let valid = try keyedFeedbackObject(feedback())
+        let first = prompt.criteria[0].id
+        let second = prompt.criteria[1].id
+        for mutation in 0..<7 {
+            var object = valid
+            var keyed = try XCTUnwrap(object["criteria"] as? [String: Any])
+            var item = try XCTUnwrap(keyed[first] as? [String: Any])
+            switch mutation {
+            case 0: keyed.removeValue(forKey: first)
+            case 1: keyed["unexpected"] = item
+            case 2: keyed["calc-accumulation"] = keyed.removeValue(forKey: first)
+            case 3: item["criterionID"] = second; keyed[first] = item
+            case 4: item.removeValue(forKey: "criterionID"); keyed[first] = item
+            case 5: keyed[first] = NSNull()
+            default: object["score"] = 5
+            }
+            object["criteria"] = keyed
+            XCTAssertThrowsError(try FreeResponseParser.parse(payload(object), prompt: prompt, answer: answer)) {
+                XCTAssertEqual($0 as? FreeResponseError, .invalidFeedback)
+            }
+        }
+    }
+
+    func testKeyedParserRejectsInventedOrMissingSupportingEvidenceAndUnknownFields() throws {
+        let valid = try keyedFeedbackObject(feedback())
+        let first = prompt.criteria[0].id
+        for mutation in 0..<7 {
+            var object = valid
+            var keyed = try XCTUnwrap(object["criteria"] as? [String: [String: Any]])
+            switch mutation {
+            case 0: keyed[first]?["evidenceQuote"] = "Words the student never wrote."
+            case 1: keyed[first]?["status"] = "shown"; keyed[first]?["evidenceQuote"] = ""
+            case 2: keyed[first]?["status"] = "developing"; keyed[first]?["evidenceQuote"] = ""
+            case 3: keyed[first]?["evidenceQuote"] = 17
+            case 4: keyed[first]?["status"] = "perfect"
+            case 5: keyed[first]?["points"] = 1
+            default: keyed[first]?["explanation"] = String(repeating: "x", count: 801)
+            }
+            object["criteria"] = keyed
+            XCTAssertThrowsError(try FreeResponseParser.parse(payload(object), prompt: prompt, answer: answer))
+        }
+        var allowed = valid
+        var keyed = try XCTUnwrap(allowed["criteria"] as? [String: [String: Any]])
+        keyed[first]?["status"] = "uncertain"
+        keyed[first]?["evidenceQuote"] = ""
+        allowed["criteria"] = keyed
+        XCTAssertNoThrow(try FreeResponseParser.parse(payload(allowed), prompt: prompt, answer: answer))
+    }
+
     func testParserRejectsIncompleteMalformedAndOversizedResults() throws {
         for value: Any in [[:], ["info": ["content": 8]], ["info": ["content": "{\"summary\":"]],
                            ["info": ["content": "[]"]], ["info": ["content": String(repeating: "x", count: 40_001)]]] {
@@ -122,6 +191,8 @@ import XCTest
         XCTAssertEqual(store.draft, "")
         XCTAssertEqual(store.latestAttempt?.answer, answer)
         XCTAssertEqual(access.records, ["student-a"])
+        XCTAssertEqual(client.requests[0].requestIdentity, client.requests[1].requestIdentity)
+        XCTAssertEqual(client.requests[0].expectedUserID, "student-a")
         XCTAssertEqual(history.savedUsers, ["student-a"])
         store.reviseLatest()
         XCTAssertEqual(store.draft, answer)
@@ -397,6 +468,37 @@ import XCTest
         XCTAssertThrowsError(try FreeResponseRequest.build(prompt: prompt, answer: answer, previous: previous))
     }
 
+    func testDeletionMarkerBlocksLateFeedbackAndDraftRecreationBeforeAuthChanges() async throws {
+        let uid = "coach-deletion-" + UUID().uuidString
+        let marker = "studyai.accountDeletion.submitted." + uid
+        defer { UserDefaults.standard.removeObject(forKey: marker) }
+        let client = CoachTestClient()
+        client.suspended = true
+        let history = CoachTestHistory()
+        let store = makeStore(client: client, history: history, userID: { uid })
+        store.draft = answer
+        let pending = Task { await store.submit() }
+        await waitForClient(client)
+        // The durable marker precedes notifications. Firebase may still report
+        // the same UID, and a callback can arrive after files were erased.
+        UserDefaults.standard.set("pending", forKey: marker)
+        history.draftsByUser.removeValue(forKey: uid)
+        client.resume(try payload(feedback()))
+        let accepted = await pending.value
+        XCTAssertFalse(accepted)
+        store.receiveAuthState(uid)
+        store.draft = "A stale view tried saving again."
+        store.saveCurrentDraft()
+        XCTAssertFalse(store.isSignedIn)
+        XCTAssertTrue(store.attempts.isEmpty)
+        XCTAssertTrue(history.savedUsers.isEmpty)
+        XCTAssertNil(history.draftsByUser[uid])
+        let reopened = makeStore(history: history, userID: { uid })
+        reopened.receiveAuthState(uid)
+        XCTAssertFalse(reopened.isSignedIn)
+        XCTAssertTrue(reopened.draft.isEmpty)
+    }
+
     private func makeStore(client: CoachTestClient? = nil, access: CoachTestAccess? = nil,
                            history: CoachTestHistory? = nil, userID: @escaping () -> String? = { "student-a" }) -> FreeResponseCoachStore {
         FreeResponseCoachStore(courseID: "ap-biology", client: client ?? CoachTestClient(), access: access ?? CoachTestAccess(), history: history ?? CoachTestHistory(),
@@ -418,6 +520,14 @@ import XCTest
     }
     private func jsonObject(_ feedback: FreeResponseFeedback) throws -> [String: Any] {
         try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(feedback)) as? [String: Any])
+    }
+    private func keyedFeedbackObject(_ feedback: FreeResponseFeedback) throws -> [String: Any] {
+        var object = try jsonObject(feedback)
+        let items = try XCTUnwrap(object["criteria"] as? [[String: Any]])
+        object["criteria"] = try Dictionary(uniqueKeysWithValues: items.map { item in
+            (try XCTUnwrap(item["criterionID"] as? String), item)
+        })
+        return object
     }
     private func waitForClient(_ client: CoachTestClient) async {
         for _ in 0..<200 {

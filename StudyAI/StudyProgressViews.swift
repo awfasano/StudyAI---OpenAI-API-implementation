@@ -52,6 +52,23 @@ import SwiftUI
                     weakCard
                     offlineCard
                     if !store.attempts.isEmpty { historyCard }
+                    if !store.conflicts.isEmpty {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Choose your saved version").font(.title2.bold())
+                            Text("Another device changed the same study item. Your work stays here until you choose; device clock settings never decide the winner.").font(.subheadline)
+                            ForEach(store.conflicts) { conflict in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text(store.conflictTitle(conflict)).font(.headline)
+                                    Text("This device: " + store.conflictSummary(conflict, device: true)).font(.caption)
+                                    Text("Cloud: " + store.conflictSummary(conflict, device: false)).font(.caption)
+                                    Button("Keep this device's version") { store.resolveConflict(id: conflict.id, useDeviceVersion: true) }
+                                        .frame(minHeight: 44).accessibilityIdentifier("progress.conflict.local")
+                                    Button("Use the cloud version") { store.resolveConflict(id: conflict.id, useDeviceVersion: false) }
+                                        .frame(minHeight: 44).accessibilityIdentifier("progress.conflict.cloud")
+                                }.padding(14).background(Color.white, in: RoundedRectangle(cornerRadius: 16))
+                            }
+                        }.padding(20).background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 24))
+                    }
                     VStack(alignment: .leading, spacing: 10) {
                         Text(store.activeUserID == nil ? "Guest progress stays on this device. Account progress is kept separately when you sign in." : "Answers save on this device as you go. Progress and downloaded study sets sync to your account when connected. Original source photos stay on the device where you chose to keep them.")
                             .font(.footnote).foregroundColor(.secondary)

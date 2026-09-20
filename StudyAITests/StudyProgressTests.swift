@@ -1,4 +1,6 @@
 import XCTest
+import UIKit
+import WebKit
 @testable import StudyAI
 
 @MainActor final class StudyProgressTests: XCTestCase {
@@ -119,7 +121,7 @@ import XCTest
         XCTAssertEqual(anotherDevice.attempts.count, 1)
     }
 
-    func testNewerRemoteRoundWinsAndMalformedRecordIsIgnored() async {
+    func testClockSkewCreatesExplicitConflictAndMalformedRecordIsIgnored() async {
         let sync = MemoryProgressSync()
         let store = StudyProgressStore(directory: directory(), userID: { "student" }, observeAuth: false, sync: sync, automaticallySync: false)
         let old = finished(test, correct: false, date: Date(timeIntervalSince1970: 10))
@@ -129,6 +131,10 @@ import XCTest
         sync.records[id] = StudyProgressDocument(id: id, kind: "round", updatedAt: newest.updatedAt, payload: try! JSONEncoder().encode(newest))
         sync.records["bad"] = StudyProgressDocument(id: "bad", kind: "round", updatedAt: Date(), payload: Data("bad".utf8))
         await store.synchronize()
+        XCTAssertEqual(store.savedRound(for: test)?.session.score, 0)
+        XCTAssertEqual(store.pendingCount, 1)
+        XCTAssertEqual(store.conflicts.count, 1)
+        XCTAssertTrue(store.resolveConflict(id: id, useDeviceVersion: false))
         XCTAssertEqual(store.savedRound(for: test)?.session.score, 5)
         XCTAssertEqual(store.pendingCount, 0)
     }
@@ -231,6 +237,7 @@ import XCTest
             XCTAssertNotNil(store.errorMessage)
             sync.acknowledgment = nil
             sync.records = [:]
+            XCTAssertTrue(store.resolveConflict(id: StudyProgressDocument.key("round", test.id), useDeviceVersion: true))
             await store.synchronize()
             XCTAssertEqual(store.pendingCount, 0)
             XCTAssertEqual(store.savedRound(for: test), local)
@@ -260,6 +267,81 @@ import XCTest
         XCTAssertEqual(try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, 30_000_001)
     }
 
+    func testRevisionTransactionsIgnoreDeviceClocksAndReplayIdenticalMutation() throws {
+        let id = StudyProgressDocument.key("checkpoint", "round")
+        let future = StudyProgressDocument(id: id, kind: "checkpoint", updatedAt: Date(timeIntervalSince1970: 9_000_000_000), payload: Data("1".utf8), mutationID: UUID())
+        let first = try StudyProgressRevision.accept(future, existing: nil)
+        XCTAssertEqual(first.version, 1)
+        XCTAssertEqual(try StudyProgressRevision.accept(future, existing: first), first)
+        var behind = StudyProgressDocument(id: id, kind: "checkpoint", updatedAt: Date(timeIntervalSince1970: 1), payload: Data("2".utf8), serverRevision: 1, mutationID: UUID())
+        let second = try StudyProgressRevision.accept(behind, existing: first)
+        XCTAssertEqual(second.version, 2)
+        XCTAssertEqual(second.payload, Data("2".utf8))
+        behind.mutationID = UUID()
+        XCTAssertEqual(try StudyProgressRevision.accept(behind, existing: second), second, "A stale base cannot overwrite a later accepted edit.")
+        var inconsistentRetry = future
+        inconsistentRetry.mutationID = second.mutationID
+        XCTAssertThrowsError(try StudyProgressRevision.accept(inconsistentRetry, existing: second))
+    }
+
+    func testConflictSurvivesRelaunchAndChosenLocalVersionRetriesAgainstServerRevision() async throws {
+        let sync = MemoryProgressSync()
+        let path = directory()
+        let first = StudyProgressStore(directory: path, userID: { "student" }, observeAuth: false, sync: sync, automaticallySync: false)
+        let local = finished(test, correct: false, date: Date(timeIntervalSince1970: 9_000_000_000))
+        XCTAssertTrue(first.saveRound(local))
+        let remote = finished(test, correct: true, date: Date(timeIntervalSince1970: 1))
+        let id = StudyProgressDocument.key("round", test.id)
+        sync.records[id] = StudyProgressDocument(id: id, kind: "round", updatedAt: remote.updatedAt, payload: try JSONEncoder().encode(remote), serverRevision: 7, mutationID: UUID())
+        await first.synchronize()
+        XCTAssertEqual(first.conflicts.count, 1)
+        XCTAssertEqual(first.savedRound(for: test), local)
+        let resumed = StudyProgressStore(directory: path, userID: { "student" }, observeAuth: false, sync: sync, automaticallySync: false)
+        XCTAssertEqual(resumed.conflicts.count, 1)
+        XCTAssertTrue(resumed.resolveConflict(id: id, useDeviceVersion: true))
+        await resumed.synchronize()
+        XCTAssertEqual(resumed.pendingCount, 0)
+        XCTAssertEqual(sync.records[id]?.version, 8)
+        XCTAssertEqual(resumed.savedRound(for: test), local)
+    }
+
+    func testPaginationFetchesBeyondFiveHundredAndRejectsRepeatedCursor() async throws {
+        var calls = 0
+        let documents = try await StudyProgressPagination.collect { cursor in
+            let start = Int(cursor ?? "0")!
+            let stop = min(start + 50, 623)
+            calls += 1
+            return StudyProgressPage(documents: (start..<stop).map { index in
+                StudyProgressDocument(id: StudyProgressDocument.key("checkpoint", String(index)), kind: "checkpoint", updatedAt: Date(), payload: Data("true".utf8))
+            }, nextCursor: stop < 623 ? String(stop) : nil)
+        }
+        XCTAssertEqual(documents.count, 623)
+        XCTAssertEqual(calls, 13)
+        do {
+            _ = try await StudyProgressPagination.collect { _ in StudyProgressPage(documents: [], nextCursor: "same") }
+            XCTFail("A repeated cursor must not loop forever")
+        } catch {}
+    }
+
+    func testErasureRemovesOnlyAccountDataInvalidatesPendingAndBlocksOldEditors() async throws {
+        let path = directory()
+        var uid: String? = "alpha"
+        let sync = MemoryProgressSync()
+        let store = StudyProgressStore(directory: path, userID: { uid }, observeAuth: false, sync: sync, automaticallySync: false)
+        XCTAssertTrue(store.saveRound(finished(test, correct: false)))
+        uid = "beta"; store.receiveAuthState(uid)
+        XCTAssertTrue(store.saveRound(finished(test, correct: true)))
+        uid = "alpha"; store.receiveAuthState(uid)
+        sync.onFetch = { try! store.eraseLocalAccountData(userID: "alpha") }
+        await store.synchronize()
+        XCTAssertTrue(store.rounds.isEmpty)
+        XCTAssertEqual(store.pendingCount, 0)
+        XCTAssertFalse(store.saveRound(finished(test, correct: false)))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path.appendingPathComponent(StudyProgressDocument.key("account", "alpha") + ".json").path))
+        uid = "beta"; store.receiveAuthState(uid)
+        XCTAssertEqual(store.savedRound(for: test)?.session.score, 5)
+    }
+
 }
 
 private final class MemoryProgressSync: StudyProgressSyncing {
@@ -278,8 +360,9 @@ private final class MemoryProgressSync: StudyProgressSyncing {
         if fails { throw URLError(.notConnectedToInternet) }
         let callback = onUpload; onUpload = nil
         await callback?()
-        records[document.id] = document
-        return acknowledgment?(document) ?? document
+        let accepted = try StudyProgressRevision.accept(document, existing: records[document.id])
+        records[document.id] = accepted
+        return acknowledgment?(document) ?? accepted
     }
 }
 
@@ -299,6 +382,118 @@ private final class MemoryProgressSync: StudyProgressSyncing {
     func finish(_ userID: String) { waiting.removeValue(forKey: userID)?.resume(returning: []) }
     func upload(_ document: StudyProgressDocument, userID: String) async throws -> StudyProgressDocument {
         if userID == "beta" { betaUploaded.fulfill() }
-        return document
+        return try StudyProgressRevision.accept(document, existing: nil)
+    }
+}
+
+
+final class HistoryStorageTests: XCTestCase {
+    private func entry(text: String = "Saved material", created: Double = 1) -> [String: Any] {
+        ["field": "Biology", "text": text, "question": "Topic", "docType": "txt", "questionType": "Notes", "questionTopic": "Cells", "date": "Display date", "createdAt": created]
+    }
+    func testIndividualEntriesHaveIndependentBoundsAndStableIdentity() throws {
+        let large = String(repeating: "x", count: 80_000)
+        let entries = try (0..<20).map { index in
+            try HistoryEntrySchema.payload(entry(text: large, created: Double(index)), id: "result-\(index)", subject: "Science")
+        }
+        XCTAssertGreaterThan(try entries.reduce(0) { $0 + (try JSONSerialization.data(withJSONObject: $1).count) }, 1_048_576)
+        XCTAssertTrue(entries.allSatisfy { (try? JSONSerialization.data(withJSONObject: $0).count) ?? Int.max < 500_000 })
+        let decoded = try XCTUnwrap(HistoryEntrySchema.decode(entries[0], id: "result-0"))
+        XCTAssertTrue(decoded.isIndividualEntry)
+        XCTAssertEqual(decoded.id, "result-0")
+        XCTAssertEqual(decoded.subject, "Science")
+        XCTAssertEqual(decoded.text, large)
+        XCTAssertThrowsError(try HistoryEntrySchema.payload(entry(text: String(repeating: "x", count: 256_001)), id: "id", subject: "Science"))
+        XCTAssertThrowsError(try HistoryEntrySchema.payload(entry(), id: "bad/path", subject: "Science"))
+        XCTAssertNoThrow(try HistoryEntrySchema.payload(entry(created: 0), id: "id", subject: String(repeating: "é", count: 100)))
+        XCTAssertNoThrow(try HistoryEntrySchema.payload(entry(created: Double(100_000_000_000).nextDown), id: "id", subject: "Science"))
+        XCTAssertThrowsError(try HistoryEntrySchema.payload(entry(), id: "id", subject: String(repeating: "x", count: 201)))
+        for created in [-Double.leastNonzeroMagnitude, 100_000_000_000, Double.infinity, Double.nan] {
+            XCTAssertThrowsError(try HistoryEntrySchema.payload(entry(created: created), id: "id", subject: "Science"))
+        }
+    }
+    func testLegacyAndIndividualHistoryMergeWithoutDeletingOrDuplicatingOriginals() throws {
+        let legacy = docInfo(data: entry(), key: "same", subjecID: "Science")
+        let modern = try XCTUnwrap(HistoryEntrySchema.decode(HistoryEntrySchema.payload(entry(created: 5), id: "same", subject: "Science"), id: "same"))
+        let other = docInfo(data: entry(created: 3), key: "different", subjecID: "Science")
+        let merged = HistoryEntrySchema.merge(legacy: [legacy, other], individual: [modern, modern])
+        XCTAssertEqual(merged.map(\.id), ["same", "different"])
+        XCTAssertTrue(merged[0].isIndividualEntry)
+        XCTAssertFalse(merged[1].isIndividualEntry)
+        let oldSubject = String(repeating: "x", count: 201)
+        let recovered = docInfo(data: entry(created: -1), key: "recovered", subjecID: oldSubject)
+        XCTAssertEqual(HistoryEntrySchema.merge(legacy: [recovered], individual: []).first?.subject, oldSubject)
+        var priorIndividual = entry(created: -1)
+        priorIndividual["schemaVersion"] = 1; priorIndividual["subject"] = oldSubject
+        XCTAssertNotNil(HistoryEntrySchema.decode(priorIndividual, id: "recovered"))
+    }
+    func testSourceSetEntryPreservesGeneratedContentWithoutAddingOriginals() throws {
+        var value = entry()
+        value["docType"] = "sourceStudySet"
+        value["sourceImages"] = "must not persist"
+        value["sourceDraft"] = "must not persist"
+        let result = try HistoryEntrySchema.payload(value, id: UUID().uuidString, subject: "Science")
+        XCTAssertNil(result["sourceImages"])
+        XCTAssertNil(result["sourceDraft"])
+        XCTAssertEqual(result["schemaVersion"] as? Int, 1)
+    }
+}
+
+
+@MainActor final class OfflineMathRendererTests: XCTestCase {
+    func testBundleServesOnlyPinnedAssetsAndRejectsTraversalAndRemoteURLs() throws {
+        let assets = StudyMathAssetHandler(document: "<p>Local content</p>")
+        XCTAssertEqual(try assets.asset(for: StudyMathAssetHandler.documentURL).mimeType, "text/html")
+        let script = try assets.asset(for: URL(string: "studyai-math://renderer/MathJax/tex-chtml.js")!)
+        XCTAssertGreaterThan(script.data.count, 100_000)
+        XCTAssertEqual(script.mimeType, "application/javascript")
+        let font = try assets.asset(for: URL(string: "studyai-math://renderer/MathJax/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff")!)
+        XCTAssertEqual(font.mimeType, "font/woff")
+        for url in ["https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js", "file:///etc/passwd",
+                    "studyai-math://renderer/MathJax/%2e%2e/Config.plist", "studyai-math://renderer/MathJax/loader.js",
+                    "studyai-math://other/MathJax/tex-chtml.js", "studyai-math://renderer/MathJax/tex-chtml.js?redirect=https://example.com"] {
+            XCTAssertThrowsError(try assets.asset(for: URL(string: url)!))
+        }
+    }
+
+    func testFormulaTypesetsUsingBundledScriptAndFontsWhileNetworkIsBlocked() async throws {
+        let webView = StudyContentWebView(content: #"Find $x^2 + \frac{1}{2}$ and $\sum_{n=1}^{5} n$. <img src='https://example.com/private'>"#, format: .formulaText)
+        let controller = UIViewController()
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        webView.frame = window.bounds
+        controller.view.addSubview(webView)
+        window.makeKeyAndVisible()
+        defer { webView.stopLoading(); window.isHidden = true }
+        for _ in 0..<150 {
+            if webView.isReadyForExport { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertTrue(webView.isReadyForExport, "Bundled MathJax must finish typesetting and load fonts without HTTP access.")
+        XCTAssertFalse(webView.configuration.websiteDataStore.isPersistent)
+        let count = try await javascript("return document.querySelectorAll('mjx-container[jax=CHTML]').length;", in: webView)
+        XCTAssertEqual((count as? NSNumber)?.intValue, 2)
+        XCTAssertTrue(webView.mathAssets.servedPaths.contains("/MathJax/tex-chtml.js"))
+        XCTAssertTrue(webView.mathAssets.servedPaths.contains { $0.hasSuffix(".woff") })
+        XCTAssertTrue(webView.mathAssets.servedPaths.contains("/MathJax/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff"))
+        let loadedFonts = try await javascript("return Array.from(document.fonts).filter(font => font.status === 'loaded').map(font => font.family);", in: webView) as? [String]
+        XCTAssertTrue(loadedFonts?.contains("MJXTEX") == true, "The browser must decode the bundled math font, not merely create math markup.")
+        let result = try await javascript("""
+            let blocked = false;
+            try { await fetch('https://example.com/should-never-be-requested'); } catch (error) { blocked = true; }
+            return {blocked, images: document.querySelectorAll('img').length,
+                    policy: document.querySelector('meta[http-equiv="Content-Security-Policy"]').content};
+            """, in: webView) as? [String: Any]
+        XCTAssertEqual(result?["blocked"] as? Bool, true)
+        XCTAssertEqual(result?["images"] as? Int, 0)
+        XCTAssertTrue((result?["policy"] as? String)?.contains("connect-src 'none'") == true)
+        XCTAssertFalse((result?["policy"] as? String)?.contains("https:") == true)
+        XCTAssertFalse(StudyContentRenderer.allowsNavigation(to: URL(string: "https://example.com"), isMainFrame: true, isInitialLoad: false))
+    }
+
+    private func javascript(_ script: String, in view: StudyContentWebView) async throws -> Any {
+        try await withCheckedThrowingContinuation { continuation in
+            view.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { continuation.resume(with: $0) }
+        }
     }
 }

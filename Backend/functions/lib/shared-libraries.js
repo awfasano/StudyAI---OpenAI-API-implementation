@@ -29,6 +29,8 @@ module.exports = function sharedLibraries({
   now = Date.now,
   randomBytes = crypto.randomBytes,
 }) {
+  const checkAccount = require("./account-access")({getDB, HttpsError}).check;
+  const identity = require("./request-identity")(HttpsError, now);
   function fail(code, message) {
     throw new HttpsError(code, message);
   }
@@ -42,6 +44,7 @@ module.exports = function sharedLibraries({
     if ((!optional && !clean) || Array.from(clean).length > maxLength) {
       fail("invalid-argument", `${label} must contain ${optional ? "0" : "1"}–${maxLength} characters.`);
     }
+    // eslint-disable-next-line no-control-regex -- Reject nonprinting control bytes in student text.
     if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(clean) ||
         /<\/?[A-Za-z!][^>]*>/.test(clean)) {
       fail("invalid-argument", `${label} must be plain text without HTML.`);
@@ -113,6 +116,7 @@ module.exports = function sharedLibraries({
     const ref = db.collection("sharedLibraryUsage").doc(`libraries-${hash(uid)}`);
     const minute = Math.floor(now() / 60000);
     await db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       const previous = snapshot.exists ? snapshot.data() : {};
       const count = previous.minute === minute ? previous.count : 0;
@@ -129,6 +133,7 @@ module.exports = function sharedLibraries({
       if (typeof uid !== "string" || !uid || uid.includes("/")) {
         fail("unauthenticated", "Sign in to use shared libraries.");
       }
+      identity.expected(uid, request.data?.expectedUserID, false);
       const data = request.data == null ? {} : request.data;
       if (typeof data !== "object" || Array.isArray(data)) {
         fail("invalid-argument", "Send a library request object.");
@@ -156,6 +161,7 @@ module.exports = function sharedLibraries({
     const code = randomBytes(10).toString("hex").toUpperCase();
     const invitation = db.collection("sharedLibraryInvites").doc(hash(code));
     const library = await db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const existing = await tx.get(ref);
       if (existing.exists) {
         const saved = existing.data();
@@ -190,6 +196,7 @@ module.exports = function sharedLibraries({
   const join = callable(async (db, uid, data) => {
     const code = inviteCode(data.inviteCode);
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const invitation = await tx.get(db.collection("sharedLibraryInvites").doc(hash(code)));
       if (!invitation.exists) fail("not-found", "That invitation code is no longer available.");
       const id = invitation.data().libraryID;
@@ -218,6 +225,7 @@ module.exports = function sharedLibraries({
 
   const list = callable(async (db, uid) => {
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const memberships = await tx.get(db.collection("sharedLibraryMemberships").doc(uid));
       const ids = memberships.exists ? memberships.data().libraryIDs : [];
       if (!ids.length) return {libraries: []};
@@ -234,6 +242,7 @@ module.exports = function sharedLibraries({
     const id = libraryID(data.libraryID);
     const ref = db.collection("sharedLibraries").doc(id);
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
       member(library, uid);
@@ -258,6 +267,7 @@ module.exports = function sharedLibraries({
     const ref = db.collection("sharedLibraries").doc(id);
     const cardRef = ref.collection("cards").doc(cardID);
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
       member(library, uid);
@@ -302,6 +312,7 @@ module.exports = function sharedLibraries({
     const ref = db.collection("sharedLibraries").doc(id);
     const cardRef = ref.collection("cards").doc(cardID);
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
       member(library, uid);
@@ -325,6 +336,7 @@ module.exports = function sharedLibraries({
     const ref = db.collection("sharedLibraries").doc(id);
     const memberships = db.collection("sharedLibraryMemberships").doc(uid);
     return db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       const library = snapshot.exists ? snapshot.data() : null;
       if (library && !library.deleted && library.ownerUID === uid) {
@@ -347,6 +359,7 @@ module.exports = function sharedLibraries({
     const id = libraryID(data.libraryID);
     const ref = db.collection("sharedLibraries").doc(id);
     const mayClean = await db.runTransaction(async (tx) => {
+      await checkAccount(uid, tx);
       const snapshot = await tx.get(ref);
       if (!snapshot.exists) return false;
       const library = snapshot.data();
@@ -373,6 +386,7 @@ module.exports = function sharedLibraries({
     // Separate single-document commits avoid the 10 MiB transaction limit for
     // large pack report histories. Retrying deletion resumes interrupted cleanup.
     for (const collection of ["cards", "packs"]) {
+      // eslint-disable-next-line no-constant-condition -- Stop once the bounded collection page is empty.
       while (true) {
         const documents = await ref.collection(collection).limit(20).get();
         if (!documents.docs.length) break;

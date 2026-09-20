@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import FirebaseFunctions
 @testable import StudyAI
 
 final class StudyAITests: XCTestCase {
@@ -130,6 +131,8 @@ final class StudyAITests: XCTestCase {
 
     func testLegacyRequestRejectsUnsupportedModelsOversizedTextAndInvalidBudgets() throws {
         let valid: [String: Any] = ["message": "Explain photosynthesis", "model": "gpt-4.1-mini", "max_tokens": 2000]
+        var upgraded = valid; upgraded["model"] = "gpt-5.4-mini"
+        XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getData", data: upgraded))
         XCTAssertNoThrow(try LegacyAIRequest.validate(endpoint: "getData", data: valid))
         for (key, value) in [("model", "gpt-4" as Any), ("message", String(repeating: "é", count: 64_001) as Any),
                              ("max_tokens", true as Any), ("max_tokens", 1.5 as Any), ("max_tokens", 12_001 as Any)] {
@@ -209,8 +212,11 @@ final class StudyAITests: XCTestCase {
 
     func testAccessReadFailureCannotGrantFreeAllowance() {
         let finished = expectation(description: "read failure")
-        let manager = StudyAccessManager(userID: { "alice" }, premium: { $0(.success(false)) },
-                                        readUsage: { _, completion in completion(.failure(StudyAccessError.unavailable)) })
+        let manager = StudyAccessManager(userID: { "alice" }, call: { name, payload, completion in
+            XCTAssertEqual(name, "getStudyAccess")
+            XCTAssertEqual(payload["expectedUserID"] as? String, "alice")
+            completion(.failure(StudyAccessError.unavailable))
+        })
         manager.accessSnapshot(for: .generator) { snapshot in
             XCTAssertFalse(snapshot.canUseFeature)
             XCTAssertEqual(snapshot.remainingFreeUses, 0)
@@ -220,14 +226,12 @@ final class StudyAITests: XCTestCase {
         wait(for: [finished], timeout: 1)
     }
 
-    func testAccessAndUsageNeverSwitchToNewAccountAfterPremiumLookup() {
+    func testAccessAndUsageNeverSwitchToNewAccountAfterServerLookup() {
         let finished = expectation(description: "access rejected")
         let recorded = expectation(description: "usage rejected")
         var uid: String? = "alice"
-        var callbacks: [(Result<Bool, Error>) -> Void] = []
-        let manager = StudyAccessManager(userID: { uid }, premium: { callbacks.append($0) },
-                                        readUsage: { _, _ in XCTFail("No read for changed account") },
-                                        updateUsage: { _, _, _, _ in XCTFail("No write for changed account") })
+        var callbacks: [(Result<Any, Error>) -> Void] = []
+        let manager = StudyAccessManager(userID: { uid }, call: { _, _, completion in callbacks.append(completion) })
         manager.accessSnapshot(for: .generator) { snapshot in
             XCTAssertFalse(snapshot.canUseFeature)
             XCTAssertNotNil(snapshot.errorMessage)
@@ -239,7 +243,7 @@ final class StudyAITests: XCTestCase {
             recorded.fulfill()
         }
         uid = "bob"
-        callbacks.forEach { $0(.success(false)) }
+        callbacks.forEach { $0(.success(serverAccessPayload())) }
         wait(for: [finished, recorded], timeout: 1)
     }
 
@@ -297,7 +301,8 @@ final class StudyAITests: XCTestCase {
     func testStudyRendererEscapesFormulaAndExpandsPrintedAnswers() {
         let math = StudyContentRenderer.htmlDocument(content: "</div><img src=x> $x < y$", format: .formulaText)
         XCTAssertTrue(math.contains("&lt;/div&gt;&lt;img src=x&gt; $x &lt; y$"))
-        XCTAssertTrue(math.contains("mathjax@3.2.2/es5/tex-chtml.js"))
+        XCTAssertTrue(math.contains("studyai-math://renderer/MathJax/tex-chtml.js"))
+        XCTAssertFalse(math.contains("cdn.jsdelivr.net"))
         XCTAssertFalse(math.contains("mathjax@3/es5"))
         XCTAssertFalse(math.contains("<img src=x>"))
         let cards = "<details><summary>Question</summary><p>Answer</p></details>"
@@ -312,6 +317,139 @@ final class StudyAITests: XCTestCase {
         for url in ["https://example.com", "file:///private/data", "data:text/html,Hello", "javascript:alert(1)"] {
             XCTAssertFalse(StudyContentRenderer.allowsNavigation(to: URL(string: url), isMainFrame: true, isInitialLoad: true))
         }
+    }
+
+    func testServerAccessRejectsForgedMalformedAndMismatchedSnapshots() throws {
+        let valid = serverAccessPayload()
+        let snapshot = try StudyAccessSnapshot.parse(valid, feature: .generator)
+        XCTAssertTrue(snapshot.canUseFeature)
+        XCTAssertEqual(snapshot.remainingTokens, 90_000)
+        XCTAssertNotNil(snapshot.resetAt)
+        for (field, invalid) in [("isPremium", 1 as Any), ("remainingTokens", -1 as Any), ("remainingTokens", 100_001 as Any),
+                                 ("dailyTokenLimit", true as Any), ("policyVersion", 1 as Any), ("resetAt", Double.nan as Any)] {
+            var broken = valid; broken[field] = invalid
+            XCTAssertThrowsError(try StudyAccessSnapshot.parse(broken, feature: .generator))
+        }
+        XCTAssertThrowsError(try StudyAccessSnapshot.parse(valid, feature: .grammar))
+        var exhausted = valid; exhausted["remainingTokens"] = 0; exhausted["isPremium"] = true
+        let premium = try StudyAccessSnapshot.parse(exhausted, feature: .generator)
+        XCTAssertFalse(premium.canUseFeature)
+        XCTAssertTrue(premium.limitMessage.contains("daily AI budget"))
+        XCTAssertTrue(premium.limitMessage.contains("resets"))
+    }
+
+    func testServerUsageRecordingNeverWritesClientCounters() {
+        let finished = expectation(description: "compatibility hook")
+        let access = StudyAccessManager(userID: { "alice" }, call: { _, _, _ in XCTFail("Server already settled usage; client must not write or request another settlement") })
+        access.recordSuccessfulUse(for: .generator, expectedUserID: "alice") { result in
+            do { try result.get() } catch { XCTFail("Unexpected accounting error: \(error)") }
+            finished.fulfill()
+        }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testBillingSyncRequiresBothValidatedServerSnapshots() {
+        let finished = expectation(description: "verified server result")
+        let access = StudyAccessManager(userID: { "alice" }, call: { name, payload, completion in
+            XCTAssertEqual(name, "syncStudyBilling")
+            XCTAssertEqual(payload["expectedUserID"] as? String, "alice")
+            var generator = self.serverAccessPayload(); generator["isPremium"] = true
+            var grammar = generator; grammar["feature"] = "grammar"; grammar["dailyLimit"] = 2; grammar["remainingFreeUses"] = 2
+            completion(.success(["generator": generator, "grammar": grammar]))
+        })
+        access.syncBilling { result in XCTAssertEqual(try? result.get().isPremium, true); finished.fulfill() }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testRequestReceiptSurvivesRelaunchWithoutSavingSourceText() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = "Private notes that must not be copied into receipt storage"
+        let payload: [String: Any] = ["message": source, "model": "gpt-4.1-mini", "max_tokens": 2000]
+        let first = try StudyAIRequestRegistry(directory: directory).prepare(userID: "alice", endpoint: "getData", payload: payload)
+        let restarted = StudyAIRequestRegistry(directory: directory)
+        let retry = try restarted.prepare(userID: "alice", endpoint: "getData", payload: payload)
+        XCTAssertEqual(first.identity, retry.identity)
+        XCTAssertTrue(retry.isRetry)
+        let file = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil).first)
+        XCTAssertFalse(try String(contentsOf: file).contains(source))
+        let otherAccount = try restarted.prepare(userID: "bob", endpoint: "getData", payload: payload)
+        XCTAssertNotEqual(otherAccount.identity, first.identity)
+        var changed = payload; changed["message"] = source + " edited"
+        let edit = try restarted.prepare(userID: "alice", endpoint: "getData", payload: changed)
+        XCTAssertNotEqual(edit.identity, first.identity)
+        try restarted.complete(retry, userID: "alice")
+        XCTAssertNotEqual(try restarted.prepare(userID: "alice", endpoint: "getData", payload: payload).identity, first.identity)
+        try restarted.erase(userID: "alice")
+        XCTAssertEqual(try StudyAIRequestRegistry(directory: directory).prepare(userID: "bob", endpoint: "getData", payload: payload).identity, otherAccount.identity)
+    }
+
+    func testLegacyTransportReusesFailedReceiptAndUsesNewIdentityAfterSuccess() {
+        let finished = expectation(description: "three calls")
+        var identities: [String] = []
+        let service = _MessageService(userID: { "alice" }, call: { _, payload, completion in
+            XCTAssertEqual(payload["expectedUserID"] as? String, "alice")
+            identities.append(payload["requestID"] as? String ?? "")
+            if identities.count == 1 { completion(.failure(NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))) }
+            else { completion(.success(["info": ["content": "Answer"]])) }
+        })
+        let messages = [["role": "user", "content": "Question"]]
+        service.sendMessage(messages: messages) { _ in
+            service.sendMessage(messages: messages) { _ in
+                service.sendMessage(messages: messages) { _ in
+                    XCTAssertEqual(identities[0], identities[1])
+                    XCTAssertNotEqual(identities[1], identities[2])
+                    finished.fulfill()
+                }
+            }
+        }
+        wait(for: [finished], timeout: 1)
+    }
+
+    func testLegacyRetryEligibilityRequiresExistingMatchingAccountReceipt() throws {
+        var uid: String? = "alice"
+        let receipts = StudyAIRequestRegistry(memoryOnly: true)
+        let service = _MessageService(userID: { uid }, call: { _, _, _ in XCTFail("Receipt lookup must not contact a service") }, requests: receipts)
+        let payload: [String: Any] = ["message": "Correct this sentence.", "max_tokens": 3000]
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload), "Checking retry eligibility must not create a receipt")
+        var owned = payload; owned["expectedUserID"] = "alice"
+        let ticket = try receipts.prepare(userID: "alice", endpoint: "getDataGrammar", payload: owned)
+        XCTAssertFalse(ticket.isRetry)
+        XCTAssertTrue(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+        var edited = payload; edited["message"] = "A different sentence."
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: edited))
+        uid = "bob"
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+        uid = "alice"
+        try receipts.complete(ticket, userID: "alice")
+        XCTAssertFalse(try service.hasPendingRequest(endpoint: "getDataGrammar", data: payload))
+    }
+
+    func testExplicitNewRequestAndV2Routing() throws {
+        for name in ["getData", "getMessages", "getDataWithImage", "getDataGrammar", "generateStudyPlan"] {
+            XCTAssertEqual(StudyAICallableNames.serverName(for: name), name + "V2")
+        }
+        XCTAssertEqual(StudyAICallableNames.serverName(for: "getStudyAccess"), "getStudyAccess")
+        XCTAssertTrue(IAPManager.needsMigrationNotice(wasAnonymous: true, anonymousHadPremium: true, identifiedHasPremium: false))
+        XCTAssertFalse(IAPManager.needsMigrationNotice(wasAnonymous: false, anonymousHadPremium: true, identifiedHasPremium: false))
+        XCTAssertFalse(IAPManager.needsMigrationNotice(wasAnonymous: true, anonymousHadPremium: true, identifiedHasPremium: true))
+    }
+
+    func testRetryErrorMessagesDistinguishPendingExpiredAndDailyBudget() {
+        func error(_ reason: String, _ code: FunctionsErrorCode) -> NSError {
+            NSError(domain: FunctionsErrorDomain, code: code.rawValue, userInfo: [FunctionsErrorDetailsKey: ["reason": reason, "resetAt": Date().addingTimeInterval(3600).timeIntervalSince1970 * 1000]])
+        }
+        XCTAssertTrue(StudyAIErrorMessage.message(for: error("request_in_progress", .aborted))?.contains("without starting another") == true)
+        XCTAssertTrue(StudyAIErrorMessage.message(for: error("request_expired", .invalidArgument))?.contains("retry window") == true)
+        XCTAssertTrue(StudyAIErrorMessage.message(for: error("token_limit", .resourceExhausted))?.contains("Resets") == true)
+        XCTAssertEqual(StudyAIErrorMessage.message(for: error("account_changed", .failedPrecondition)), StudyAIRequestError.accountChanged.localizedDescription)
+    }
+
+    private func serverAccessPayload() -> [String: Any] {
+        ["policyVersion": 2, "feature": "generator", "isPremium": false, "dailyLimit": 3,
+         "remainingFreeUses": 2, "resetAt": Date().addingTimeInterval(3600).timeIntervalSince1970 * 1000,
+         "remainingTokens": 90_000, "dailyTokenLimit": 100_000]
     }
 
     @MainActor
@@ -332,5 +470,241 @@ final class StudyAITests: XCTestCase {
         let picker = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
         controller.collectionView(picker, didSelectItemAt: IndexPath(item: index, section: 0))
         XCTAssertEqual(picker.accessibilityValue, title)
+    }
+}
+
+final class AccountDeletionCoordinatorTests: XCTestCase {
+    @MainActor
+    func testAcceptedDeletionCompletesWhenServerRemovesCurrentUser() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        var calls = 0
+        var wiped: [String] = []
+        var signedOut: [String] = []
+        var markerExistedBeforeWipe = false
+        let coordinator = AccountDeletionCoordinator(
+            transport: { requested, timeout in
+                XCTAssertEqual(requested, "alice")
+                XCTAssertLessThanOrEqual(timeout, 8)
+                calls += 1
+                if calls == 1 { return AccountDeletionReply(status: .pending, requestID: "request-a") }
+                userID = nil
+                return AccountDeletionReply(status: .complete, requestID: "request-a")
+            },
+            localWipe: { owner in
+                wiped.append(owner)
+                markerExistedBeforeWipe = defaults.object(forKey: "studyai.accountDeletion.accepted.alice") != nil
+            },
+            currentUserID: { userID },
+            signOut: { signedOut.append($0) },
+            defaults: defaults, notifications: NotificationCenter(), sleep: { _ in }
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertEqual(outcome.status, .complete)
+        XCTAssertNil(outcome.localCleanupError)
+        XCTAssertEqual(calls, 2)
+        XCTAssertTrue(markerExistedBeforeWipe)
+        XCTAssertFalse(wiped.isEmpty)
+        XCTAssertTrue(wiped.allSatisfy { $0 == "alice" })
+        XCTAssertEqual(signedOut, ["alice"])
+        XCTAssertTrue(coordinator.isDeletionPending(userID: "alice"))
+        XCTAssertFalse(coordinator.isRunning(userID: "alice"))
+    }
+
+    @MainActor
+    func testLateAcceptanceNeverSignsOutDifferentAccount() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        var wiped: [String] = []
+        var signedOut: [String] = []
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in
+                userID = "bob"
+                return AccountDeletionReply(status: .complete, requestID: "request-a")
+            },
+            localWipe: { wiped.append($0) }, currentUserID: { userID },
+            signOut: { signedOut.append($0) }, defaults: defaults,
+            notifications: NotificationCenter(), sleep: { _ in }
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertEqual(outcome.userID, "alice")
+        XCTAssertEqual(userID, "bob")
+        XCTAssertTrue(signedOut.isEmpty)
+        XCTAssertTrue(wiped.allSatisfy { $0 == "alice" })
+        XCTAssertTrue(coordinator.isDeletionPending(userID: "alice"))
+        XCTAssertFalse(coordinator.isDeletionPending(userID: "bob"))
+    }
+
+    @MainActor
+    func testPendingDeletionSurvivesTransportAndLocalCleanupFailures() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Data([1]), forKey: "studyai.registration.pending.alice")
+        defaults.set(Data([2]), forKey: "studyai.registration.pending.bob")
+        var calls = 0
+        var shouldFailCleanup = true
+        var signedOut = false
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in
+                calls += 1
+                if calls == 1 { return AccountDeletionReply(status: .pending, requestID: "request-a") }
+                throw AccountDeletionError.timedOut
+            },
+            localWipe: { _ in
+                if shouldFailCleanup { throw CocoaError(.fileWriteNoPermission) }
+            }, currentUserID: { "alice" }, signOut: { _ in signedOut = true },
+            defaults: defaults, notifications: NotificationCenter(), sleep: { _ in }
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertEqual(outcome.status, .pending)
+        XCTAssertNotNil(outcome.localCleanupError)
+        XCTAssertTrue(signedOut)
+        XCTAssertTrue(coordinator.isDeletionPending(userID: "alice"))
+        XCTAssertNil(defaults.object(forKey: "studyai.registration.pending.alice"))
+        XCTAssertNotNil(defaults.object(forKey: "studyai.registration.pending.bob"))
+        shouldFailCleanup = false
+        XCTAssertNoThrow(try coordinator.erasePendingLocalData(userID: "alice"))
+    }
+
+    @MainActor
+    func testRejectedDeletionDoesNotEraseFilesOrSignOut() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var wiped = false
+        var signedOut = false
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in throw NSError(domain: "com.firebase.functions", code: 7) },
+            localWipe: { _ in wiped = true }, currentUserID: { "alice" },
+            signOut: { _ in signedOut = true }, defaults: defaults,
+            notifications: NotificationCenter(), sleep: { _ in }
+        )
+        do {
+            _ = try await coordinator.delete(userID: "alice")
+            XCTFail("A rejected request must remain an error.")
+        } catch {
+            XCTAssertFalse(wiped)
+            XCTAssertFalse(signedOut)
+            XCTAssertFalse(coordinator.isDeletionPending(userID: "alice"))
+            XCTAssertFalse(coordinator.isRunning(userID: "alice"))
+        }
+        for payload: [String: Any] in [["status": "complete"], ["status": "pending", "requestID": " "], ["status": "unknown", "requestID": "request-a"]] {
+            XCTAssertThrowsError(try AccountDeletionReply(data: payload))
+        }
+    }
+}
+
+extension AccountDeletionCoordinatorTests {
+    @MainActor
+    func testUnconfirmedDeletionSurvivesRelaunchAndReconcilesLateAcceptance() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var currentUserID: String? = "alice"
+        var wiped: [String] = []
+        var signedOut: [String] = []
+        var persistedBeforeDispatch = false
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in
+                persistedBeforeDispatch = defaults.string(forKey: "studyai.accountDeletion.submitted.alice") != nil
+                throw AccountDeletionError.timedOut
+            }, localWipe: { wiped.append($0) }, currentUserID: { currentUserID },
+            signOut: { signedOut.append($0) }, defaults: defaults,
+            notifications: NotificationCenter(), sleep: { _ in }
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertTrue(persistedBeforeDispatch)
+        XCTAssertFalse(outcome.serverConfirmed)
+        XCTAssertTrue(outcome.message.contains("could not confirm server deletion"))
+        XCTAssertEqual(outcome.status, .pending)
+        XCTAssertEqual(signedOut, ["alice"])
+        let relaunched = AccountDeletionCoordinator(
+            transport: { _, _ in throw AccountDeletionError.timedOut },
+            localWipe: { wiped.append($0) }, currentUserID: { currentUserID },
+            signOut: { signedOut.append($0) }, defaults: defaults,
+            notifications: NotificationCenter(), sleep: { _ in }
+        )
+        XCTAssertTrue(relaunched.isDeletionPending(userID: "alice"))
+        XCTAssertFalse(relaunched.isDeletionServerConfirmed(userID: "alice"))
+        currentUserID = "bob"
+        await relaunched.reconcileAcceptedResponse(AccountDeletionReply(status: .pending, requestID: "server-request"), userID: "alice")
+        XCTAssertTrue(relaunched.isDeletionServerConfirmed(userID: "alice"))
+        XCTAssertEqual(relaunched.lastOutcome?.requestID, "server-request")
+        XCTAssertEqual(signedOut, ["alice"])
+        XCTAssertTrue(wiped.allSatisfy { $0 == "alice" })
+        XCTAssertFalse(relaunched.isDeletionPending(userID: "bob"))
+    }
+
+    @MainActor
+    func testDeletionPollingStopsAtBoundAndPreservesServerContract() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let reply = try AccountDeletionReply(data: ["status": "pending", "requestID": "server-request"])
+        var calls = 0
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in calls += 1; return reply },
+            localWipe: { _ in }, currentUserID: { "alice" }, signOut: { _ in },
+            defaults: defaults, notifications: NotificationCenter(), now: { 0 },
+            sleep: { _ in }, maximumDuration: 15, maximumAttempts: 4
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertEqual(calls, 4)
+        XCTAssertEqual(outcome.status, .pending)
+        XCTAssertTrue(outcome.serverConfirmed)
+        XCTAssertTrue(outcome.message.contains("can take several minutes"))
+        XCTAssertTrue(outcome.message.contains("does not cancel an App Store subscription"))
+        XCTAssertFalse(coordinator.isRunning(userID: "alice"))
+    }
+}
+
+extension AccountDeletionCoordinatorTests {
+    @MainActor
+    func testRejectedRetryPreservesEarlierUnconfirmedSubmission() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("earlier-attempt", forKey: "studyai.accountDeletion.submitted.alice")
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in throw NSError(domain: "com.firebase.functions", code: 16) },
+            localWipe: { _ in }, currentUserID: { "alice" }, signOut: { _ in },
+            defaults: defaults, notifications: NotificationCenter(), sleep: { _ in }
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertFalse(outcome.serverConfirmed)
+        XCTAssertTrue(coordinator.isDeletionPending(userID: "alice"))
+        XCTAssertEqual(defaults.string(forKey: "studyai.accountDeletion.submitted.alice"), "earlier-attempt")
+    }
+
+    @MainActor
+    func testCacheWipeSuspensionCannotSignOutNewAccount() async throws {
+        let suite = "StudyAI.AccountDeletionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var userID: String? = "alice"
+        var cacheWipes = 0
+        var signedOut = false
+        let coordinator = AccountDeletionCoordinator(
+            transport: { _, _ in AccountDeletionReply(status: .pending, requestID: "server-request") },
+            localWipe: { _ in },
+            cacheWipe: { owner in
+                XCTAssertEqual(owner, "alice")
+                cacheWipes += 1
+                userID = "bob"
+                throw CocoaError(.fileWriteNoPermission)
+            },
+            currentUserID: { userID }, signOut: { _ in signedOut = true },
+            defaults: defaults, notifications: NotificationCenter(), sleep: { _ in }, maximumAttempts: 1
+        )
+        let outcome = try await coordinator.delete(userID: "alice")
+        XCTAssertEqual(cacheWipes, 1)
+        XCTAssertFalse(signedOut)
+        XCTAssertEqual(userID, "bob")
+        XCTAssertNotNil(outcome.localCleanupError)
     }
 }

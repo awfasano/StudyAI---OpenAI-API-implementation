@@ -135,21 +135,34 @@ class LoginViewController: UIViewController, UITextFieldDelegate {
                 }
                 return
             }
-            Firestore.firestore().collection("users").document(user.uid).getDocument { snapshot, error in
+            do {
+                try StudyFirestorePrivacy.withDatabase { database in
+                    guard Auth.auth().currentUser?.uid == user.uid else { throw StudyAIRequestError.accountChanged }
+                    database.collection("users").document(user.uid).getDocument { snapshot, error in
+                        indicator.hideIndicator {
+                            guard let self else { return }
+                            self.setAuthenticating(false)
+                            guard Auth.auth().currentUser?.uid == user.uid else { return }
+                            if let error {
+                                self.errorLabel.text = error.localizedDescription
+                                self.errorLabel.alpha = 1
+                            } else if snapshot?.exists != true {
+                                self.errorLabel.text = "Your account is signed in, but its profile is missing. Finish setting up your profile before continuing."
+                                self.errorLabel.alpha = 1
+                            } else {
+                                UserService.getCurrentUser()
+                                self.transitionToHome()
+                            }
+                        }
+                    }
+                }
+            } catch {
                 indicator.hideIndicator {
                     guard let self else { return }
                     self.setAuthenticating(false)
                     guard Auth.auth().currentUser?.uid == user.uid else { return }
-                    if let error {
-                        self.errorLabel.text = error.localizedDescription
-                        self.errorLabel.alpha = 1
-                    } else if snapshot?.exists != true {
-                        self.errorLabel.text = "Your account is signed in, but its profile is missing. Finish setting up your profile before continuing."
-                        self.errorLabel.alpha = 1
-                    } else {
-                        UserService.getCurrentUser()
-                        self.transitionToHome()
-                    }
+                    self.errorLabel.text = error.localizedDescription
+                    self.errorLabel.alpha = 1
                 }
             }
         }

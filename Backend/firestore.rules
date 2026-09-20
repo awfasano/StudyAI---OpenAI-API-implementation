@@ -3,7 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId
+          && !exists(/databases/$(database)/documents/accountDeletionJobs/$(userId));
     }
 
     function safeInitialAccount() {
@@ -29,9 +30,41 @@ service cloud.firestore {
                                  'tokensUsed', 'tokenBudget', 'lastRequest',
                                  'subscriptionStatus', 'plan', 'stripeID', 'receivedTokens']));
 
+      match /studyProgress/{docId} {
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['record', 'revision', 'updatedAt'])
+          && request.resource.data.record is string && request.resource.data.record.size() <= 700000
+          && request.resource.data.revision is int && request.resource.data.revision == 1
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['record', 'revision', 'updatedAt'])
+          && request.resource.data.record is string && request.resource.data.record.size() <= 700000
+          && request.resource.data.revision is int
+          && request.resource.data.revision == resource.data.get('revision', 0) + 1
+          && request.resource.data.updatedAt == request.time;
+      }
+      match /historyEntries/{docId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['schemaVersion', 'subject', 'field', 'text', 'docType', 'date', 'createdAt', 'question', 'questionType', 'questionTopic'])
+          && request.resource.data.schemaVersion == 1
+          && request.resource.data.subject is string && request.resource.data.subject.size() <= 200
+          && request.resource.data.field is string && request.resource.data.field.size() <= 1000
+          && request.resource.data.text is string && request.resource.data.text.size() <= 256000
+          && request.resource.data.docType in ['html', 'Latex', 'txt', 'sourceStudySet']
+          && request.resource.data.question is string && request.resource.data.question.size() <= 128000
+          && request.resource.data.questionType is string && request.resource.data.questionType.size() <= 1000
+          && request.resource.data.questionTopic is string && request.resource.data.questionTopic.size() <= 8000
+          && request.resource.data.date is string && request.resource.data.date.size() <= 100
+          && (request.resource.data.createdAt is int || request.resource.data.createdAt is float)
+          && request.resource.data.createdAt >= 0 && request.resource.data.createdAt < 100000000000;
+      }
+
       // Subcollections under user (Past Questions, etc.)
       match /{subcollection}/{docId} {
-        allow read, write: if isOwner(userId);
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && subcollection != 'studyProgress' && subcollection != 'historyEntries';
       }
     }
 

@@ -211,7 +211,7 @@ enum SharedPackError: LocalizedError {
         }
         guard let uid = activeUserID else { errorMessage = SharedLibraryError.signInRequired.localizedDescription; return false }
         let token = generation
-        var input = data; input["libraryID"] = libraryID
+        var input = data; input["libraryID"] = libraryID; input["expectedUserID"] = uid
         isBusy = true; errorMessage = nil
         defer { if token == generation { isBusy = false } }
         do {

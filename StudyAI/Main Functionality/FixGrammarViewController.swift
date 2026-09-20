@@ -82,6 +82,12 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
         }
         isCorrecting = true
         fixGrammarButton.isEnabled = false
+        do {
+            if try MessageService.hasPendingRequest(endpoint: "getDataGrammar", data: ["message": str, "max_tokens": 3000]) {
+                executeGrammarCall(str: str)
+                return
+            }
+        } catch { finishCorrecting(); presentError(title: "Couldn't Retry Request", message: error.localizedDescription); return }
         StudyAccessManager.shared.accessSnapshot(for: .grammar) { snapshot in
             DispatchQueue.main.async {
                 guard Auth.auth().currentUser?.uid == requestedUserID else { self.finishCorrecting(); return }
@@ -93,8 +99,7 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
                 guard snapshot.canUseFeature else {
                     self.finishCorrecting()
                     self.presentUsageLimitAlert(
-                        title: "Free Grammar Limit Reached",
-                        message: "Free users get \(StudyAccessFeature.grammar.dailyFreeLimit) grammar passes per day. Upgrade to Premium for more help from Carlisle."
+                        title: "Daily Grammar Limit Reached", message: snapshot.limitMessage
                     )
                     return
                 }
@@ -135,8 +140,15 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
             switch result {
             case .failure(let error):
                 indicator.hideIndicator {
-                    let message = error is StudyAIRequestError ? error.localizedDescription : "We couldn't correct your text. Check your connection and try again. Your original text is still here."
-                    self.presentError(title: "Couldn't Correct Grammar", message: message)
+                    let message = StudyAIErrorMessage.message(for: error) ?? "We couldn't correct your text. Check your connection and retry. The same request will reuse its receipt."
+                    self.presentError(title: "Couldn't Correct Grammar", message: message, newRequest: {
+                        guard Auth.auth().currentUser?.uid == userID else { return }
+                        do {
+                            try MessageService.startNewRequest(endpoint: "getDataGrammar", data: data)
+                            self.isCorrecting = true; self.fixGrammarButton.isEnabled = false
+                            self.executeGrammarCall(str: str)
+                        } catch { self.presentError(title: "Couldn't Start Request", message: error.localizedDescription) }
+                    })
                 }
             case .success(let content):
                 self.createTextView(content: content)
@@ -153,9 +165,10 @@ class FixGrammarViewController: UIViewController, UITextViewDelegate, reloadUser
         }
     }
 
-    private func presentError(title: String, message: String) {
+    private func presentError(title: String, message: String, newRequest: (() -> Void)? = nil) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        if let newRequest { alert.addAction(UIAlertAction(title: "Start new request · another session", style: .default) { _ in newRequest() }) }
         present(alert, animated: true)
     }
 

@@ -122,6 +122,11 @@ final class SourceEvidenceVault {
         if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
     }
 
+    func erase(userID: String) throws {
+        let folder = path(UUID(), userID: userID).deletingLastPathComponent()
+        if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
+    }
+
     private func path(_ id: UUID, userID: String) -> URL {
         let hash = SHA256.hash(data: Data(userID.utf8)).map { String(format: "%02x", $0) }.joined()
         return directory.appendingPathComponent(hash, isDirectory: true).appendingPathComponent(id.uuidString).appendingPathExtension("json")

@@ -39,7 +39,7 @@ Before running the photo-picker UI test on a fresh simulator, add the included o
 
 **Ask Carlisle** now uses one shared chat interface from AP decks, individual flashcards, shared libraries, completed test results, saved documents, and the generator. The selected source is visible and inspectable. Test review attaches the student's choices, correct answers, and explanations; individual-question chat preserves its original question number and A–D labels. Chat requires Firebase sign-in; offline tests and decks do not.
 
-Requests use the existing `getMessages` callable with `gpt-4.1-mini`. Reference text is bounded and passed as untrusted user data, with only recent successful conversation turns. Errors retain the editable question and offer retry. Account changes clear both conversation and private source material. Chats last only for the open session; quiz scores and resumable answers are saved in My progress.
+Requests use `getMessagesV2` with `gpt-4.1-mini`. Reference text is bounded and passed as untrusted user data, with only recent successful conversation turns. Errors retain the editable question and offer retry. Account changes clear both conversation and private source material. Chats last only for the open session; quiz scores and resumable answers are saved in My progress.
 
 For isolated UI validation, Debug builds also accept `--preview-material-chat`. This route is clearly marked as a local preview, uses an injected client with deterministic failure/replies, performs no AI calls, and is excluded from Release.
 
@@ -50,7 +50,7 @@ Screenshots: [AP tests](Preview/ap-tests.png), [test results](Preview/ap-test-re
 - Playful rounded typography, lavender/mint/peach accents, Carlisle mascot, and a simpler study setup.
 - Offline flashcards with answer reveal, self-rating, a round summary, and practice of missed cards.
 - Topic entered on the home screen carries into the existing generator; all six stored subject areas are reachable.
-- Callable requests finish with a result or error, use a 120-second client timeout, and reject malformed/empty responses. Closing or timing out does not cancel a request already running on the server; chat retries are not yet idempotent.
+- Callable requests finish with a result or error, use a 120-second client timeout, and reject malformed/empty responses. Closing or timing out does not cancel a request already running on the server. Updated clients reuse persisted request receipts for exact retries; unknown outcomes require an explicit new request.
 - Generated work stays visible while history saves. History and profile listeners are scoped to the current account.
 - Follow-up chat receives the study material and restores prompts after failed requests.
 - Working password reset/verification, recoverable profile setup, and reliable loading dismissal.
@@ -68,7 +68,7 @@ xcodebuild -project StudyAI.xcodeproj -scheme StudyAI \
   test CODE_SIGNING_ALLOWED=NO
 ```
 
-Backend helper tests do not require credentials or a live Firebase project:
+Backend tests require Node 22 but no credentials or live Firebase project:
 
 ```sh
 node --check Backend/functions/index.js
@@ -85,13 +85,13 @@ The subsequent [API and account audit](API_AUDIT.md) adds server request bounds 
 
 This is a local development recovery, not a deployed release. No production functions, security rules, App Store settings, user accounts, or purchases were changed by the recovery work.
 
-The following existing release gaps need explicit verification/remediation:
+The full audit is implemented locally, with each finding tracked in [API_AUDIT.md](API_AUDIT.md). Server billing, daily limits, request receipts, resumable account deletion, history pagination, revision-based progress conflicts, App Check providers, offline math and dependency fixes are included.
 
-1. Run authenticated generation (including photos and notes), cloud history and saved-study-set round trips, password reset, and interrupted-registration checks against a test Firebase project. Simulator UI checks use offline samples and isolated Debug previews; they do not validate live AI output.
-2. Reconcile the server's lifetime token allowance with the app's daily/Premium access model. The audited local rules protect quota/entitlement fields and accounting uses a private `aiUsage` ledger. Review historical cloud balances that were client-writable, and test server-owned billing and quotas together before deploying these changes.
-3. Verify RevenueCat offerings, entitlement identity/restore behavior, cancellation, and renewals in Apple's sandbox. The audited client binds RevenueCat to Firebase identity; migration from existing anonymous subscribers and RevenueCat transfer settings still need validation.
-4. Account deletion removes Firebase Authentication access, but the recovered implementation still needs a server-side cleanup flow for saved Firestore/Storage data.
-5. Confirm release metadata and signing in App Store Connect. The recovered Xcode version is older than the published 2.1 version; set an appropriate next version/build only when preparing the actual release.
-6. Compare any cloud-only uncommitted source with this recovery and perform a device/iPad review. The recovered Git branch has not been proven byte-for-byte equivalent to the released binary.
+Before release:
+
+1. Select the staging/deployment project and configure RevenueCat server secrets, webhook and exact entitlement identifiers. The inspected `studyai-a9aaf` project has an OpenAI secret but lacks the new RevenueCat secrets. Follow [the ordered rollout guide](Backend/SERVER_ALLOWANCE_AND_RETRIES.md).
+2. Verify real sandbox purchases, restore/transfer/expiry, signed-device App Check, deployed saved-history round trips and two-device progress conflicts. Synthetic provider checks and emulator results are recorded in `VALIDATION.md`; they do not replace these service checks.
+3. Deploy compatible server endpoints, rules, indexes and cleanup triggers before distributing the V2 client. Leave the deployed old AI functions untouched until legacy subscriber mapping and compatibility are verified; preserving names alone does not preserve anonymous purchase access. Enable App Check enforcement only after supported-client metrics justify it.
+4. Confirm App Store metadata, signing, appropriate next version/build, and physical-device/iPad layouts. The recovered branch has not been proven byte-for-byte equivalent to the released binary.
 
 Keep a committed source tag alongside every future release archive. A local Git bundle supplements this working copy; an independent off-device backup is still needed.

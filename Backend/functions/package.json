@@ -2,8 +2,8 @@
   "name": "functions",
   "description": "Cloud Functions for Firebase",
   "scripts": {
-    "lint": "eslint --ignore-pattern node_modules/ index.js",
-    "validate": "node --check index.js && node --check lib/ai-helpers.js && node --check lib/ai-service.js && node --check lib/legacy-deck-validation.js && node --check lib/shared-libraries.js && node --check lib/shared-packs.js",
+    "lint": "eslint --max-warnings 0 index.js lib scripts",
+    "validate": "node scripts/validate.js",
     "test": "node --test *.test.js",
     "test:integration": "node --test integration/shared-libraries.emulator.js",
     "serve": "firebase emulators:start --only functions",
@@ -13,17 +13,22 @@
     "logs": "firebase functions:log"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "index.js",
   "dependencies": {
-    "firebase-admin": "^13.7.0",
+    "firebase-admin": "^14.4.0",
     "firebase-functions": "^7.1.1",
     "openai": "^6.27.0"
   },
   "devDependencies": {
     "eslint": "^8.15.0",
     "eslint-config-google": "^0.14.0"
+  },
+  "overrides": {
+    "gaxios@6.7.1": {
+      "uuid": "11.1.1"
+    }
   },
   "private": true
 }

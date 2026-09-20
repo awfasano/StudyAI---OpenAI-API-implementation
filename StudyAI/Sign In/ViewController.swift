@@ -63,6 +63,7 @@ final class AIcademyAppSession: ObservableObject {
         case signedOut
         case pendingRegistration
         case signedIn
+        case deletionRecovery
     }
 
     // Only profile fields are persisted. Passwords remain in the signup view's memory.
@@ -81,6 +82,8 @@ final class AIcademyAppSession: ObservableObject {
     @Published private(set) var isSavingProfile = false
     @Published private(set) var profileSaveError: String?
 
+    private var lifecycleObservers: [NSObjectProtocol] = []
+    private var retriedLocalCleanup = false
     private var registrationInProgress = false
     private var authListener: AuthStateDidChangeListenerHandle?
     private var profileSaveAttemptID: UUID?
@@ -88,10 +91,48 @@ final class AIcademyAppSession: ObservableObject {
     private let registrationDraftKey = "studyai.registration.draft"
 
     private init() {
+        let center = NotificationCenter.default
+        lifecycleObservers.append(center.addObserver(forName: .studyFirestorePrivacyReady, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.start(); self?.handleAuthState(Auth.auth().currentUser) }
+        })
+        for event in [Notification.Name.studyAIAccountDeletionSubmitted, .studyAIAccountDeletionAccepted] {
+            lifecycleObservers.append(center.addObserver(forName: event, object: nil, queue: .main) { [weak self] notification in
+                let uid = notification.userInfo?["userID"] as? String
+                Task { @MainActor [weak self] in
+                    guard let self, uid == Auth.auth().currentUser?.uid else { return }
+                    self.registrationInProgress = false; self.profileSaveAttemptID = nil
+                    self.isSavingProfile = false; self.pendingRegistration = nil
+                    self.isPremium = false; UserService.reset()
+                    self.authState = .loading
+                }
+            })
+        }
+        lifecycleObservers.append(center.addObserver(forName: .studyAIAccountDeletionFinished, object: nil, queue: .main) { [weak self] notification in
+            let uid = notification.userInfo?["userID"] as? String
+            let message = notification.userInfo?["message"] as? String
+            Task { @MainActor [weak self] in
+                guard let self, Auth.auth().currentUser == nil || Auth.auth().currentUser?.uid == uid else { return }
+                self.handleAuthState(Auth.auth().currentUser)
+                self.authError = message
+            }
+        })
+        lifecycleObservers.append(center.addObserver(forName: .studyAIAccountDeletionRejected, object: nil, queue: .main) { [weak self] notification in
+            let uid = notification.userInfo?["userID"] as? String
+            Task { @MainActor [weak self] in
+                guard Auth.auth().currentUser?.uid == uid else { return }
+                self?.handleAuthState(Auth.auth().currentUser)
+            }
+        })
         start()
     }
 
     func start() {
+        guard StudyFirestorePrivacy.shared.isReady else { return }
+        if !retriedLocalCleanup {
+            retriedLocalCleanup = true
+            do { try AccountDeletionCoordinator.shared.resumeAllPendingLocalCleanup() }
+            catch { authError = "Some deleted-account files still need local cleanup. " + error.localizedDescription }
+        }
         guard authListener == nil else { return }
 
         authListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
@@ -199,11 +240,13 @@ final class AIcademyAppSession: ObservableObject {
             self.profileSaveError = "Your account is created. We're still waiting to save your profile. Check your connection and retry, or sign out and finish later."
         }
 
-        let database = Firestore.firestore()
+        do {
+        try StudyFirestorePrivacy.withDatabase { database in
         let document = database.collection("users").document(userID)
         database.runTransaction({ transaction, errorPointer -> Any? in
             let snapshot: DocumentSnapshot
             do {
+                guard StudyFirestorePrivacy.mayAccessFirestore, Auth.auth().currentUser?.uid == userID else { throw StudyAIRequestError.accountChanged }
                 snapshot = try transaction.getDocument(document)
             } catch {
                 errorPointer?.pointee = error as NSError
@@ -234,6 +277,12 @@ final class AIcademyAppSession: ObservableObject {
                 user.sendEmailVerification(completion: nil)
                 self.handleAuthState(user)
             }
+        }
+        }
+        } catch {
+            isSavingProfile = false
+            profileSaveAttemptID = nil
+            profileSaveError = "Your account is created, but local cleanup must finish before your profile can be saved."
         }
     }
 
@@ -284,6 +333,7 @@ final class AIcademyAppSession: ObservableObject {
     private func handleAuthState(_ user: FirebaseAuth.User?) {
         guard !registrationInProgress else { return }
         guard user?.uid == Auth.auth().currentUser?.uid else { return }
+        guard StudyFirestorePrivacy.shared.isReady else { authState = .loading; return }
         guard let user else {
             UserService.reset()
             isPremium = false
@@ -291,6 +341,18 @@ final class AIcademyAppSession: ObservableObject {
             isSavingProfile = false
             pendingRegistration = nil
             authState = .signedOut
+            return
+        }
+
+        if AccountDeletionCoordinator.shared.isDeletionPending(userID: user.uid) {
+            UserService.reset()
+            isPremium = false
+            if AccountDeletionCoordinator.shared.isRunning(userID: user.uid) { authState = .loading; return }
+            if AccountDeletionCoordinator.shared.isDeletionServerConfirmed(userID: user.uid) {
+                do { try AccountDeletionCoordinator.shared.erasePendingLocalData(userID: user.uid) }
+                catch { authError = "Account deletion is underway, but some local files could not be removed. " + error.localizedDescription }
+                signOut()
+            } else { authState = .deletionRecovery }
             return
         }
 
@@ -308,9 +370,25 @@ final class AIcademyAppSession: ObservableObject {
 
 struct AIcademyRootView: View {
     @StateObject private var session = AIcademyAppSession.shared
+    @StateObject private var privacy = StudyFirestorePrivacy.shared
 
     var body: some View {
         Group {
+            if !privacy.isReady {
+                VStack(spacing: 20) {
+                    if let message = privacy.errorMessage {
+                        Text("Finish local cleanup").font(.title2.bold())
+                        Text(message).multilineTextAlignment(.center)
+                        Button("Retry local cleanup") { privacy.retryCleanup() }.buttonStyle(AIcademyFilledButtonStyle()).disabled(!privacy.canRetryCleanup)
+                        if Auth.auth().currentUser != nil, privacy.canRetryCleanup {
+                            Button("Sign out to finish cleanup") {
+                                do { try Auth.auth().signOut(); UserService.reset(); privacy.retryCleanup() }
+                                catch { session.authError = error.localizedDescription }
+                            }
+                        }
+                    } else { ProgressView("Preparing your private workspace…") }
+                }.padding(24)
+            } else {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--preview-source-study") {
                 SourceStudyView(previewSelection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"))
@@ -327,6 +405,7 @@ struct AIcademyRootView: View {
             #else
             mainContent
             #endif
+            }
         }
         .environmentObject(session)
         .alert("Account", isPresented: Binding(
@@ -346,6 +425,21 @@ struct AIcademyRootView: View {
             case .pendingRegistration:
                 NavigationView { AIcademySignUpView() }.navigationViewStyle(.stack)
             case .signedIn: AIcademyMainShellView()
+            case .deletionRecovery:
+                VStack(spacing: 20) {
+                    Text("Finish account deletion").font(.title2.bold())
+                    Text("Your earlier deletion request was not confirmed. Your workspace stays closed while you finish or check the request. Deleting this account does not cancel an Apple subscription.").multilineTextAlignment(.center)
+                    Button("Retry account deletion", role: .destructive) {
+                        guard let uid = Auth.auth().currentUser?.uid else { return }
+                        session.authState = .loading
+                        Task {
+                            do { let outcome = try await AccountDeletionCoordinator.shared.delete(userID: uid); session.authError = outcome.message }
+                            catch { session.authState = .deletionRecovery; session.authError = error.localizedDescription }
+                        }
+                    }.buttonStyle(AIcademyFilledButtonStyle())
+                    Link("Manage Apple subscription", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                    Button("Sign out") { session.signOut() }
+                }.padding(24)
             }
         }
     }
@@ -378,6 +472,7 @@ struct AIcademyLoadingView: View {
 }
 
 struct AIcademyAuthRootView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingSample = false
     @State private var showingAPLibrary = false
 
@@ -387,27 +482,17 @@ struct AIcademyAuthRootView: View {
                 AIcademySwiftUIBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "book.closed.fill")
-                                .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
-                            Text("AIcademy").font(.title3.weight(.bold))
-                            Spacer()
-                            Label("Stay curious", systemImage: "sparkles")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .background(Color(red: 1, green: 0.91, blue: 0.65))
-                                .clipShape(Capsule())
-                        }
-                        .padding(.top, 14)
+                        brandHeader.padding(.top, 14)
 
                         VStack(alignment: .leading, spacing: 16) {
-                            HStack(alignment: .center, spacing: 12) {
-                                Text("Big AP goals.\nLittle study wins.")
-                                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityAddTraits(.isHeader)
-                                Spacer(minLength: 0)
-                                StudyBuddyBadge(size: 100)
+                            if dynamicTypeSize.isAccessibilitySize {
+                                heroTitle
+                            } else {
+                                HStack(alignment: .center, spacing: 12) {
+                                    heroTitle
+                                    Spacer(minLength: 0)
+                                    StudyBuddyBadge(size: 100).accessibilityHidden(true)
+                                }
                             }
                             Text("Meet Carlisle, your AP study sidekick. Practice your reasoning, tackle a tricky unit, and build a library with your classmates.")
                                 .font(.body).foregroundStyle(.secondary)
@@ -415,21 +500,21 @@ struct AIcademyAuthRootView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 18) {
-                            HStack {
-                                Label("YOUR FIRST SMALL WIN", systemImage: "sparkles")
-                                    .font(.caption.weight(.bold))
-                                Spacer()
-                                Text("2 min").font(.caption.weight(.semibold))
-                            }
+                            sampleHeader
                             Text("Give your brain a little warm-up.")
                                 .font(.system(.title2, design: .rounded).weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
                             Text("8 Biology cards. A couple of minutes. Let’s see what sticks.")
                                 .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             Button { showingSample = true } label: {
                                 HStack {
                                     Text("Try a sample")
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Spacer()
-                                    Image(systemName: "arrow.right")
+                                    if !dynamicTypeSize.isAccessibilitySize {
+                                        Image(systemName: "arrow.right").accessibilityHidden(true)
+                                    }
                                 }
                             }
                             .buttonStyle(AIcademyFilledButtonStyle(fillColor: AIcademyTheme.cyan))
@@ -443,22 +528,24 @@ struct AIcademyAuthRootView: View {
                         .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color(uiColor: AIcademyTheme.border)))
 
                         Button { showingAPLibrary = true } label: {
-                            Label("Explore AP starter decks", systemImage: "graduationcap.fill").frame(maxWidth: .infinity)
+                            Group {
+                                if dynamicTypeSize.isAccessibilitySize { Text("Explore AP starter decks") }
+                                else { Label("Explore AP starter decks", systemImage: "graduationcap.fill") }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(AIcademyOutlineButtonStyle())
                         .accessibilityIdentifier("exploreAPLibrary")
 
                         VStack(spacing: 14) {
                             NavigationLink { AIcademySignUpView() } label: {
-                                Text("Create a free account").frame(maxWidth: .infinity)
+                                Text("Create a free account")
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(AIcademyFilledButtonStyle())
-                            HStack(spacing: 5) {
-                                Text("Already have an account?").foregroundStyle(.secondary)
-                                NavigationLink("Sign in") { AIcademyLoginView() }
-                                    .font(.subheadline.weight(.bold))
-                                    .accessibilityIdentifier("signInLink")
-                            }.font(.subheadline)
+                            signInPrompt.font(.subheadline)
                             Text("Save your work and create study material for your own subjects.")
                                 .font(.caption).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -482,6 +569,82 @@ struct AIcademyAuthRootView: View {
         }
         .navigationViewStyle(.stack)
         .tint(Color(uiColor: AIcademyTheme.cyan))
+    }
+
+    @ViewBuilder private var brandHeader: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("AIcademy").font(.title3.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                curiosityBadge
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 10) {
+                Image(systemName: "book.closed.fill")
+                    .foregroundStyle(Color(uiColor: AIcademyTheme.cyan))
+                    .accessibilityHidden(true)
+                Text("AIcademy").font(.title3.weight(.bold))
+                Spacer()
+                curiosityBadge
+            }
+        }
+    }
+
+    private var curiosityBadge: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize { Text("Stay curious") }
+            else { Label("Stay curious", systemImage: "sparkles") }
+        }
+        .font(.caption.weight(.bold))
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color(red: 1, green: 0.91, blue: 0.65))
+        .clipShape(RoundedRectangle(cornerRadius: dynamicTypeSize.isAccessibilitySize ? 16 : 100))
+    }
+
+    private var heroTitle: some View {
+        Text("Big AP goals.\nLittle study wins.")
+            .font(.system(.largeTitle, design: .rounded).weight(.heavy))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private var sampleHeader: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("YOUR FIRST SMALL WIN").font(.caption.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("2 min").font(.caption.weight(.semibold))
+            }
+        } else {
+            HStack {
+                Label("YOUR FIRST SMALL WIN", systemImage: "sparkles").font(.caption.weight(.bold))
+                Spacer()
+                Text("2 min").font(.caption.weight(.semibold))
+            }
+        }
+    }
+
+    @ViewBuilder private var signInPrompt: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8) {
+                Text("Already have an account?").foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                signInLink
+            }
+        } else {
+            HStack(spacing: 5) {
+                Text("Already have an account?").foregroundStyle(.secondary)
+                signInLink
+            }
+        }
+    }
+
+    private var signInLink: some View {
+        NavigationLink("Sign in") { AIcademyLoginView() }
+            .font(.subheadline.weight(.bold))
+            .accessibilityIdentifier("signInLink")
     }
 }
 

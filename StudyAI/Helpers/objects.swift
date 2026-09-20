@@ -46,6 +46,7 @@ struct User {
 }
 
 struct docInfo {
+    var isIndividualEntry = false
     var id: String
     var text: String
     var question: String

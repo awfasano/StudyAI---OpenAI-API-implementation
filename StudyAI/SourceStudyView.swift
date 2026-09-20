@@ -232,6 +232,9 @@ import FirebaseAuth
                     .font(.caption).foregroundColor(.secondary)
                 if let error = store.errorMessage {
                     Text(error).font(.subheadline).foregroundColor(Color(uiColor: AIcademyTheme.magenta)).accessibilityIdentifier("source.error")
+                    if store.canStartNewRequest {
+                        Button("Start new request · uses another session") { Task { await store.startNewRequest() } }.frame(minHeight: 44).disabled(isBusy)
+                    }
                 }
                 if !store.isSignedIn {
                     Text("Sign in to create and save a study set.").font(.subheadline).foregroundColor(.secondary)
@@ -245,7 +248,7 @@ import FirebaseAuth
                 }.buttonStyle(AIcademyFilledButtonStyle())
                     .disabled(!validDraft || isBusy || store.isRecordingUsage || !store.isSignedIn).accessibilityIdentifier("source.generate")
                 if store.isRecordingUsage { Text("Finishing up… You can save and study your set while we get ready for the next one.").font(.caption).foregroundColor(.secondary) }
-                Text("Your selected pictures and text are sent to AI when you create. Saving to My work keeps the generated set and source-location labels; it does not upload your originals to history.")
+                Text("Your selected pictures and text are sent to AI when you create. Generated replies, including quoted notes, are privately cached on our server for retries and queued for deletion after one hour. Saving to My work keeps the generated set and source-location labels; it does not upload your originals to history.")
                     .font(.caption).foregroundColor(.secondary)
                 if store.result != nil {
                     Button("Return to my study set") { showingResult = true }.frame(minHeight: 44).disabled(store.isGenerating)

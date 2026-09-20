@@ -177,42 +177,53 @@ class SignUpViewController: UIViewController,UITextFieldDelegate {
             indicator.hideIndicator { [weak self] in self?.setCreatingAccount(false) }
             return
         }
-        let database = Firestore.firestore()
-        let document = database.collection("users").document(user.uid)
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        let usageDate = formatter.string(from: Date())
-        // Transactions fail offline instead of queuing an unbounded profile write.
-        // A retry must preserve any existing subscription and usage information.
-        database.runTransaction({ transaction, errorPointer -> Any? in
-            guard Auth.auth().currentUser?.uid == user.uid else {
-                errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
-                return nil
+        do {
+            try StudyFirestorePrivacy.withDatabase { database in
+                guard Auth.auth().currentUser?.uid == user.uid else { throw StudyAIRequestError.accountChanged }
+                let document = database.collection("users").document(user.uid)
+                let formatter = DateFormatter()
+                formatter.dateFormat = "yyyy-MM-dd"
+                let usageDate = formatter.string(from: Date())
+                // Transactions fail offline instead of queuing an unbounded profile write.
+                // A retry must preserve any existing subscription and usage information.
+                database.runTransaction({ transaction, errorPointer -> Any? in
+                    guard Auth.auth().currentUser?.uid == user.uid else {
+                        errorPointer?.pointee = NSError(domain: "StudyAI.Account", code: 1, userInfo: [NSLocalizedDescriptionKey: "The signed-in account changed. Please try again."])
+                        return nil
+                    }
+                    do {
+                        let snapshot = try transaction.getDocument(document)
+                        let data = AIcademyAppSession.registrationProfileData(
+                            firstName: firstName, lastName: lastName, email: user.email ?? "",
+                            userID: user.uid, profileExists: snapshot.exists, dailyUsageDate: usageDate
+                        )
+                        transaction.setData(data, forDocument: document, merge: true)
+                    } catch {
+                        errorPointer?.pointee = error as NSError
+                    }
+                    return nil
+                }) { [weak self] _, error in
+                    indicator.hideIndicator {
+                        guard let self else { return }
+                        self.setCreatingAccount(false)
+                        guard Auth.auth().currentUser?.uid == user.uid else { return }
+                        if let error {
+                            self.showError("Your account is created, but your profile couldn't be saved. Retry saving your profile. " + error.localizedDescription)
+                            return
+                        }
+                        self.pendingProfileUserID = nil
+                        user.sendEmailVerification(completion: nil)
+                        UserService.getCurrentUser()
+                        self.transitionToHome()
+                    }
+                }
             }
-            do {
-                let snapshot = try transaction.getDocument(document)
-                let data = AIcademyAppSession.registrationProfileData(
-                    firstName: firstName, lastName: lastName, email: user.email ?? "",
-                    userID: user.uid, profileExists: snapshot.exists, dailyUsageDate: usageDate
-                )
-                transaction.setData(data, forDocument: document, merge: true)
-            } catch {
-                errorPointer?.pointee = error as NSError
-            }
-            return nil
-        }) { [weak self] _, error in
-            indicator.hideIndicator {
+        } catch {
+            indicator.hideIndicator { [weak self] in
                 guard let self else { return }
                 self.setCreatingAccount(false)
                 guard Auth.auth().currentUser?.uid == user.uid else { return }
-                if let error {
-                    self.showError("Your account is created, but your profile couldn't be saved. Retry saving your profile. " + error.localizedDescription)
-                    return
-                }
-                self.pendingProfileUserID = nil
-                user.sendEmailVerification(completion: nil)
-                UserService.getCurrentUser()
-                self.transitionToHome()
+                self.showError("Your account is created, but your profile couldn't be saved. Retry saving your profile. " + error.localizedDescription)
             }
         }
     }

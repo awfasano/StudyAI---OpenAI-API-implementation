@@ -1,5 +1,7 @@
 # AIcademy: a $0 launch kit
 
+**Execution update, September 21:** the [refreshed website](https://awfasano.github.io/aicademy-pages/) and [study article](https://awfasano.github.io/aicademy-pages/study-notes-to-practice.html) are now live. Social posting awaits the destination account handle. See [publishing status](PUBLISHING_STATUS.md) for what was completed and what remains. The notes below describe the original September 20 preparation checkpoint.
+
 **Turn your notes into AP practice. Work on what you miss.**
 
 This kit gives AIcademy a clearer reason to try it and enough material for two weeks of free promotion. Start with one social account, a few useful demonstrations, and teachers or tutors you already know. There is no ad spend or paid tooling in this plan.

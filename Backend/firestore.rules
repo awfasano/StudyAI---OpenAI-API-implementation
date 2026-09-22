@@ -85,6 +85,14 @@ service cloud.firestore {
     match /sharedLibraryUsage/{document=**} {
       allow read, write: if false;
     }
+    // Editorial publication is Admin-only. Callable reads return only a bounded,
+    // published catalog and matching published pack versions, never drafts.
+    match /publicStudyCatalog/{document=**} {
+      allow read, write: if false;
+    }
+    match /publicStudyPacks/{document=**} {
+      allow read, write: if false;
+    }
     match /aiUsage/{document=**} {
       allow read, write: if false;
     }

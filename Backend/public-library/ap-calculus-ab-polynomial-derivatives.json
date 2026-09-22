@@ -1,0 +1,50 @@
+{
+  "id": "ap-calculus-ab-polynomial-derivatives",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Unit 2 starter practice: differentiate polynomials, interpret a slope, and write a tangent line. Three cards and three questions.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Polynomial derivatives: one term at a time",
+    "notes": "AP Calculus AB · Unit 2 starter practice\n\nA derivative describes an instantaneous rate of change. For the graph y = f(x), f'(a) is the slope of the tangent line at x = a when the derivative exists. The derivative is not generally the same as the function's value.\n\nFor a positive integer n, the power rule gives d/dx[x^n] = n*x^(n-1). Multiply by the exponent, then lower the exponent by one. A constant coefficient stays as a multiplier. For example, the derivative of 5x^3 is 15x^2. The derivative of a constant is 0.\n\nDifferentiate a polynomial term by term, keeping each term's sign. For example, if p(x) = 2x^3 - 5x + 4, then p'(x) = 6x^2 - 5. The constant 4 contributes 0.\n\nTo find a tangent slope at x = a, first find the derivative function and then evaluate it at a. For p above, p'(1) = 6(1)^2 - 5 = 1. The point on the original graph is (1, p(1)) = (1, 1). Use the original function for the point and the derivative for the slope.\n\nThe tangent-line equation is y - f(a) = f'(a)*(x - a). For p at x = 1, this becomes y - 1 = 1*(x - 1), or y = x. As a check, the line passes through (1, 1) and has slope 1.\n\nBefore moving on, check three things: did each nonconstant exponent decrease by one, did constant terms disappear from the derivative, and did you use f(a), rather than f'(a), for the point's y-coordinate? These are independently authored starter exercises, not an official exam or a complete unit.",
+    "cards": [
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87011",
+        "question": "What does f'(a) tell you about the graph y = f(x), when the derivative exists?",
+        "answer": "It is the slope of the tangent line at x = a, or the instantaneous rate of change of f at a. The point on the curve is (a, f(a)); f'(a) supplies the slope, not that point's y-coordinate."
+      },
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87012",
+        "question": "Differentiate q(x) = 4x^3 - 6x + 9. Explain what happens to the constant.",
+        "answer": "q'(x) = 12x^2 - 6. The power rule gives 12x^2 from 4x^3, and the derivative of -6x is -6. The constant 9 contributes 0 because it does not change with x."
+      },
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87013",
+        "question": "How do you write the tangent line to y = f(x) at x = a?",
+        "answer": "Find f(a) for the point and f'(a) for the slope. Substitute them into y - f(a) = f'(a)*(x - a). Check that the line passes through (a, f(a)) and has slope f'(a)."
+      }
+    ],
+    "questions": [
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87021",
+        "prompt": "If f(x) = 3x^4 - 2x^2 + 7, which expression is f'(x)?",
+        "options": ["12x^3 - 4x + 7", "12x^3 - 4x", "3x^3 - 2x", "12x^4 - 4x^2"],
+        "correctOptionIndex": 1,
+        "explanation": "Differentiate each term: 3x^4 gives 12x^3, -2x^2 gives -4x, and the constant 7 gives 0. Therefore f'(x) = 12x^3 - 4x. Keeping the 7 or failing to change both the coefficient and exponent would produce an incorrect derivative."
+      },
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87022",
+        "prompt": "For g(x) = x^3 - 4x + 2, what is the slope of the tangent line at x = 2?",
+        "options": ["2", "4", "8", "12"],
+        "correctOptionIndex": 2,
+        "explanation": "The derivative is g'(x) = 3x^2 - 4. Evaluate it at 2: g'(2) = 3(2)^2 - 4 = 12 - 4 = 8. The original value g(2) = 2 gives the point's y-coordinate, not the tangent slope."
+      },
+      {
+        "id": "1a8d305e-01b6-4f20-b861-35d780a87023",
+        "prompt": "Which equation is the tangent line to h(x) = x^2 + 3 at x = 1?",
+        "options": ["y = 2x + 2", "y = 2x + 4", "y = x + 3", "y = 2x + 3"],
+        "correctOptionIndex": 0,
+        "explanation": "The point on the graph is (1, h(1)) = (1, 4). Since h'(x) = 2x, the slope at 1 is 2. Point-slope form gives y - 4 = 2(x - 1), so y = 2x + 2. This line has slope 2 and passes through (1, 4)."
+      }
+    ]
+  }
+}

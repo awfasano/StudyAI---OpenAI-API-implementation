@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5F900A2CE0E31924F4A5F772 /* PublicStudyLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DA6F750A344889F27DBA06; };
+		F01B6EC8F4BB12E14B15DE8A /* PublicStudyLibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73ED367E526805337923B49B; };
+		F5E5D8DE159AF544F8CEE266 /* PublicStudyLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7A8AC7776C949C90A880BB; };
 		F19800000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F19700000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		ADBDBB13A3D442C28E137562 /* LiveServiceFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */; };
 		A4EC9F5A46C84487A78533D9 /* MathJax in Resources */ = {isa = PBXBuildFile; fileRef = AD27FA2D8C1D40E88307BF3F /* MathJax */; };
@@ -147,6 +150,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		86DA6F750A344889F27DBA06 /* PublicStudyLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/PublicStudyLibraryTests.swift"; sourceTree = SOURCE_ROOT; };
+		73ED367E526805337923B49B /* PublicStudyLibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PublicStudyLibraryViews.swift"; sourceTree = SOURCE_ROOT; };
+		4E7A8AC7776C949C90A880BB /* PublicStudyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PublicStudyLibrary.swift"; sourceTree = SOURCE_ROOT; };
 		F19700000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		873597C247224D98A19E0CE8 /* LiveServiceFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/LiveServiceFixtureTests.swift"; sourceTree = SOURCE_ROOT; };
 		AD27FA2D8C1D40E88307BF3F /* MathJax */ = {isa = PBXFileReference; lastKnownFileType = folder; path = MathJax; sourceTree = "<group>"; };
@@ -325,6 +331,9 @@
 		9E4B869D29C0F32A0041C047 = {
 			isa = PBXGroup;
 			children = (
+				86DA6F750A344889F27DBA06 /* PublicStudyLibraryTests.swift */,
+				73ED367E526805337923B49B /* PublicStudyLibraryViews.swift */,
+				4E7A8AC7776C949C90A880BB /* PublicStudyLibrary.swift */,
 				97A7738DF1202F9243E44A14 /* TestPrepTests.swift */,
 				8E49DFFE2202C43D49D6D1E6 /* SourceEvidenceTests.swift */,
 				DD691F6E391AAC484B133C4B /* SharedStudyPackTests.swift */,
@@ -706,6 +715,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F01B6EC8F4BB12E14B15DE8A /* PublicStudyLibraryViews.swift in Sources */,
+				F5E5D8DE159AF544F8CEE266 /* PublicStudyLibrary.swift in Sources */,
 				19B2CF840F94D7531A341E2C /* TestPrepViews.swift in Sources */,
 				AF3E062058853A9E84BD0D34 /* TestPrep.swift in Sources */,
 				B310D5A2C2956FE2CD0D84A6 /* SourceEvidenceViews.swift in Sources */,
@@ -770,6 +781,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5F900A2CE0E31924F4A5F772 /* PublicStudyLibraryTests.swift in Sources */,
 				75D20C815B062894D9F0F5A5 /* TestPrepTests.swift in Sources */,
 				6E1D185A083CA1FC04D6271A /* SourceEvidenceTests.swift in Sources */,
 				BA40046CF4E5AB7C9E783991 /* SharedStudyPackTests.swift in Sources */,

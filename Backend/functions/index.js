@@ -813,6 +813,13 @@ exports.sharedPackDelete = onCall(sharedLibraryOptions, sharedPacks.remove);
 exports.sharedPackReport = onCall(sharedLibraryOptions, sharedPacks.report);
 exports.sharedPackResolve = onCall(sharedLibraryOptions, sharedPacks.resolve);
 
+// Public editorial content has no membership or AI allowance requirement.
+// Only these read handlers are callable; publication remains an Admin SDK task.
+const publicStudyLibrary = require("./lib/public-study-library")({getDB: () => db, HttpsError});
+const publicStudyOptions = {...appCheckOptions, region: "us-central1", timeoutSeconds: 30, memory: "256MiB", maxInstances: 5};
+exports.publicStudyLibraryList = firebaseOnCall(publicStudyOptions, publicStudyLibrary.list);
+exports.publicStudyPackGet = firebaseOnCall(publicStudyOptions, publicStudyLibrary.get);
+
 module.exports.__testing = aiHelpers;
 
 const legacyDecks = require("./lib/legacy-decks")({getDB: () => db, HttpsError, FieldValue, Timestamp});

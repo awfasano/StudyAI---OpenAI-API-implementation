@@ -14,6 +14,8 @@ The welcome screen offers **Try a sample**: an eight-card Biology session that w
 
 ## AP study and shared libraries
 
+The next-update [public library addition](PUBLIC_LIBRARY_PREPARATION.md) is prepared locally. **Explore AIcademy packs** in Tests and Decks opens a database-backed collection of original notes, cards, and quizzes. After the reader ships and its backend is deployed, compatible packs can be added or corrected using the [publishing tool](Backend/PUBLIC_LIBRARY_PUBLISHING.md), without another app release. This addition is not part of the previously uploaded 3.0 (6) build.
+
 The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. History**. The original subject tools remain under **All subjects**. AP generation carries the selected course and reasoning goals into the assistant, with concept explanations, recall questions, and free-response practice.
 
 **Library** has four collections:

@@ -28,6 +28,7 @@ struct APPracticeTestLibraryView: View {
                     Text("All AP courses").tag("all")
                     ForEach(APStudyCatalog.courses) { Text($0.title).tag($0.id) }
                 }.pickerStyle(.menu).accessibilityIdentifier("tests.coursePicker")
+                PublicStudyLibraryLink(initialCourseID: courseID, focus: .quizzes)
                 ForEach(tests) { test in
                     Button { selectedTest = test } label: {
                         VStack(alignment: .leading, spacing: 12) {

@@ -396,6 +396,9 @@ struct AIcademyRootView: View {
             else if ProcessInfo.processInfo.arguments.contains("--preview-saved-source-study") { SourceStudySavedPreview() }
             else if ProcessInfo.processInfo.arguments.contains("--preview-free-response-coach") { FreeResponseCoachView(previewCourseID: "ap-biology") }
             else if ProcessInfo.processInfo.arguments.contains("--preview-shared-packs") { SharedStudyPacksPreviewView() }
+            else if ProcessInfo.processInfo.arguments.contains("--preview-public-library") {
+                PublicStudyLibraryView(store: PublicStudyLibraryPreview.store(), isPreview: true)
+            }
             else if ProcessInfo.processInfo.arguments.contains("--preview-progress") { StudyProgressHubView() }
             else if ProcessInfo.processInfo.arguments.contains("--preview-test-prep") {
                 SourceStudyView(previewSelection: SourceStudySelection(subject: "Science", field: "Biology", courseID: "ap-biology"), prepMode: true)

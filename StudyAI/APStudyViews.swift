@@ -177,6 +177,7 @@ struct APStarterLibraryView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("A little head start.").font(.system(.largeTitle, design: .rounded).weight(.heavy))
                 Text("Explore AP starter decks. Every card asks you to explain, connect, or work something out.").font(.subheadline).foregroundColor(.secondary)
+                PublicStudyLibraryLink()
                 Button { showingTests = true } label: { Label("Browse ready-made AP tests", systemImage: "checklist").frame(maxWidth: .infinity) }
                     .buttonStyle(AIcademyOutlineButtonStyle()).accessibilityIdentifier("library.browseTests")
                 HStack {

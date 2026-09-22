@@ -16,12 +16,13 @@ if (!projectID || !projectID.startsWith("demo-") ||
 }
 
 const {initializeApp, deleteApp, getApps} = require("firebase-admin/app");
-const {getFirestore, FieldValue} = require("firebase-admin/firestore");
+const {getFirestore} = require("firebase-admin/firestore");
 const {getAuth} = require("firebase-admin/auth");
 const {getStorage} = require("firebase-admin/storage");
 const {HttpsError} = require("firebase-functions/v2/https");
 const makeService = require("../lib/shared-libraries");
 const makePacks = require("../lib/shared-packs");
+const makePublicLibrary = require("../lib/public-study-library");
 
 async function signUp(name) {
   const response = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-only`, {
@@ -75,7 +76,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       const bindings = require("../index");
       const httpApp = express();
       httpApp.use(express.json());
-      for (const name of ["sharedLibraryList", "sharedLibraryGet", "sharedPackList", "sharedPackGet", "getMessages", "getMessagesV2", "getStudyAccess", "syncStudyBilling", "shareDeck", "importSharedDeck", "publishDeck", "importPublicDeck", "unpublishDeck"]) {
+      for (const name of ["sharedLibraryList", "sharedLibraryGet", "sharedPackList", "sharedPackGet", "publicStudyLibraryList", "publicStudyPackGet", "getMessages", "getMessagesV2", "getStudyAccess", "syncStudyBilling", "shareDeck", "importSharedDeck", "publishDeck", "importPublicDeck", "unpublishDeck"]) {
         httpApp.post(`/${name}`, bindings[name]);
       }
       bindingServer = await new Promise((resolve, reject) => {
@@ -87,7 +88,7 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
         method: "POST", headers: {
           "Content-Type": "application/json",
           ...(user ? {Authorization: `Bearer ${user.idToken}`} : {}),
-        }, body: JSON.stringify({data: user ? {expectedUserID: user.localId, ...data} : data}),
+        }, body: JSON.stringify({data: user && !name.startsWith("publicStudy") ? {expectedUserID: user.localId, ...data} : data}),
       });
       bindingRequest = request;
       const list = await request("sharedLibraryList", owner, {});
@@ -120,6 +121,59 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
         assert.equal(invalidFormat.status, 400); assert.equal((await invalidFormat.json()).error.status, "INVALID_ARGUMENT");
       }
       await db.doc(`users/${owner.localId}`).delete();
+    });
+
+    await t.test("public packs publish atomically and anonymous callables reject drafts, stale editions and withdrawals", async () => {
+      const publicLibrary = makePublicLibrary({getDB: () => db, HttpsError});
+      const id = `emulator-public-${randomUUID()}`;
+      const draftID = `emulator-draft-${randomUUID()}`;
+      pathsToClean.push("publicStudyCatalog/live", `publicStudyPacks/${id}`, `publicStudyPacks/${draftID}`);
+      const input = {id, courseID: "ap-calculus-ab", summary: "Original polynomial derivative practice.", content: {
+        schemaVersion: 1, title: "Derivative practice", notes: "The derivative of x squared is 2x.",
+        cards: [{id: randomUUID(), question: "Differentiate x squared.", answer: "2x"}],
+        questions: [{id: randomUUID(), prompt: "Differentiate x cubed.", options: ["3x squared", "x squared", "3x", "0"], correctOptionIndex: 0, explanation: "The power rule gives 3x squared."}],
+      }};
+      const first = await publicLibrary.publish(input, {expectedVersion: 0});
+      assert.equal(first.pack.version, 1);
+      for (const user of [null, owner]) {
+        const listed = await bindingRequest("publicStudyLibraryList", user, {});
+        assert.equal(listed.status, 200);
+        assert.equal((await listed.json()).result.packs.find((entry) => entry.id === id).version, 1);
+        const opened = await bindingRequest("publicStudyPackGet", user, {packID: id, version: 1});
+        assert.equal(opened.status, 200);
+        assert.deepEqual((await opened.json()).result.pack, first.pack);
+      }
+      await db.doc(`publicStudyPacks/${draftID}`).set({...first.pack, id: draftID, privateEditorialField: "not public"});
+      const draft = await bindingRequest("publicStudyPackGet", null, {packID: draftID, version: 1});
+      assert.equal(draft.status, 404);
+      assert.equal((await draft.json()).error.status, "NOT_FOUND");
+      for (const path of ["publicStudyCatalog/live", `publicStudyPacks/${id}`, `publicStudyPacks/${draftID}`]) {
+        for (const user of [null, owner]) {
+          const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`;
+          const headers = {"Content-Type": "application/json", ...(user ? {Authorization: `Bearer ${user.idToken}`} : {})};
+          assert.equal((await fetch(url, {headers})).status, 403, `Direct public read allowed for ${path}`);
+          assert.equal((await fetch(url, {method: "PATCH", headers, body: JSON.stringify({fields: {injected: {booleanValue: true}}})})).status, 403,
+              `Direct public write allowed for ${path}`);
+        }
+      }
+      const updated = await publicLibrary.publish({...input, summary: "A revised derivative practice pack."}, {expectedVersion: 1});
+      assert.equal(updated.pack.version, 2);
+      assert.ok(updated.catalogVersion > first.catalogVersion);
+      const stale = await bindingRequest("publicStudyPackGet", null, {packID: id, version: 1});
+      assert.equal(stale.status, 400);
+      assert.equal((await stale.json()).error.status, "FAILED_PRECONDITION");
+      const current = await bindingRequest("publicStudyPackGet", null, {packID: id, version: 2});
+      assert.equal(current.status, 200);
+      assert.deepEqual((await current.json()).result.pack, updated.pack);
+      const withdrawn = await publicLibrary.unpublish(id, {expectedVersion: 2});
+      assert.equal(withdrawn.version, 3);
+      const absent = await bindingRequest("publicStudyPackGet", null, {packID: id, version: 2});
+      assert.equal(absent.status, 404);
+      assert.equal((await absent.json()).error.status, "NOT_FOUND");
+      const remaining = await bindingRequest("publicStudyLibraryList", null, {});
+      assert.equal(remaining.status, 200);
+      assert.equal((await remaining.json()).result.packs.some((entry) => entry.id === id || entry.id === draftID), false);
+      await rejects(publicLibrary.publish(input, {expectedVersion: 2}), "aborted");
     });
 
     await t.test("rules deny direct reads/writes even to authenticated owners and nested cards", async () => {
@@ -242,7 +296,6 @@ test("shared libraries work against isolated Auth and Firestore emulators", asyn
       pathsToClean.push(path);
       const url = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents/${path}`;
       const record = JSON.stringify({schemaVersion: 1, testID: "local-test", answered: [1, 2]});
-      const body = JSON.stringify({fields: {record: {stringValue: record}, updatedAt: {timestampValue: new Date().toISOString()}}});
       const headers = {Authorization: `Bearer ${owner.idToken}`, "Content-Type": "application/json"};
       const commitURL = `http://${firestoreHost}/v1/projects/${projectID}/databases/(default)/documents:commit`;
       const commit = (revision) => fetch(commitURL, {method: "POST", headers, body: JSON.stringify({writes: [{update: {name: `projects/${projectID}/databases/(default)/documents/${path}`, fields: {record: {stringValue: record}, ...(revision == null ? {} : {revision: {integerValue: String(revision)}})}}, updateTransforms: [{fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME"}]}]})});

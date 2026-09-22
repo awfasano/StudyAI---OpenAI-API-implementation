@@ -52,7 +52,9 @@ struct SharedPackContent: Codable, Equatable {
             guard question.options.count == 4, (0..<4).contains(question.correctOptionIndex), Set(question.options.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }).count == 4 else { throw SharedPackError.invalidContent }
             for option in question.options { try Self.validateText(option, max: 350) }
         }
-        guard try JSONEncoder().encode(self).count <= 80_000 else { throw SharedPackError.invalidContent }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.withoutEscapingSlashes]
+        guard try encoder.encode(self).count <= 80_000 else { throw SharedPackError.invalidContent }
     }
 
     static func validateText(_ text: String, max: Int, optional: Bool = false) throws {

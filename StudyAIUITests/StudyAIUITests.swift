@@ -525,6 +525,27 @@ final class StudyAIUITests: XCTestCase {
         XCTAssertTrue((answer.value as? String)?.contains("enzyme rate") == true)
     }
 
+    func testPublicLibraryOpensPackAndCompletesPracticeWithoutNetwork() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--preview-public-library", "--preview-progress-storage"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["publicLibrary.preview"].waitForExistence(timeout: 15))
+        tap(app.buttons["publicLibrary.pack.ap-calculus-derivatives"], in: app)
+        XCTAssertTrue(app.staticTexts["publicPack.offline"].waitForExistence(timeout: 10))
+        screenshot(app, name: "Public AP pack local preview")
+        tap(app.buttons["publicPack.quiz"], in: app)
+        XCTAssertEqual(app.staticTexts["test.progress"].label, "QUESTION 1 OF 2")
+        tap(app.buttons["test.option.0"], in: app)
+        tap(app.buttons["test.next"], in: app)
+        tap(app.buttons["test.option.0"], in: app)
+        tap(app.buttons["test.submit"], in: app)
+        tapAlertButton("Submit answers", in: app)
+        XCTAssertTrue(app.staticTexts["test.score"].waitForExistence(timeout: 10))
+        screenshot(app, name: "Public AP pack quiz results local preview")
+        tap(app.buttons["test.close"], in: app)
+        XCTAssertTrue(app.buttons["publicPack.cards"].waitForExistence(timeout: 10))
+    }
+
     func testClassStudyPackCanContributePracticeAndFlagContentLocally() {
         let app = XCUIApplication()
         app.launchArguments = ["--preview-shared-packs"]

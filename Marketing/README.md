@@ -77,3 +77,8 @@ The public [App Store page](https://apps.apple.com/us/app/aicademy/id6447424277)
 [Apple’s product-page guidance](https://developer.apple.com/app-store/product-page/) supports concise, concrete descriptions, benefit-led real screenshots, a 30-character name/subtitle, 170-character promotional text, and 100-character keywords. The prepared metadata stays within these limits and avoids hard-coded regional prices. These are proposed relevant search terms, not measured search-volume or ranking results.
 
 [TikTok’s short-video guidance](https://ads.tiktok.com/business/en/blog/tiktok-short-video-best-practice) recommends an early hook, clear product demonstration, and a specific call to action. The scripts apply those creative principles without assuming a particular algorithm outcome. The suggested 14-day schedule and time budgets are our working plan, not platform requirements or guaranteed results.
+
+
+### September 21 execution update
+
+Version 3.0 is publicly available. The [live website](https://awfasano.github.io/aicademy-pages/) now uses launch copy and links to a [first-session article](https://awfasano.github.io/aicademy-pages/aicademy-3.html). See [publishing status](PUBLISHING_STATUS.md) for verified deployment and Google Search Console results, and [domain/search handoff](DOMAIN_AND_SEARCH_SETUP.md) for the pending Cloudflare connection. These execution records supersede earlier preparation-only and coming-soon checkpoints; social posts and outreach still require destination accounts or recipients.

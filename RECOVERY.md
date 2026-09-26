@@ -2,7 +2,13 @@
 
 Originally inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
 
-## Current release checkpoint — September 20, 2026
+## Current release checkpoint — September 25, 2026
+
+Version **3.0 (6)** was observed as Ready for Distribution in App Store Connect. The public-library **3.1 (7)** candidate is preserved by tag `v3.1-build7-public-library-candidate` at commit `697471e1347522a694a4482954d6db8d05db1141`. Its signed archive, verified distribution IPA, deployed backend, and submission status are recorded in [the 3.1 release record](RELEASE_3_1_STATUS.md). This candidate does not include the additional brainstormed features.
+
+A complete local Git backup is `/Users/awfasano/StudyAI-Backups/StudyAI-version-3.1-build-7-public-library-2026-09-26T033334Z.bundle`, SHA-256 `04a058a5c74c3272b8c097dc2e176a1d9a28caa422c2de593549476bd615775b`. Bundle verification, mirror restoration, and `git fsck --full` passed; the adjacent `.verification.json` records the checks. The bundle includes the candidate tag and complete reachable history, excludes ignored local artifacts, and preserves earlier backups. It is local to this Mac; no new secret scan or off-device copy is claimed.
+
+## Earlier release checkpoint — September 20, 2026
 
 The Terra **3.0 (6)** candidate includes the verified paywall accessibility fix. It passed **254 native unit tests**, signed archive/export and acknowledged upload, followed by two physical-device smoke checks. Apple acknowledged upload at 18:51:42 UTC; build 6 is now processed, export-compliance-cleared, selected and saved after reload. Manual release remains selected. App Review submission is confirmed, with **Waiting for Review** after reload at 19:01 UTC (minute precision), verified by 19:01:48 UTC. No new tester invitation or production release occurred. See [release status](RELEASE_3_STATUS.md).
 

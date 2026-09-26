@@ -4,7 +4,7 @@
 
 Nine new original packs add **108 multiple-choice questions, 108 flashcards, nine note-based study guides, and nine short written-response exercises with model reasoning/self-checks**. Each course receives three packs with 36 cards and 36 questions. The original three-card, three-question polynomial derivative starter is preserved.
 
-The [pack index](../README.md) links every source JSON. The content uses the deployed public-library schema and the reader in the uploaded AIcademy 3.1 (7) build. It requires no native code, new AI call type, product change, or backend function deployment. App Review submission remains a separate pending step requiring the existing App Store Connect sign-in.
+The [pack index](../README.md) links every source JSON. The content uses the deployed public-library schema and the reader in AIcademy 3.1 (7). It requires no native code, new AI call type, product change, or backend function deployment. The 3.1 (7) update was submitted on September 26, 2026 and is **Waiting for Review**; approval and manual release remain pending. See the [release record](../../../RELEASE_3_1_STATUS.md).
 
 Publication status: **all nine new packs are published as edition 1 in `studyai-a9aaf`**. Catalog version **10** contains ten packs: **111 cards and 111 questions** including the preserved starter. Each publication was acknowledged by the existing Admin CLI with expected version 0 after a fresh read confirmed the new IDs were absent. Anonymous catalog/detail reads returned the exact normalized content of all nine new packs, and every summary matched its detail. The original starter's content, version, and catalog summary were unchanged.
 

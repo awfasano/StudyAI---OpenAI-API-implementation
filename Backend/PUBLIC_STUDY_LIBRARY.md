@@ -1,6 +1,6 @@
 # Public AP study library
 
-This is an additive implementation for an editorial AP library that can receive new notes, flashcards, and quizzes without another app release after the new client is installed. **September 26 status:** the read functions/rules are deployed, and ten original packs are published; see the [content expansion record](public-library/editorial/EXPANSION_2026_09_26.md). Client support is in uploaded version 3.1 (7), pending its App Review submission, and is not in released version 3.0 (6). The library is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog. Those existing collections and behaviors are unchanged.
+This is an additive implementation for an editorial AP library that can receive new notes, flashcards, and quizzes without another app release after the new client is installed. **September 26 status:** the read functions/rules are deployed, and ten original packs are published; see the [content expansion record](public-library/editorial/EXPANSION_2026_09_26.md). Client support is in version **3.1 (7), submitted and Waiting for Review**, with approval and manual release pending. It is not in released version 3.0 (6). The library is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog. Those existing collections and behaviors are unchanged.
 
 ## Client contract
 

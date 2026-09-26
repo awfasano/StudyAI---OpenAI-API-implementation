@@ -1,6 +1,6 @@
 # Public AP study library
 
-This is an additive, prepared implementation for an editorial AP library that can receive new notes, flashcards, and quizzes without another app release after the new client is installed. **No deployment or production content publication is performed by this change.** It is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog. Those existing collections and behaviors are unchanged.
+This is an additive implementation for an editorial AP library that can receive new notes, flashcards, and quizzes without another app release after the new client is installed. **September 26 status:** the read functions/rules are deployed, and ten original packs are published; see the [content expansion record](public-library/editorial/EXPANSION_2026_09_26.md). Client support is in uploaded version 3.1 (7), pending its App Review submission, and is not in released version 3.0 (6). The library is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog. Those existing collections and behaviors are unchanged.
 
 ## Client contract
 
@@ -114,7 +114,7 @@ Writes are optimistic operations, not request-ID replay operations. Retrying an 
 
 The [publishing CLI guide](PUBLIC_LIBRARY_PUBLISHING.md) documents `functions/scripts/public-library.js`. Validation, preview, and default dry runs stay local. An applied write requires an explicitly selected project and expected version. Deployment and production publication remain separate rollout operations.
 
-## Verification and later rollout
+## Verification and rollout reference
 
 The focused [unit suite](functions/public-study-library.test.js) checks anonymous reads, empty catalogs, unpublished draft privacy, exact-version fetches, DTO redaction, malformed and oversized records, content limits, publication races, withdrawal/republication, capacity, and clock rollback. It uses the existing serialized, staged in-memory transaction double; it does not claim deployed Firestore or production callable verification. Configuration assertions check read-only callable exports and explicit collection deny rules.
 
@@ -130,4 +130,4 @@ npm run validate
 
 The [isolated emulator integration](functions/integration/shared-libraries.emulator.js) also exercises the real exported HTTP bindings and Firestore transactions: anonymous and authenticated public reads, direct-client denial, unlisted drafts, exact editions, updates, withdrawal, and stale publication attempts. Its `demo-` project and localhost guards prevent use against production. See the [preparation record](../PUBLIC_LIBRARY_PREPARATION.md) for the completed native, CLI, and emulator checks.
 
-During rollout, deploy only `publicStudyLibraryList` and `publicStudyPackGet` plus the reviewed rules, verify an empty anonymous read on the selected project, then publish reviewed content through the explicit Admin workflow and verify a client round trip. Do not deploy legacy exports or change existing private membership data as part of this addition. The new native reader must ship before database-only additions appear in its public library; currently bundled Tests/Decks remain available as offline starters.
+The initial rollout deployed only `publicStudyLibraryList` and `publicStudyPackGet` plus the reviewed rules, verified an empty anonymous read, then published the starter through the explicit Admin workflow and verified a client round trip. Future compatible content uses the publishing CLI and read verification; it does not require redeploying functions or rules. Do not deploy legacy exports or change existing private membership data as part of a content addition. The new native reader must ship before database-only additions appear in its public library; currently bundled Tests/Decks remain available as offline starters.

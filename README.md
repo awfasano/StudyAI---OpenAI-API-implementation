@@ -18,6 +18,8 @@ The welcome screen offers **Try a sample**: an eight-card Biology session that w
 
 The [public library addition](PUBLIC_LIBRARY_PREPARATION.md) is included in the prepared 3.1 (7) candidate, with its backend and first original pack now deployed. **Explore AIcademy packs** in Tests and Decks opens a database-backed collection of original notes, cards, and quizzes. After the reader ships, compatible packs can be added or corrected using the [publishing tool](Backend/PUBLIC_LIBRARY_PUBLISHING.md), without another app release. This addition is not part of the released 3.0 (6) build.
 
+**September 26 content expansion:** nine more [original study packs](Backend/public-library/README.md) are published across Biology, Calculus AB, and U.S. History, adding 108 multiple-choice questions, 108 flashcards, worked guides, and nine short writing exercises with self-checks. The live catalog now has ten packs with 111 cards and 111 questions. Independent content reviews, schema/chat checks, and exact anonymous API reads passed; the original starter is unchanged. The already-uploaded 3.1 reader can display these without a replacement build.
+
 The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. History**. The original subject tools remain under **All subjects**. AP generation carries the selected course and reasoning goals into the assistant, with concept explanations, recall questions, and free-response practice.
 
 **Library** has four collections:

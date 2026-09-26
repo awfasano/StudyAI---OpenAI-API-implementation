@@ -6,7 +6,9 @@ Nine new original packs add **108 multiple-choice questions, 108 flashcards, nin
 
 The [pack index](../README.md) links every source JSON. The content uses the deployed public-library schema and the reader in the uploaded AIcademy 3.1 (7) build. It requires no native code, new AI call type, product change, or backend function deployment. App Review submission remains a separate pending step requiring the existing App Store Connect sign-in.
 
-Publication status: reviewed content prepared; the production acknowledgement will be recorded after the bounded publication operation.
+Publication status: **all nine new packs are published as edition 1 in `studyai-a9aaf`**. Catalog version **10** contains ten packs: **111 cards and 111 questions** including the preserved starter. Each publication was acknowledged by the existing Admin CLI with expected version 0 after a fresh read confirmed the new IDs were absent. Anonymous catalog/detail reads returned the exact normalized content of all nine new packs, and every summary matched its detail. The original starter's content, version, and catalog summary were unchanged.
+
+Only the nine new `publicStudyPacks` documents and the shared `publicStudyCatalog/live` manifest were written. There was no function deployment, rules change, private-library write, user-account change, AI generation request, or new app binary. The content source checkpoint is commit `b74eefb1`; the separate publication and read-verification receipts below record the applied result. Do not repeat publication with expected version 0: these IDs now exist at edition 1.
 
 ## Review and corrections
 
@@ -38,5 +40,8 @@ The check uses the actual existing public-library validator and the native conte
 - [Biology independent review](../../../artifacts/public-library-expansion-2026-09-26/biology-cross-review.md)
 - [Calculus independent review](../../../artifacts/public-library-expansion-2026-09-26/calculus-cross-review.md)
 - [History independent review](../../../artifacts/public-library-expansion-2026-09-26/history-cross-review.md)
+- [Final review and exact file hashes](../../../artifacts/public-library-expansion-2026-09-26/academic-review.json)
+- [Publication acknowledgements](../../../artifacts/public-library-expansion-2026-09-26/publication.json)
+- [Live catalog/detail verification and counts](../../../artifacts/public-library-expansion-2026-09-26/verification.json)
 
 Receipts are local ignored artifacts. The original JSONs and editorial records are version-controlled. Correcting a published answer requires the expected current pack edition through the publisher; it must not silently replace the content associated with earlier saved practice.

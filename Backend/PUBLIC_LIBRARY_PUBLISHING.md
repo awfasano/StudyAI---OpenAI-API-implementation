@@ -2,7 +2,7 @@
 
 This is a **developer command-line authoring tool**, not an admin website or a student publishing feature. It validates original editorial packs and can publish them using an operator's existing Firebase Admin credentials. It does not use an app login, a callable publishing endpoint, or a client admin flag.
 
-**Current scope:** the CLI and one original sample pack are prepared locally. This task performs no production publication or deployment. A successful local validation does not mean a pack is available in the released app. Reader functions, client support, and the corresponding backend configuration must be deployed separately before a public release uses this catalog.
+**Current status — September 26, 2026:** the read functions and rules are deployed, and the public catalog contains ten original packs with 111 cards and 111 questions. The [nine-pack expansion record](public-library/editorial/EXPANSION_2026_09_26.md) records publication and live verification. The native reader is in uploaded version 3.1 (7), whose App Review submission still requires App Store Connect sign-in; the released 3.0 (6) app does not contain this reader. Local validation alone never establishes publication or released-client availability.
 
 ## Files and prerequisites
 

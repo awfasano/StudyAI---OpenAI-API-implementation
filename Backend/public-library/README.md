@@ -4,7 +4,7 @@
 
 Nine new packs add **108 multiple-choice questions, 108 flashcards, nine study guides, and nine short written-response exercises with self-checks**. Each new pack contains 12 cards and a 12-question quiz, with worked examples and common mistakes in its notes. The existing three-card, three-question polynomial derivative starter is preserved.
 
-Publication status: final editorial and compatibility checks passed; the [dated expansion record](editorial/EXPANSION_2026_09_26.md) tracks publication. The public-library reader is in the uploaded **AIcademy 3.1 (7)** update. New compatible packs use the existing database format and do not require another binary; the released 3.0 (6) app does not include this reader.
+Publication status: **all nine new packs are published as edition 1**, with live anonymous reads verified against their exact validated content. Catalog version 10 now contains ten packs including the preserved starter. See the [dated expansion record](editorial/EXPANSION_2026_09_26.md). The public-library reader is in the uploaded **AIcademy 3.1 (7)** update. New compatible packs use the existing database format and do not require another binary; the released 3.0 (6) app does not include this reader.
 
 | Course | Pack | Main practice |
 | --- | --- | --- |

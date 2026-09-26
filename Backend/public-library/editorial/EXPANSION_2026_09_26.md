@@ -45,3 +45,5 @@ The check uses the actual existing public-library validator and the native conte
 - [Live catalog/detail verification and counts](../../../artifacts/public-library-expansion-2026-09-26/verification.json)
 
 Receipts are local ignored artifacts. The original JSONs and editorial records are version-controlled. Correcting a published answer requires the expected current pack edition through the publisher; it must not silently replace the content associated with earlier saved practice.
+
+The completed source and publication documentation are preserved at commit `38a3b83b`, tag `public-library-expansion-2026-09-26`, and in a local Git bundle that passed mirror restoration and `git fsck --full`. See the [recovery record](../../../RECOVERY.md) for its exact path, hash, and verification receipt.

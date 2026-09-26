@@ -8,6 +8,12 @@ Version **3.0 (6)** was observed as Ready for Distribution in App Store Connect.
 
 A complete local Git backup is `/Users/awfasano/StudyAI-Backups/StudyAI-version-3.1-build-7-public-library-2026-09-26T033334Z.bundle`, SHA-256 `04a058a5c74c3272b8c097dc2e176a1d9a28caa422c2de593549476bd615775b`. Bundle verification, mirror restoration, and `git fsck --full` passed; the adjacent `.verification.json` records the checks. The bundle includes the candidate tag and complete reachable history, excludes ignored local artifacts, and preserves earlier backups. It is local to this Mac; no new secret scan or off-device copy is claimed.
 
+## Public content checkpoint — September 26, 2026
+
+The [nine-pack expansion](Backend/public-library/editorial/EXPANSION_2026_09_26.md) is published and verified, adding 108 original questions and 108 flashcards. Source, editorial reviews, and publication documentation are preserved at commit `38a3b83bb753e1345791e4c8cba0b56ad19f130c`, tag `public-library-expansion-2026-09-26`. This content uses the existing 3.1 reader; the app binary did not change.
+
+The local bundle `/Users/awfasano/StudyAI-Backups/StudyAI-public-library-expansion-2026-09-26T043327Z.bundle` has SHA-256 `a6a64c32a7ea54ba8d745fd7b715ef6a4444375ddc36cfb3cca9cc915840e9b4`. Bundle verification, mirror restoration, and `git fsck --full` passed. Its adjacent `.verification.json` records the preserved commit and tag. Previous backups remain intact; this is a local Mac backup, not an off-device copy, and no new secret scan is claimed.
+
 ## Earlier release checkpoint — September 20, 2026
 
 The Terra **3.0 (6)** candidate includes the verified paywall accessibility fix. It passed **254 native unit tests**, signed archive/export and acknowledged upload, followed by two physical-device smoke checks. Apple acknowledged upload at 18:51:42 UTC; build 6 is now processed, export-compliance-cleared, selected and saved after reload. Manual release remains selected. App Review submission is confirmed, with **Waiting for Review** after reload at 19:01 UTC (minute precision), verified by 19:01:48 UTC. No new tester invitation or production release occurred. See [release status](RELEASE_3_STATUS.md).

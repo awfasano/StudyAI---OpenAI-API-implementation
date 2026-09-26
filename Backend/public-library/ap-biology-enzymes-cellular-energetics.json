@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-enzymes-cellular-energetics",
+  "courseID": "ap-biology",
+  "summary": "Connect enzymes, ATP, respiration, and photosynthesis with 12 flashcards, 12 original multiple-choice questions, a worked oxygen-budget example, and a short free-response self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Energy detectives: enzymes, ATP, and cells",
+    "notes": "AP Biology: enzymes and cellular energetics\n\nEnzymes speed reactions by lowering activation energy. They do not change the reaction's overall free-energy change or equilibrium. Active-site shape and chemistry affect substrate binding. Temperature and pH can change reaction rate; sufficiently disruptive conditions can alter enzyme structure. At fixed enzyme concentration, rising substrate concentration can produce a rate plateau when active sites are largely occupied.\n\nATP hydrolysis can be coupled to energy-requiring processes. During aerobic respiration, electron transport helps build a proton gradient across the inner mitochondrial membrane. Proton flow through ATP synthase drives ATP production; oxygen accepts electrons at the end of the chain. Fermentation regenerates NAD+ so glycolysis can continue without an operating respiratory electron transport chain.\n\nIn photosynthesis, light reactions produce ATP and NADPH; splitting water supplies electrons and releases oxygen. The Calvin cycle uses ATP and NADPH to help incorporate carbon from CO2 into organic molecules. Plants also respire, so measured net oxygen release combines photosynthetic production and respiratory consumption.\n\nWorked reasoning: A leaf releases 7 units of oxygen per minute in light and consumes 2 units per minute in darkness. If respiration consumes 2 units per minute in light as well, gross photosynthetic production is 7 + 2 = 9 units per minute. State the constant-respiration assumption; net production alone is not gross production.\n\nMini free-response: Equal enzyme samples produce 24 micromoles of product in 3 minutes at pH 7 and 9 micromoles in 3 minutes at pH 4. Substrate is plentiful. Calculate each mean rate, propose a molecular explanation, and name two controlled conditions.\n\nSelf-check: Rates are 8 and 3 micromoles/min. Altered charge or shape at the active site could reduce effective binding/catalysis at pH 4. These results alone do not prove irreversible denaturation. Keep temperature and enzyme concentration constant; also match starting substrate and measurement time. Replicate both conditions to assess variation.\n\nCommon traps: Enzymes lower an energy barrier, not the total energy requirement. ATP synthase needs a usable gradient. Plant respiration continues in light. Oxygen released in photosynthesis comes from water, not CO2.\n\nContext: selected AP Biology topics 3.1–3.5. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice with invented datasets; not official College Board questions, an official scoring guide, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "What do enzymes change about a reaction?",
+        "answer": "They lower activation energy and increase reaction rate. They do not change the overall free-energy difference between reactants and products or the equilibrium position.",
+        "id": "45bea576-48ba-5bb4-8c77-7826f81a3bba"
+      },
+      {
+        "question": "Why is an enzyme selective for certain substrates?",
+        "answer": "Binding depends on compatibility between the substrate and the active site, including shape and chemical interactions. Active-site changes can alter activity.",
+        "id": "da362fb0-b4cc-5fb5-9bc0-21072904c67c"
+      },
+      {
+        "question": "Why can enzyme activity decrease at an extreme pH?",
+        "answer": "pH can change charges and interactions that support the active site or overall folding. A rate decrease alone does not prove that the change is irreversible.",
+        "id": "20ad8c75-678c-5b58-806f-5a361a36d84f"
+      },
+      {
+        "question": "Why can a rate-versus-substrate curve level off?",
+        "answer": "At fixed enzyme concentration, many active sites become occupied. Enzyme availability limits further increases in rate under those conditions.",
+        "id": "2f671627-3b3e-534b-953d-bce0df831be0"
+      },
+      {
+        "question": "How can more substrate reduce a reversible competitive inhibitor's effect?",
+        "answer": "Substrate and inhibitor compete for the active site. Increasing substrate can increase the fraction of enzyme binding substrate.",
+        "id": "cce08301-fe7e-55f4-83af-2f4da6a0f952"
+      },
+      {
+        "question": "How can ATP hydrolysis support an energy-requiring process?",
+        "answer": "Cells couple the favorable hydrolysis reaction to an unfavorable process, often through phosphate transfer or a protein shape change. Energy is transferred, not created.",
+        "id": "de1b11cf-f1b8-5d41-a0ce-f557f82fa176"
+      },
+      {
+        "question": "What drives ATP synthase in mitochondria?",
+        "answer": "Protons flow down their electrochemical gradient through ATP synthase, from the intermembrane space into the matrix, coupling that flow to ATP production.",
+        "id": "bc626555-2892-5e72-96ff-44cef1801e1b"
+      },
+      {
+        "question": "What role does oxygen play in aerobic respiration?",
+        "answer": "Oxygen is the final electron acceptor in the mitochondrial electron transport chain. It combines with electrons and protons to form water.",
+        "id": "11d1306e-dcb2-584f-b569-db1718c93870"
+      },
+      {
+        "question": "Why does fermentation help sustain glycolysis?",
+        "answer": "It regenerates NAD+ from NADH. Glycolysis needs NAD+ to keep oxidizing its substrate and producing ATP by substrate-level phosphorylation.",
+        "id": "0b4416ed-06a0-5508-bbb0-785ca662f3fd"
+      },
+      {
+        "question": "What supplies the oxygen released by photosynthesis?",
+        "answer": "Water. In the light reactions, water is split to provide electrons, releasing oxygen and protons. CO2 supplies carbon for organic molecules.",
+        "id": "139b6f0f-328f-55e4-8bf8-8045b03818fd"
+      },
+      {
+        "question": "How do light reactions support the Calvin cycle?",
+        "answer": "They provide ATP and NADPH. The Calvin cycle uses that energy and reducing power in carbon fixation and subsequent reactions.",
+        "id": "0e01ae73-9a2e-5207-804c-04243a290002"
+      },
+      {
+        "question": "A leaf releases 5 oxygen units/min net and respires at 2 units/min. What is gross production?",
+        "answer": "7 units/min, because gross photosynthetic production equals net release plus respiratory consumption. This requires the respiration rate to apply during the light measurement.",
+        "id": "4ad77007-02d7-5052-b6ac-d8f6fa809d52"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which change is caused by adding a suitable enzyme to a reaction?",
+        "options": [
+          "The overall free-energy change becomes more negative.",
+          "The equilibrium shifts entirely to products.",
+          "The activation-energy barrier decreases.",
+          "The enzyme is permanently consumed as fuel."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "An enzyme provides a lower-barrier pathway. It speeds approach to equilibrium without changing the overall free-energy difference or equilibrium position.",
+        "id": "1f8c4ac4-9f25-5db9-b849-2f5b7b45dce7"
+      },
+      {
+        "prompt": "An enzyme reaction produces 24 micromoles of product in 3 minutes, starting at zero product. What is its average rate?",
+        "options": [
+          "8 micromoles/min",
+          "72 micromoles/min",
+          "0.125 micromoles/min",
+          "24 micromoles/min"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Average rate is change in product divided by elapsed time: 24/3 = 8 micromoles/min. Multiplying by time gives the wrong units and value.",
+        "id": "72edf537-434a-5fdd-9e46-bd84943f6989"
+      },
+      {
+        "prompt": "With enzyme concentration fixed, initial rates at substrate concentrations 1, 2, 4, and 8 mM are 4, 7, 10, and 10 units/min. Which explanation best fits the plateau?",
+        "options": [
+          "The reaction has stopped at 8 mM.",
+          "All substrate has already disappeared before the initial-rate measurement.",
+          "Higher substrate always destroys enzymes.",
+          "Most active sites are occupied at the higher concentrations."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The enzyme is approaching saturation: additional substrate yields little further rate increase because enzyme availability limits the reaction. The nonzero initial rate shows that catalysis continues.",
+        "id": "16e0f55a-136f-52bf-a290-c003daa9cd93"
+      },
+      {
+        "prompt": "Substrate is abundant, and initial rate is proportional to functional enzyme concentration. If enzyme concentration doubles while other conditions stay fixed, what is predicted?",
+        "options": [
+          "The rate halves.",
+          "The rate approximately doubles.",
+          "The rate becomes zero.",
+          "The equilibrium product-to-reactant ratio doubles."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Twice as many functional active sites can process roughly twice as much substrate per unit time under the stated conditions. Enzyme amount does not change the equilibrium ratio.",
+        "id": "17187b97-5e66-5e66-927e-9bc49ccf3cc0"
+      },
+      {
+        "prompt": "An inhibitor reversibly occupies an enzyme's active site. Which change can reduce its effect at a fixed inhibitor concentration?",
+        "options": [
+          "Decrease substrate concentration.",
+          "Increase substrate concentration.",
+          "Increase inhibitor concentration.",
+          "Remove half of the functional enzyme."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "This is competitive inhibition. More substrate increases competition for the active site and can restore more activity. The statement does not apply to every inhibitor mechanism.",
+        "id": "d433cb28-d9aa-5a78-a72a-c7b3818abb58"
+      },
+      {
+        "prompt": "An enzyme works more slowly at pH 4 than pH 7, with other conditions matched. Which explanation is biologically plausible and appropriately cautious?",
+        "options": [
+          "The enzyme has necessarily been permanently destroyed.",
+          "The pH change proves that all enzymes work best at pH 7.",
+          "The reaction's overall free-energy change must become more negative.",
+          "Changed charges or folding may reduce active-site function."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "pH affects ionization and interactions within proteins and with substrates. The rate data support altered function but do not alone demonstrate irreversible damage.",
+        "id": "72810850-c6f8-59e8-b139-4cd3526f7580"
+      },
+      {
+        "prompt": "Which role does oxygen directly perform in mitochondrial aerobic respiration?",
+        "options": [
+          "Accepting electrons at the end of the electron transport chain",
+          "Supplying the carbon atoms released as CO2",
+          "Directly phosphorylating glucose at the start of glycolysis",
+          "Providing the electrons carried by NADH"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Oxygen is the terminal electron acceptor and is reduced to water. Without it, sustained electron flow through the aerobic chain is blocked.",
+        "id": "2cb549c0-dece-5a25-8c7b-824b2891f9dd"
+      },
+      {
+        "prompt": "A chemical allows protons to leak across the inner mitochondrial membrane without passing through ATP synthase. What is the most direct predicted effect?",
+        "options": [
+          "A steeper proton gradient forms automatically.",
+          "ATP synthase gains a larger driving force.",
+          "ATP production through ATP synthase decreases.",
+          "Oxygen becomes the direct source of ATP's phosphate groups."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The leak dissipates the proton gradient, leaving less driving force for ATP synthase. This prediction concerns ATP made through that pathway, not every source of cellular ATP.",
+        "id": "4caf5fd8-a54a-5730-b70f-ddd31e5f3e3e"
+      },
+      {
+        "prompt": "A plant receives water containing a labeled oxygen isotope. Which product of the light reactions can carry that label?",
+        "options": [
+          "Only carbon dioxide",
+          "Only glucose carbon atoms",
+          "Only nitrogen gas",
+          "Released oxygen gas"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Water splitting supplies the oxygen atoms in the oxygen gas released by photosynthesis. Carbon fixation uses CO2 but is not the source of that released oxygen.",
+        "id": "29f4fbd1-c8dd-5af6-894f-b15f2c04db95"
+      },
+      {
+        "prompt": "Light reactions are suddenly blocked in a chloroplast. Which immediate shortage most directly limits the Calvin cycle as existing supplies are used?",
+        "options": [
+          "Oxygen and nitrogen",
+          "DNA and ribosomes",
+          "ATP and NADPH",
+          "CO2 and cellulose"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Light reactions supply ATP and NADPH, which support Calvin-cycle reactions. The cycle does not use oxygen gas as its energy source.",
+        "id": "75520140-1961-5bf1-999c-7f3f7c0d490c"
+      },
+      {
+        "prompt": "A leaf releases 8 oxygen units/min net in light and consumes 3 units/min in darkness. Assuming respiration is 3 units/min in light too, what is gross photosynthetic oxygen production?",
+        "options": [
+          "5 units/min",
+          "11 units/min",
+          "8 units/min",
+          "24 units/min"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Net release = gross production - respiratory consumption. Therefore gross production = 8 + 3 = 11 units/min under the stated constant-respiration assumption.",
+        "id": "25e44bd5-26f7-57de-aeec-5b909fc2994c"
+      },
+      {
+        "prompt": "When a yeast cell relies on fermentation, why can glycolysis continue?",
+        "options": [
+          "Fermentation regenerates NAD+ needed by glycolysis.",
+          "Fermentation supplies oxygen to the electron transport chain.",
+          "Fermentation converts NAD+ into NADH without regenerating it.",
+          "Fermentation replaces glycolysis as the main ATP-producing step."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Fermentation oxidizes NADH back to NAD+, allowing the NAD+-requiring glycolysis step to continue. ATP is then produced in glycolysis by substrate-level phosphorylation; fermentation does not supply oxygen.",
+        "id": "f8a810bd-9968-5f0a-8831-2d92eac1361f"
+      }
+    ]
+  }
+}

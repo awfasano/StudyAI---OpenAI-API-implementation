@@ -1,0 +1,42 @@
+# AP content expansion — September 26, 2026
+
+## Deliverable
+
+Nine new original packs add **108 multiple-choice questions, 108 flashcards, nine note-based study guides, and nine short written-response exercises with model reasoning/self-checks**. Each course receives three packs with 36 cards and 36 questions. The original three-card, three-question polynomial derivative starter is preserved.
+
+The [pack index](../README.md) links every source JSON. The content uses the deployed public-library schema and the reader in the uploaded AIcademy 3.1 (7) build. It requires no native code, new AI call type, product change, or backend function deployment. App Review submission remains a separate pending step requiring the existing App Store Connect sign-in.
+
+Publication status: reviewed content prepared; the production acknowledgement will be recorded after the bounded publication operation.
+
+## Review and corrections
+
+Each course author checked every question, option, explanation, card, worked example, and written-response model. A different course author then performed an independent content review. Sources and course mappings are recorded in the [Biology](biology-september-2026.md), [Calculus](calculus-september-2026.md), and [U.S. History](history-september-2026.md) editorial records. These are agent author/reviewer checks, not claims of human teacher certification or official AP exam difficulty.
+
+The review corrected:
+
+- A concavity question that admitted a correct subinterval as a second answer; it now explicitly asks for the largest open interval.
+- Missing continuity language in the first derivative sign-change test.
+- A tank exercise that needed to distinguish net gain/loss from gross inflow/outflow.
+- An osmosis written response that inferred initial flow from an endpoint change; its no-reversal assumption is now explicit.
+- An X-linked probability card whose all-offspring denominator needed to specify an affected son.
+- A table flashcard that now includes its units and works without a prior card.
+- Weak historical distractors and quiz examples that repeated the exact worked-note numbers.
+
+The mathematical review includes 53 independent exact/numerical checks. Biology's second review includes 19 exact arithmetic checks and an independent DNA-to-RNA complement check. Historical source checks use College Board's course framework, National Archives documents, and Library of Congress materials; invented practice scenarios are labeled.
+
+## Compatibility checks
+
+The existing publisher validator accepts all ten local packs, including the preserved starter. The new files contain four distinct choices per MCQ, a valid correct-answer index, three correct answers in each A–D position per pack, no exact duplicate quiz prompts, and globally unique stable item UUIDs. Together the ten packs contain **111 cards and 111 questions**.
+
+All nine new packs fit fully into `PublicStudyPack.chatContext`, including the notes, every card, every question, A–D options, answer keys, and explanations. The largest reviewed context is below 11,800 characters, within the existing 12,000-character/48,000-byte AI-material limit. The JSON files also fit the publisher's individual-field, content, and response bounds.
+
+The check uses the actual existing public-library validator and the native context formatting. It is content validation, not a new simulator or device test. No Xcode job or native source change was needed.
+
+## Evidence
+
+- [Local content validation](../../../artifacts/public-library-expansion-2026-09-26/local-validation.json)
+- [Biology independent review](../../../artifacts/public-library-expansion-2026-09-26/biology-cross-review.md)
+- [Calculus independent review](../../../artifacts/public-library-expansion-2026-09-26/calculus-cross-review.md)
+- [History independent review](../../../artifacts/public-library-expansion-2026-09-26/history-cross-review.md)
+
+Receipts are local ignored artifacts. The original JSONs and editorial records are version-controlled. Correcting a published answer requires the expected current pack edition through the publisher; it must not silently replace the content associated with earlier saved practice.

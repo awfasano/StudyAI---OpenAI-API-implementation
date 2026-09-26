@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-derivative-applications-motion",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Units 4–5 practice: 12 cards and 12 questions connecting derivatives to motion, extrema, concavity, approximation, and optimization. Includes a worked motion response.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Derivatives in action: motion and turning points",
+    "notes": "AP Calculus AB • Focused practice from Units 4 and 5\n\nSTART WITH THE MEANING\nFor position s(t) measured in meters and time in seconds, velocity v(t) = s'(t) has units m/s and acceleration a(t) = v'(t) has units m/s^2. Positive velocity means motion in the positive direction. Speed is |v(t)|. Away from a stop, speed increases when velocity and acceleration have the same sign and decreases when they have opposite signs.\n\nWORKED MOTION EXAMPLE\nLet s(t) = t^3 - 6t^2 + 9t for 0 ≤ t ≤ 4. Then v(t) = 3(t - 1)(t - 3) and a(t) = 6t - 12. At t = 2, v = -3 and a = 0. On (1,2), velocity and acceleration are both negative, so the object moves in the negative direction while speeding up. On (2,3), velocity is negative and acceleration is positive, so it slows down. Do not infer speed behavior from the acceleration sign alone.\n\nFUNCTION BEHAVIOR\nOn an interval, f' > 0 implies f is increasing, and f' < 0 implies f is decreasing. At an interior critical point, f' is zero or undefined while f is defined. At a point where f is continuous, a change of f' from positive to negative gives a local maximum; negative to positive gives a local minimum. Zero derivative alone is insufficient: x^3 has a horizontal tangent at 0 but no extremum there.\n\nFor a continuous function on [a,b], the Extreme Value Theorem guarantees at least one absolute maximum value and one absolute minimum value on that interval. To find them, compare f at all interior critical points and both endpoints. For f(x) = x^2 - 2x on [0,3], the candidate values are f(0) = 0, f(1) = -1, and f(3) = 3. The absolute minimum is -1 at 1 and the absolute maximum is 3 at 3.\n\nConcavity concerns the change of slope. Where f'' > 0, f' increases and f is concave up. Where f'' < 0, f' decreases and f is concave down. An inflection point requires a change of concavity at a point on the graph; f'' = 0 only identifies a candidate.\n\nTHEOREMS AND MODELS\nThe Mean Value Theorem requires continuity on [a,b] and differentiability on (a,b). It guarantees at least one c in (a,b) with f'(c) = [f(b) - f(a)]/(b - a). Linear approximation uses L(x) = f(a) + f'(a)(x - a) near a. For sqrt(x) at a = 9, L(9.6) = 3 + (1/6)(0.6) = 3.1; this is an approximation, not an exact square root.\n\nIn related rates, write a relationship among quantities, differentiate with respect to time, then substitute values for that instant. In optimization, state the feasible domain before finding and comparing candidates.\n\nMINI WRITTEN RESPONSE\nA particle has position s(t) = t^3 - 3t^2 meters for 0 ≤ t ≤ 3 seconds. Find its velocity and acceleration. On which open intervals does it move in the negative direction? On which open intervals does its speed increase? Justify with signs.\nSelf-check/model reasoning: v(t) = 3t(t - 2) m/s and a(t) = 6(t - 1) m/s^2. Velocity is negative on (0,2). On (0,1), both v and a are negative, so speed increases. On (1,2), signs differ, so speed decreases. On (2,3), both are positive, so speed increases. List the open intervals (0,1) and (2,3) for increasing speed; treat the sign-boundary times separately.\n\nCOMMON TRAPS\nA stationary point is not automatically an extremum. A zero second derivative is not automatically an inflection point. An absolute extremum may occur at an endpoint or at multiple points. Keep position, velocity, acceleration, and speed distinct; include appropriate units.\n\nTopic scope: https://apcentral.collegeboard.org/courses/ap-calculus-ab (checked September 26, 2026). Original AIcademy practice, not official College Board questions, a full unit, or a predicted AP score.",
+    "cards": [
+      {
+        "id": "97f21da8-eaf0-5f8e-bf6b-c1afdb59cec3",
+        "question": "How do position, velocity, acceleration, and speed relate in one-dimensional motion?",
+        "answer": "If position is s(t), then velocity is s′(t), acceleration is s″(t), and speed is |s′(t)|. With meters and seconds, their units are m, m/s, m/s^2, and m/s respectively."
+      },
+      {
+        "id": "01e4d1bc-2467-5a89-af86-5c68b111d1b0",
+        "question": "An object has negative velocity and negative acceleration at a time when both are nonzero. Is it speeding up?",
+        "answer": "Yes. Velocity and acceleration have the same sign, so the magnitude of velocity increases. It moves in the negative direction and speeds up."
+      },
+      {
+        "id": "97bd3291-aa7e-5fe5-97c2-718c9c862108",
+        "question": "What does the sign of f′ tell you about f on an interval?",
+        "answer": "If f′ is positive throughout the interval, f is increasing. If f′ is negative throughout it, f is decreasing. The sign of f itself is not the relevant test."
+      },
+      {
+        "id": "9f5d4978-246b-53d7-8473-91460cda4b8b",
+        "question": "How does the first derivative test identify a local extremum at an interior point?",
+        "answer": "At an interior point where f is continuous, a change of f′ from positive to negative gives a local maximum; negative to positive gives a local minimum. If the sign does not change, a zero derivative alone does not give an extremum."
+      },
+      {
+        "id": "e6f70445-12c1-5ca1-b940-c6c954bc1f87",
+        "question": "What is an interior critical point?",
+        "answer": "A point in the domain where f′ is zero or does not exist. The function itself must be defined there. Critical points are candidates for extrema, not automatic extrema."
+      },
+      {
+        "id": "e31da92a-1c1d-50c9-9073-2b6dd230a779",
+        "question": "Find the absolute extrema of f(x) = x^2 - 2x on [0,3].",
+        "answer": "f′(x) = 2x - 2 gives the interior candidate x = 1. Compare f(0) = 0, f(1) = -1, and f(3) = 3. Minimum: -1 at 1. Maximum: 3 at 3."
+      },
+      {
+        "id": "7aa428a1-1181-5699-8495-ad7b0e9e1a62",
+        "question": "What does f″ > 0 on an interval tell you?",
+        "answer": "The graph is concave up and f′ is increasing there. It does not by itself say whether f is increasing; a function can be decreasing and concave up."
+      },
+      {
+        "id": "4167f290-27d1-594e-a19b-a3c06d8c34e5",
+        "question": "Why is f″(c) = 0 insufficient to prove an inflection point?",
+        "answer": "Concavity must actually change at the point. For f(x) = x^4, f″(0) = 0 but f″(x) = 12x^2 is positive on both sides, so there is no inflection point at 0."
+      },
+      {
+        "id": "60fdb140-bcc6-5cb0-9f50-f8c2ac45e44e",
+        "question": "State the hypotheses and conclusion of the Mean Value Theorem.",
+        "answer": "If f is continuous on [a,b] and differentiable on (a,b), some c in (a,b) satisfies f′(c) = [f(b) - f(a)]/(b - a). It equates an instantaneous rate with the average rate."
+      },
+      {
+        "id": "ca02818a-516e-5805-ad3f-65b5f8e9615a",
+        "question": "How do you approximate f(x) near a using its tangent line?",
+        "answer": "Use L(x) = f(a) + f′(a)(x - a). For f(x) = sqrt(x) at a = 9, L(x) = 3 + (x - 9)/6. This gives L(9.6) = 3.1."
+      },
+      {
+        "id": "7f84ff00-2fa4-5983-baf9-adc59290e747",
+        "question": "A circle grows with radius r(t). What equation relates dA/dt and dr/dt?",
+        "answer": "Differentiate A = pi*r^2 with respect to t: dA/dt = 2*pi*r*(dr/dt). Substitute the radius and its rate at the same instant. Do not treat r as constant while differentiating."
+      },
+      {
+        "id": "9694a41d-0904-5bbe-81d9-34600016df3a",
+        "question": "What guarantees absolute extrema on a closed interval, and how do you find them?",
+        "answer": "Continuity on [a,b] guarantees at least one absolute minimum and maximum there by the Extreme Value Theorem. Compare function values at both endpoints and all interior critical points."
+      }
+    ],
+    "questions": [
+      {
+        "id": "5c1d457b-cd94-5d01-9fd4-778644f113ac",
+        "prompt": "A particle has s(t) = t^3 - 3t^2 + 2t meters for 0 ≤ t ≤ 4 seconds. What is its velocity at t = 1 second?",
+        "options": [
+          "0 m/s",
+          "-1 m/s",
+          "-3 m/s",
+          "1 m/s"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Differentiate position: v(t) = 3t^2 - 6t + 2. At t = 1, v(1) = 3 - 6 + 2 = -1 m/s. The value s(1) = 0 m is position, not velocity."
+      },
+      {
+        "id": "9138ea22-8e02-5913-a453-7ae02afcabdb",
+        "prompt": "A particle has velocity v(t) = (t - 1)(t - 3) m/s for 0 ≤ t ≤ 4 seconds. On which entire open interval does it move in the negative direction?",
+        "options": [
+          "(0,1)",
+          "(3,4)",
+          "(0,4)",
+          "(1,3)"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Motion is in the negative direction when v < 0. Between 1 and 3, t - 1 is positive and t - 3 is negative, so their product is negative. Outside that interval the factors have the same sign."
+      },
+      {
+        "id": "577a922b-0efa-522a-9170-03437796f628",
+        "prompt": "At one instant, an object has velocity -4 m/s and acceleration -2 m/s^2. Which statement is correct?",
+        "options": [
+          "It moves in the negative direction and speeds up.",
+          "It moves in the negative direction and slows down.",
+          "It moves in the positive direction and speeds up.",
+          "Its speed is -4 m/s."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Negative velocity indicates the direction of motion. Because velocity and acceleration are both negative, the magnitude of velocity increases, so the object speeds up. Its speed is the nonnegative number 4 m/s."
+      },
+      {
+        "id": "1be9f8b9-2381-5881-800c-9ac7e36f29c8",
+        "prompt": "A differentiable function on the real line has f′(x) = (x + 2)(x - 1). At which x-value does f have a local minimum?",
+        "options": [
+          "-2",
+          "0",
+          "1",
+          "There is no local minimum."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The derivative is positive for x < -2, negative on (-2,1), and positive for x > 1. Thus f changes from decreasing to increasing at x = 1, giving a local minimum. The other critical point, -2, is a local maximum."
+      },
+      {
+        "id": "9f9f5d75-686a-52ff-8ed4-e15af341df7d",
+        "prompt": "For f(x) = x^3 - 3x on [-2,2], which choice gives the absolute maximum value and all points where it occurs?",
+        "options": [
+          "2, only at x = 2",
+          "-2, at x = -2 and x = 1",
+          "0, only at x = 0",
+          "2, at x = -1 and x = 2"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "f′ = 3x^2 - 3 vanishes at -1 and 1. Compare these with the endpoints: f(-2) = -2, f(-1) = 2, f(1) = -2, and f(2) = 2. The largest value is 2 and it occurs at both -1 and 2."
+      },
+      {
+        "id": "25833c33-139b-586a-a70c-90f9b64c2906",
+        "prompt": "A twice differentiable real function has f″(x) = 6x - 12. What is the largest open interval on which f is concave down?",
+        "options": [
+          "(2,infinity)",
+          "(-infinity,2)",
+          "(-infinity,0)",
+          "(0,infinity)"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Concavity is determined by f″. Solve 6x - 12 < 0 to get x < 2. Therefore the full interval of concavity down is (-infinity,2)."
+      },
+      {
+        "id": "059149f1-64cf-5e0e-8492-efc995575b29",
+        "prompt": "For f(x) = x^4 on the real line, what is true at x = 0?",
+        "options": [
+          "It is an inflection point because f″(0) = 0.",
+          "It is a local maximum because f′(0) = 0.",
+          "It is a local minimum but not an inflection point.",
+          "It is neither an extremum nor an inflection point."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Since x^4 ≥ 0 with equality at 0, the point is a local minimum. Although f″(0) = 0, f″(x) = 12x^2 is positive on both sides, so concavity does not change and there is no inflection point."
+      },
+      {
+        "id": "80704b1f-a90d-5a45-bb4c-e20e3afa61d4",
+        "prompt": "For f(x) = x^2 on [1,5], what c in (1,5) satisfies the Mean Value Theorem conclusion?",
+        "options": [
+          "3",
+          "2",
+          "6",
+          "12"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A polynomial meets both theorem hypotheses. Its average rate on [1,5] is (25 - 1)/(5 - 1) = 6. Solve f′(c) = 2c = 6 to get c = 3, which lies inside the interval."
+      },
+      {
+        "id": "fb764d11-914f-5181-b6c1-fdf856010637",
+        "prompt": "Using the tangent line to f(x) = sqrt(x) at x = 16, what is the linear approximation to sqrt(16.8)?",
+        "options": [
+          "4.8",
+          "4.1",
+          "4.01",
+          "4.2"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "f(16) = 4 and f′(16) = 1/(2*sqrt(16)) = 1/8. The change in x is 0.8, so the approximation is 4 + (1/8)(0.8) = 4.1."
+      },
+      {
+        "id": "1be03dcc-cc6d-53b4-84c2-b147621b15f8",
+        "prompt": "A circular region has radius increasing at 2 cm/s. At the instant its radius is 3 cm, how fast is its area increasing?",
+        "options": [
+          "12*pi cm^2/s",
+          "6*pi cm^2/s",
+          "9*pi cm^2/s",
+          "4*pi cm^2/s"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "From A = pi*r^2, differentiate with respect to time to get dA/dt = 2*pi*r*(dr/dt). At the given instant this is 2*pi*3*2 = 12*pi cm^2/s."
+      },
+      {
+        "id": "ec6ae278-a7ee-5f01-ba6c-14be45ff23cb",
+        "prompt": "A rectangle has perimeter 20 meters and positive side lengths. What is its greatest possible area?",
+        "options": [
+          "20 m^2",
+          "50 m^2",
+          "100 m^2",
+          "25 m^2"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "If one side is x, the other is 10 - x, with 0 < x < 10. A(x) = x(10 - x) has derivative 10 - 2x, zero at x = 5. A″ = -2 < 0 and the area tends to 0 at the domain boundaries, so the maximum is 5*5 = 25 m^2."
+      },
+      {
+        "id": "691dd128-5680-5167-be4d-6eab146a4cb3",
+        "prompt": "f is twice continuously differentiable on an open interval containing 2. If f′(2) = 0 and f″(2) = -5, which conclusion follows?",
+        "options": [
+          "f(2) = -5.",
+          "f has an inflection point at x = 2.",
+          "f has a local maximum at x = 2.",
+          "f has an absolute maximum over the real line at x = 2."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The second derivative test applies because the first derivative vanishes and the second derivative is negative. Thus f has a local maximum at 2. This local information does not specify f(2) or establish a global maximum."
+      }
+    ]
+  }
+}

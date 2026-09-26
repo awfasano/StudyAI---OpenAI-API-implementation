@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-inheritance-gene-expression",
+  "courseID": "ap-biology",
+  "summary": "Trace alleles to proteins: 12 flashcards, 12 original multiple-choice questions, a worked probability example, and a short gene-regulation free-response self-check. Selected Units 5 and 6 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "From alleles to proteins: inheritance and expression",
+    "notes": "AP Biology: inheritance to gene expression\n\nMeiosis separates homologous chromosomes in division I and sister chromatids in division II. Alleles of a gene segregate into gametes. Genes on different chromosomes can assort independently; linked genes may not. Crossing over can produce recombinant combinations. A dominant allele is not necessarily common, beneficial, or more likely to enter a gamete.\n\nFor independent events, multiply probabilities. In Aa x Aa, the genotype probabilities are 1/4 AA, 1/2 Aa, and 1/4 aa. Complete dominance gives a 3:1 phenotype ratio; incomplete dominance can give three distinguishable phenotypes in a 1:2:1 ratio. Expected ratios describe probabilities, not a guarantee for every small family.\n\nTranscription produces RNA complementary and antiparallel to a DNA template. RNA is synthesized 5' to 3'. For protein-coding genes, ribosomes read mRNA codons during translation. Eukaryotic RNA processing can remove introns and join exons in different combinations. Cell types can express different genes despite sharing essentially the same genome. Regulatory changes can alter RNA or protein amounts without changing a protein's amino-acid sequence.\n\nWorked reasoning: An AaBb individual is crossed with aabb. If the genes assort independently and all offspring genotypes survive equally, P(AaBb) = P(Aa)*P(Bb) = (1/2)*(1/2) = 1/4. Among 80 offspring, 20 AaBb is the expected count; sampling variation can change the observed count.\n\nMini free-response: In a controlled reporter experiment, cells with regulatory sequence R make an average of 100 RNA units; cells with altered sequence R* make 25. Coding sequences are identical, and RNA breakdown rates are equal. Propose an explanation and a follow-up measurement.\n\nSelf-check: The alteration may reduce transcription, for example by weakening an activator's binding. R* yields one quarter as much RNA, a 75% decrease. Measure new RNA synthesis or regulator binding, with replicated samples and matched cell conditions. Equal RNA breakdown makes a synthesis difference plausible; RNA amount alone does not prove the particular binding mechanism.\n\nCommon traps: State independent-assortment assumptions before multiplying. Distinguish a probability among sons from one among all offspring. Label template strand direction. A one-base substitution does not shift the reading frame, and some substitutions preserve the amino acid.\n\nContext: selected AP Biology topics 5.1–5.4, 6.3–6.7. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice with invented datasets; not official College Board questions, an official scoring guide, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "What separates in meiosis I versus meiosis II?",
+        "answer": "Homologous chromosomes separate in meiosis I while sister chromatids stay together. Sister chromatids separate in meiosis II.",
+        "id": "91418880-c23e-581c-bc7a-9ed0314675b5"
+      },
+      {
+        "question": "What does allele segregation predict for an Aa individual?",
+        "answer": "Under normal meiosis with no transmission bias, half its gametes carry A and half carry a. Each gamete receives one allele at that locus.",
+        "id": "7457fffb-c7a9-5af4-b1e0-69fda736948c"
+      },
+      {
+        "question": "When is multiplying probabilities for two genes appropriate?",
+        "answer": "When the relevant inheritance events are independent. Genes on different chromosomes typically fit independent assortment; linked genes require additional information.",
+        "id": "e9b37f90-f460-53e2-b764-34672d57318d"
+      },
+      {
+        "question": "Does dominant mean common or advantageous?",
+        "answer": "No. Dominance describes the heterozygote's phenotype. It does not by itself specify allele frequency, fitness, or transmission probability.",
+        "id": "426ffd10-82da-5306-acb1-b332f487ac85"
+      },
+      {
+        "question": "What phenotype ratio is expected from two heterozygotes with incomplete dominance?",
+        "answer": "1:2:1 when each genotype has a distinct phenotype and offspring have equal viability. The heterozygote has an intermediate phenotype.",
+        "id": "b5f45d27-4d3d-55ae-9b56-ae9061a4bad4"
+      },
+      {
+        "question": "How do you calculate recombination frequency in a testcross?",
+        "answer": "Divide the number of recombinant offspring by all offspring and multiply by 100%. Identify parental combinations first; small frequencies support linkage.",
+        "id": "a3ac7407-456f-51d3-942b-5c03c3e28daf"
+      },
+      {
+        "question": "Why does the denominator matter for an X-linked probability?",
+        "answer": "Among sons, only the mother's X allele determines an X-linked trait in the standard XY model. For the probability of an affected son among all offspring, also account for the probability of being a son.",
+        "id": "1b94b337-3a09-5485-9520-f881c30e93b2"
+      },
+      {
+        "question": "Transcribe the DNA template segment 3'-TAC GGA-5' into RNA.",
+        "answer": "5'-AUG CCU-3'. Pair T with A, A with U, C with G, and G with C; the RNA is antiparallel to the template.",
+        "id": "37462bc1-0e49-5a6e-896a-616abfdbf080"
+      },
+      {
+        "question": "How do transcription and translation differ?",
+        "answer": "Transcription uses DNA as a template to synthesize RNA. Translation reads mRNA codons to build a polypeptide at a ribosome.",
+        "id": "f257ca2d-1df0-504e-b491-814e51d3e229"
+      },
+      {
+        "question": "How can alternative splicing increase protein variety?",
+        "answer": "Different combinations of exons from one pre-mRNA can form different mature mRNAs, potentially producing different polypeptides without changing the DNA sequence.",
+        "id": "9af5302d-39a5-5ce2-bf84-344269118207"
+      },
+      {
+        "question": "Why can two cell types with the same genome make different proteins?",
+        "answer": "They can activate and repress different genes and regulate RNA processing or translation differently. Different expression does not require different gene sets.",
+        "id": "9db9191f-c808-5519-871b-9bb3a9e9825d"
+      },
+      {
+        "question": "Compare a synonymous substitution with a one-base insertion in a coding sequence.",
+        "answer": "A synonymous substitution preserves the encoded amino acid. A one-base insertion within the translated reading frame shifts downstream codon grouping and can greatly change the protein.",
+        "id": "6f3acf81-f130-55d4-95a6-2cf014e216be"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Two Aa individuals are crossed. Assume ordinary allele segregation and equal offspring viability. What is the probability of aa?",
+        "options": [
+          "0",
+          "1/2",
+          "1/4",
+          "3/4"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Each parent supplies a with probability 1/2. Multiplying the independent parental contributions gives (1/2)*(1/2) = 1/4.",
+        "id": "c1f832ac-9d18-5e24-bd29-5e770ba3715c"
+      },
+      {
+        "prompt": "An AaBb individual is crossed with aabb. The genes assort independently and genotypes survive equally. What is the expected fraction of AaBb offspring?",
+        "options": [
+          "1/4",
+          "1/2",
+          "3/4",
+          "1/16"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The first parent makes AB, Ab, aB, and ab gametes equally often. Only AB paired with the second parent's ab produces AaBb, so the probability is 1/4.",
+        "id": "1cf15902-bde1-56ae-b91f-e9e81d356a0f"
+      },
+      {
+        "prompt": "In a testcross, the heterozygote's parental combinations are AB and ab. Offspring counts are AB/ab = 90, ab/ab = 90, Ab/ab = 12, and aB/ab = 8. What is the observed recombination frequency?",
+        "options": [
+          "5%",
+          "20%",
+          "90%",
+          "10%"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The recombinant classes are Ab and aB: 12 + 8 = 20. There are 200 total offspring, so 100*(20/200) = 10%. Count both recombinant classes.",
+        "id": "6a0b88dd-3216-581b-95d8-a0ff3df473db"
+      },
+      {
+        "prompt": "In a plant, RR is red, Rr is pink, and rr is white. What phenotype ratio is expected from Rr x Rr, assuming equal viability?",
+        "options": [
+          "3 red : 1 white",
+          "1 red : 2 pink : 1 white",
+          "1 red : 1 white",
+          "All pink"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The cross gives 1 RR : 2 Rr : 1 rr. With incomplete dominance, all three genotypes have distinguishable phenotypes, yielding the same 1:2:1 phenotype ratio.",
+        "id": "59ba2fcd-0435-50ce-9f9d-70c6b90e631b"
+      },
+      {
+        "prompt": "For an X-linked recessive trait in the standard XY model, a mother is X^A X^a and a father is X^A Y. What fraction of their sons is expected to express the recessive trait?",
+        "options": [
+          "1/4",
+          "1/2",
+          "0",
+          "All"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Sons receive Y from the father and an X from the mother. Half receive X^a. The denominator is sons, not all offspring; 1/4 would describe affected sons among all offspring if sexes are equally likely.",
+        "id": "50cca71b-a2d1-5e20-823b-572bf051f2d6"
+      },
+      {
+        "prompt": "Which event normally occurs in anaphase I of meiosis?",
+        "options": [
+          "Sister chromatids separate at each centromere.",
+          "The DNA content doubles through replication.",
+          "Homologous chromosomes pair for the first time.",
+          "Homologous chromosomes move to opposite poles while sister chromatids remain together."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Homologs separate in meiosis I. Sister chromatids separate in meiosis II. DNA replication precedes meiosis I; homolog pairing begins during prophase I.",
+        "id": "42b33b62-b235-54ae-ab92-9b4f9b8113e7"
+      },
+      {
+        "prompt": "A DNA template segment is 3'-TAC GGA-5'. Which RNA segment is produced?",
+        "options": [
+          "5'-AUG CCU-3'",
+          "5'-UAC GGA-3'",
+          "5'-ATG CCT-3'",
+          "5'-UCC GUA-3'"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "RNA is complementary and antiparallel to the template. T pairs with A, A with U, C with G, and G with C, giving 5'-AUG CCU-3'. RNA uses U instead of T.",
+        "id": "cc23dae1-499b-5025-8f45-83579542fc45"
+      },
+      {
+        "prompt": "An mRNA codon changes from GAA to GAG. Both codons specify glutamate. What is the most direct conclusion?",
+        "options": [
+          "The reading frame shifts by one nucleotide.",
+          "Translation must stop at the changed codon.",
+          "The amino acid at this position is unchanged.",
+          "A new amino acid must appear because the codon changed."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The substitution is synonymous at this position because both codons specify the same amino acid. No nucleotide is added or removed, so it does not by itself shift the reading frame.",
+        "id": "d706c9a4-ef0e-5a01-a1a9-799ab6e2cc29"
+      },
+      {
+        "prompt": "A regulatory DNA change leaves the coding sequence unchanged. Mutant cells make less new RNA per minute than controls, with equal RNA breakdown. Which mechanism is consistent with the result?",
+        "options": [
+          "Each RNA must encode a different amino-acid sequence.",
+          "The mutation must have deleted a coding exon.",
+          "The data prove that RNA breakdown is faster in the mutant.",
+          "The change reduces transcription, perhaps by weakening activator binding."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The measured reduction concerns RNA synthesis. A regulatory change can reduce transcription without changing the coding sequence. Activator binding is a possible mechanism, not proven by this observation alone.",
+        "id": "61902859-01eb-5d8b-845f-e40f8be4331d"
+      },
+      {
+        "prompt": "A neuron and a muscle cell from one person generally share the same genome but produce different sets of proteins. What best explains this?",
+        "options": [
+          "Each cell type permanently loses every unused gene.",
+          "The genetic code assigns different amino acids to the same codon in each cell type.",
+          "Different genes are expressed and regulated in the two cell types.",
+          "All protein differences must result from new mutations."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Cell specialization depends strongly on differences in gene expression. Shared DNA can produce different RNA and protein patterns without deleting unused genes or changing the genetic code.",
+        "id": "c422f0ea-ce60-5b8d-bf61-696b276125b9"
+      },
+      {
+        "prompt": "One pre-mRNA can yield exon combinations 1-2-4 or 1-3-4. What process directly creates these two mature RNAs?",
+        "options": [
+          "DNA replication",
+          "Alternative splicing",
+          "Chromosome segregation",
+          "Independent assortment"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Alternative splicing joins different exon combinations after transcription. It changes the mature RNA product without requiring a change in the underlying DNA sequence.",
+        "id": "4e3aab75-8e65-50a0-9d79-0cf13c4616c7"
+      },
+      {
+        "prompt": "One nucleotide is inserted within a protein-coding reading frame, after the start codon. No other change occurs. What is the most direct expected effect?",
+        "options": [
+          "Downstream codons are regrouped, potentially changing the amino-acid sequence and stop position.",
+          "Only one amino acid can change because only one nucleotide was added.",
+          "The insertion is always synonymous.",
+          "The reading frame is preserved because every new nucleotide forms its own codon."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Codons are read in groups of three. Adding one nucleotide shifts the grouping downstream, potentially altering many amino acids or introducing an earlier stop. The exact effect depends on the sequence.",
+        "id": "f50b895c-8d84-597b-817a-ad3446e6fa31"
+      }
+    ]
+  }
+}

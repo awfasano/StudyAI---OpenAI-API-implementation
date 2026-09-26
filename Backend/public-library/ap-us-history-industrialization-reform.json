@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-industrialization-reform",
+  "courseID": "ap-us-history",
+  "summary": "Industrial growth and reform, 1865–1920: 12 flashcards, 12 original multiple-choice questions, a timeline, sourcing practice, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Industry and reform: growth, power, and change",
+    "notes": "AP U.S. History: industrialization and reform, 1865–1920\n\nQuick timeline: 1869 first transcontinental railroad completed; 1877 Great Railroad Strike; 1882 Chinese Exclusion Act; 1887 Dawes Act; 1890 Sherman Antitrust Act; 1892 People's Party presidential campaign; 1913 Seventeenth Amendment; 1920 Nineteenth Amendment.\n\nIndustrial growth connected producers, laborers, and consumers through national markets. Firms consolidated, while unequal gains and labor conditions prompted organizing.\n\nReformers disagreed. Workers pressed for wages, hours, and bargaining power. Populists pressed for credit and transportation reforms; many favored silver coinage. Progressive campaigns pursued public regulation, urban services, and political reform. Some reformers also supported racial exclusion or coercive assimilation.\n\nOriginal sourcing example (invented scenario, not a historical document): a 1908 reform pamphlet describes dangerous housing to persuade voters to demand inspections. Its purpose explains emphasis, but does not make the claims automatically false. Compare inspection records and residents' accounts before generalizing about all housing.\n\nMini writing practice: Explain one way government responded to economic concentration, and one limit to political inclusion by 1920. Model reasoning: the Sherman Act supplied federal authority against restraints of interstate trade, though enforcement varied. The Nineteenth Amendment prohibited voting discrimination based on sex, while racial barriers still obstructed many Black women. Self-check: connect each specific example to your claim; distinguish a law's rule from its practical reach.\n\nCommon traps: the 1882 exclusion law targeted Chinese labor immigration and denied naturalization to Chinese immigrants; it was not a ban on all immigration. Dawes allotment promoted assimilation and weakened tribal landholding rather than safeguarding communal ownership. Direct election of senators did not change the two-seats-per-state rule. No one movement fixed every industrial or democratic problem.\n\nOriginal focused practice spanning parts of Periods 6 and 7, not an official exam or complete units. References: https://www.loc.gov/classroom-materials/progressive-era-reforms/; https://www.archives.gov/milestone-documents/sherman-anti-trust-act",
+    "cards": [
+      {
+        "id": "4f8ecb2c-389a-59cb-b757-593b48fd7771",
+        "question": "How did railroads support industrial expansion?",
+        "answer": "Railroads linked raw materials, factories, and distant customers. Wider markets encouraged larger-scale production; rail expansion did not guarantee fair rates for every shipper."
+      },
+      {
+        "id": "72e45a1b-98c4-5a7b-a916-577a71c0c260",
+        "question": "What distinguishes vertical from horizontal integration?",
+        "answer": "Vertical integration controls different production stages, such as mines and mills. Horizontal integration combines firms competing at the same stage, such as rival mills."
+      },
+      {
+        "id": "effa17d1-80f4-55b6-868d-cf33bf2a614f",
+        "question": "What did many late nineteenth-century workers seek through unions?",
+        "answer": "Higher wages, shorter hours, safer conditions, and collective bargaining power. Strategies and membership rules differed among unions; they did not all seek the same social system."
+      },
+      {
+        "id": "37b43bc6-e250-5fc6-9f97-2fb9fe6e09c0",
+        "question": "How did the AFL differ from the Knights of Labor?",
+        "answer": "The AFL concentrated on skilled craft unions and workplace gains. The Knights organized a broader range of workers and pursued wider reform, though they also practiced exclusions."
+      },
+      {
+        "id": "5867ca45-9f85-5a94-9da7-2fce19df7794",
+        "question": "What did the Chinese Exclusion Act of 1882 do?",
+        "answer": "It suspended immigration of Chinese laborers and denied naturalization to Chinese immigrants. The restrictions reflected racialized exclusion, not a prohibition on all foreign arrivals."
+      },
+      {
+        "id": "3cbbd524-bb19-5234-9415-eb11c5dd47c7",
+        "question": "What was a major goal and consequence of Dawes allotment?",
+        "answer": "It sought assimilation through individual landholding on reservations. Allotment weakened communal tenure and contributed to substantial Native land loss; some tribes were initially exempt."
+      },
+      {
+        "id": "fdb3f80c-174c-56ae-b4eb-1ac981ca9b3f",
+        "question": "Why did many indebted farmers favor free silver?",
+        "answer": "They hoped expanded money supply would raise prices and ease repayment of fixed debts. This was an argument about currency policy, not a promise of free silver gifts to farmers."
+      },
+      {
+        "id": "37723a48-4f5a-55db-b90b-c912b3ab5c15",
+        "question": "How could muckraking journalism encourage reform?",
+        "answer": "Investigative reports exposed abuses and mobilized pressure for action. A persuasive purpose calls for corroboration; it does not by itself make a report inaccurate."
+      },
+      {
+        "id": "9a4d2d1b-e113-50a4-ac01-14b281eb0e72",
+        "question": "What did settlement houses try to provide?",
+        "answer": "Local services such as education and support for urban residents, including immigrants. They addressed social conditions through community work rather than acting as immigration exclusion offices."
+      },
+      {
+        "id": "cf9b634d-46e4-5997-8d5f-caea51e22f3c",
+        "question": "What was the aim of the Sherman Antitrust Act?",
+        "answer": "The 1890 law authorized action against restraints of interstate trade and monopolization. Passage created a legal tool; court interpretations and enforcement shaped its actual impact."
+      },
+      {
+        "id": "d9a0b167-8e30-5fb9-a8b2-21ebfeb08e63",
+        "question": "What changed under the Seventeenth Amendment in 1913?",
+        "answer": "Voters directly elected U.S. senators instead of state legislatures choosing them. Each state still had two senators; the amendment did not create universal suffrage."
+      },
+      {
+        "id": "761d884b-81b0-5408-942c-3d29e3087aa4",
+        "question": "What did the Nineteenth Amendment change, and what did it leave unresolved?",
+        "answer": "In 1920 it prohibited denying citizens the vote because of sex. Other barriers, especially racial disfranchisement, still prevented many women from voting in practice."
+      }
+    ],
+    "questions": [
+      {
+        "id": "06cae96e-808a-57c1-9686-2f6e347b9793",
+        "prompt": "An invented steel company buys iron mines, coke ovens, and a shipping line. Which strategy does this illustrate?",
+        "options": [
+          "Horizontal integration among rival steel mills",
+          "Vertical integration across production stages",
+          "Collective bargaining by independent workers",
+          "Diversification into an unrelated consumer industry"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The company controls inputs and transport along its production chain. Buying competing steel mills would instead illustrate horizontal integration."
+      },
+      {
+        "id": "c5cf8200-f872-578c-b1f3-907f0b960f6e",
+        "prompt": "Which evidence most directly supports a link between railroad expansion and industrial growth?",
+        "options": [
+          "Factory management shifted toward handcrafts in individual homes.",
+          "Competition between distant producers declined sharply.",
+          "Manufacturers increasingly served only nearby customers.",
+          "Producers could reach larger, more distant markets."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Transport networks widened access to inputs and customers, supporting scale. They linked distant producers and consumers rather than confining most firms to local markets."
+      },
+      {
+        "id": "5d677383-ad4b-559d-98e7-8ba6ddde169c",
+        "prompt": "Invented scenario: workers negotiate together for shorter hours because an individual can easily be replaced. What is the main purpose?",
+        "options": [
+          "Increase bargaining power through collective action",
+          "Reduce competition by merging employers into a trust",
+          "Replace group negotiation with separate individual contracts",
+          "Rely exclusively on voluntary employer welfare programs"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Collective action aims to reduce the employer's advantage over isolated workers. It differs from separate contracts, employer welfare programs, or business consolidation."
+      },
+      {
+        "id": "8fdc5402-880a-534a-b832-a0e42678f636",
+        "prompt": "Which comparison of the AFL and Knights of Labor is most accurate for the late 1800s?",
+        "options": [
+          "The AFL organized broadly; the Knights limited membership to crafts.",
+          "The AFL favored worker cooperatives instead of wage bargaining.",
+          "The AFL emphasized craft unions; the Knights sought broader organization.",
+          "Both rejected strikes and relied only on electoral politics."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The AFL emphasized skilled crafts and practical workplace gains. The Knights had a broader membership vision, although neither organization was free of exclusionary practices."
+      },
+      {
+        "id": "9fcfffa4-1a87-5cd9-b772-f8ce69faaf3c",
+        "prompt": "Which inference is best supported by the Chinese Exclusion Act of 1882?",
+        "options": [
+          "The law established national-origin quotas for European immigrants.",
+          "The law ended citizenship for all U.S.-born children of Chinese parents.",
+          "The law allowed Chinese labor immigration while excluding merchants.",
+          "Federal policy could combine labor anxieties with racial exclusion."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The law singled out Chinese labor immigration and restricted naturalization. Do not confuse this with later national-origin quotas or a denial of citizenship to all U.S.-born children."
+      },
+      {
+        "id": "b42b1918-ae1b-5fb6-96dd-75ba1b8ffe19",
+        "prompt": "An invented supporter of the Dawes Act says individual farms will replace tribal communal landholding. What policy goal does this express?",
+        "options": [
+          "Strengthen tribal autonomy by preserving communal property",
+          "Assimilation into the dominant society's property system",
+          "Expand reservation boundaries through new treaties",
+          "Protect communal land through permanent federal noninterference"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Allotment promoted individual property and assimilation. It contributed to Native land loss rather than preserving communal holdings as its central goal."
+      },
+      {
+        "id": "6e90468a-0656-589e-9498-efa04ed99b4d",
+        "prompt": "An indebted farmer in an invented 1890s scenario favors expanded silver coinage. Which expected benefit best explains the position?",
+        "options": [
+          "Lower crop prices would make fixed debts easier to repay.",
+          "A stricter gold-only standard would expand currency circulation.",
+          "A larger money supply could raise prices and ease debt repayment.",
+          "Less money in circulation would increase farmers' crop revenues."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Many silver supporters expected inflation to ease fixed debts and improve crop returns. Falling prices or a smaller money supply could make fixed debts harder to repay."
+      },
+      {
+        "id": "c1ad10d8-0f97-5fd6-88df-1c0e7e10f737",
+        "prompt": "A historian uses an invented reform pamphlet describing tenement hazards. What is the strongest next step?",
+        "options": [
+          "Compare its claims with inspection records and residents' accounts.",
+          "Accept all its claims because the author favored reform.",
+          "Reject it solely because it was written to persuade.",
+          "Assume one building represents every American city."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Corroboration tests the pamphlet's claims while accounting for purpose and scope. Advocacy is a reason for careful analysis, not automatic acceptance or dismissal."
+      },
+      {
+        "id": "98fe7c2d-1f05-5ccf-b392-7096bee00ab6",
+        "prompt": "Invented scenario: reformers live in an immigrant neighborhood and open classes and social services there. Which movement is most closely reflected?",
+        "options": [
+          "Political machine distribution of jobs for electoral support",
+          "The settlement house movement",
+          "The campaign for immigration exclusion",
+          "Social Darwinist opposition to assistance for the poor"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Settlement workers lived among and offered services to neighbors. Machine patronage traded assistance for political support; that exchange is not described here."
+      },
+      {
+        "id": "b736d5bc-6882-56c3-8606-c50cd5f79c9f",
+        "prompt": "Which evidence best challenges the claim that government never intervened in the industrial economy?",
+        "options": [
+          "Congress passed the Sherman Antitrust Act in 1890.",
+          "Some factory owners accumulated large fortunes.",
+          "Workers sometimes moved from farms to cities.",
+          "Large companies advertised their products."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The act created a federal tool against restraints of trade and monopolization. Its uneven application limits claims of complete success, not the fact of intervention."
+      },
+      {
+        "id": "a45de9ba-b477-5805-9dc5-7b90b950c349",
+        "prompt": "Which change made the Senate more directly accountable to voters after 1913?",
+        "options": [
+          "Each state received seats in proportion to its population.",
+          "Presidents gained power to select senators directly.",
+          "Senators were elected directly rather than by state legislatures.",
+          "Women gained federal voting protection against sex discrimination."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The Seventeenth Amendment changed the method of selection. It left equal state representation and the House intact; more direct election was not universal enfranchisement."
+      },
+      {
+        "id": "d0934483-2396-5830-939a-aab81a7ee3db",
+        "prompt": "Which statement best captures both change and continuity in voting rights in 1920?",
+        "options": [
+          "The Nineteenth Amendment removed every voting barrier.",
+          "Women had no voting rights anywhere before 1920.",
+          "The amendment transferred state election administration to Congress.",
+          "Sex-based exclusion was prohibited, but racial barriers persisted."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The amendment was a major legal expansion; some women had already won suffrage in states. Discriminatory laws and intimidation still obstructed many women, especially Black women."
+      }
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-founding-constitutional-debates",
+  "courseID": "ap-us-history",
+  "summary": "Founding debates, 1754–1800: 12 flashcards, 12 original multiple-choice questions, a timeline, source-reasoning practice, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Founding debates: who should hold power?",
+    "notes": "AP U.S. History: founding and constitutional debates, 1754–1800\n\nTimeline: 1754–1763 French and Indian War; 1765 Stamp Act; 1776 Declaration; 1781 Articles fully ratified; 1786–1787 Shays' Rebellion; 1787 Constitution drafted; 1788 ninth state ratifies; 1791 Bill of Rights; 1794 Whiskey Rebellion; 1798 Alien and Sedition Acts.\n\nWar debt and defense costs encouraged British colonial revenue measures after 1763. Resistance linked economic complaints to representation. The Declaration invoked rights and consent; independence did not abolish slavery or create equal political participation.\n\nThe Articles left Congress dependent on state revenue contributions. The Constitution strengthened national authority while dividing power among branches and between governments. Its three-fifths rule increased slaveholding states' representation compared with counting only free people; enslaved people received no vote.\n\nOriginal reasoning example (invented scenario, not a historical document): a 1788 pamphleteer fears that distant national officials threaten liberty. This fits an Anti-Federalist concern, but does not prove rejection of every union. A bill of rights addresses individual protections; eliminating federal powers is a different remedy.\n\nMini writing practice: Explain one change from the Articles and one continuing disagreement about national power by 1800. Model: independent federal taxation improved revenue capacity. The 1791 bank debate nevertheless divided Hamilton's defense of implied powers from Jefferson's narrower reading. Self-check: connect a specific institutional change to a problem, then explain a separate disagreement.\n\nTraps: federalism concerns national/state authority; separation of powers concerns branches. The Bill of Rights initially constrained federal, not every state, action. The three-fifths rule concerned representation and taxation, not partial citizenship.\n\nOriginal focused practice, not an official exam or complete unit. References: https://www.archives.gov/founding-docs/constitution-transcript; https://www.archives.gov/founding-docs/bill-of-rights-transcript",
+    "cards": [
+      {
+        "id": "91bd4f26-8c84-586d-a0d2-43d9b05535a7",
+        "question": "Why did British colonial taxation intensify after 1763?",
+        "answer": "The French and Indian War left Britain with debt and defense expenses. Officials sought colonial revenue; colonists disputed Parliament's authority to tax them without their own representatives."
+      },
+      {
+        "id": "208311f3-8cac-59bc-834a-4e182467b9d7",
+        "question": "How did the Declaration justify independence?",
+        "answer": "It linked legitimate government to natural rights and consent. Its equality language offered a principle reformers could invoke, but independence did not itself abolish slavery."
+      },
+      {
+        "id": "64fcdfe4-e5b8-5f74-a57f-7f43335a3630",
+        "question": "What fiscal weakness did Congress face under the Articles?",
+        "answer": "Congress depended on contributions raised by states rather than independently taxing individuals. Requests for funds could fall short of national expenses."
+      },
+      {
+        "id": "d2c150ec-1a05-5004-baad-1fa3b7735bb0",
+        "question": "Why did Shays' Rebellion matter to the constitutional debate?",
+        "answer": "Debt and tax protests in Massachusetts in 1786–1787 increased some leaders' fears of instability. They strengthened arguments for national reform, but were not its only cause."
+      },
+      {
+        "id": "4f65e03a-b840-50b5-bbc3-74ff5c77c020",
+        "question": "Federalism or separation of powers: what is the difference?",
+        "answer": "Federalism divides authority between national and state governments. Separation of powers assigns legislative, executive, and judicial functions to different branches."
+      },
+      {
+        "id": "0f79e23d-10bd-5d2c-9381-7910db986d9b",
+        "question": "What did the Great Compromise combine?",
+        "answer": "Representation tied to population in the House and equal state representation in the Senate. It reconciled competing large- and small-state demands."
+      },
+      {
+        "id": "793eafa9-e701-53eb-bed4-e4e84ee1afc9",
+        "question": "Did the three-fifths compromise give enslaved people voting rights?",
+        "answer": "No. It counted three-fifths of the enslaved population for representation and direct-tax apportionment, increasing slaveholding states' power without enfranchising enslaved people."
+      },
+      {
+        "id": "d043a802-dc96-5465-8b22-daa14858bbdf",
+        "question": "What divided Federalists and Anti-Federalists in ratification?",
+        "answer": "Federalists backed the proposed Constitution. Anti-Federalists feared concentrated national power and insufficient rights protections; their objections were not all identical."
+      },
+      {
+        "id": "56b40fb0-9de0-5b8e-a8ec-a1bc340bf9bc",
+        "question": "What did the Bill of Rights add in 1791?",
+        "answer": "The first ten amendments protected specified liberties and limited federal authority. They did not originally make every listed protection directly enforceable against state governments."
+      },
+      {
+        "id": "21200dc0-8ac2-54e2-ac3b-a2d721b2fb17",
+        "question": "What constitutional disagreement appeared in the 1791 bank debate?",
+        "answer": "Hamilton defended a bank through implied powers serving federal responsibilities. Jefferson argued that the Constitution did not authorize its creation under his narrower interpretation."
+      },
+      {
+        "id": "72207e12-781d-5c5e-affe-9ca0ad25008b",
+        "question": "What did the federal response to the Whiskey Rebellion demonstrate?",
+        "answer": "Washington's mobilization against resistance to a federal excise tax in 1794 demonstrated the new government's capacity to enforce federal law."
+      },
+      {
+        "id": "668c9770-31e8-50d1-9820-7c4aa8476764",
+        "question": "Why was the Sedition Act of 1798 controversial?",
+        "answer": "It criminalized specified criticism of the federal government and was used against opposition newspaper editors. Critics challenged the threat to speech, press, and political dissent."
+      }
+    ],
+    "questions": [
+      {
+        "id": "4e12a20f-c33e-5747-9edd-1c4d3f7b8582",
+        "prompt": "Which development best explains Parliament's revenue measures in the colonies after 1763?",
+        "options": [
+          "The cost of fighting the later American War of Independence",
+          "A shift away from enforcing imperial trade restrictions",
+          "War debt and the cost of defending an expanded empire grew.",
+          "Britain's desire to limit colonial manufacturing more directly"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "War debt and imperial defense helped motivate revenue collection. Earlier trade regulation is relevant background, but the War of Independence followed these revenue measures."
+      },
+      {
+        "id": "bc24ec65-839c-5edf-8dce-d12bf9e643b2",
+        "prompt": "An invented 1765 protest argues that only a colony's elected assembly may tax its residents. Which issue is central?",
+        "options": [
+          "Consent through political representation",
+          "The level of tax rates rather than who authorizes taxes",
+          "Protection of colonial manufacturing from British imports",
+          "The balance of power between large and small states"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The protest questions who has authority to approve taxes. Its emphasis is representation, not simply the rate charged or a later debate over representation among states."
+      },
+      {
+        "id": "de97953a-5dcf-5dfc-9a5f-ee76e09707c5",
+        "prompt": "Which evidence most directly challenges the claim that the Revolution immediately created equal rights for everyone?",
+        "options": [
+          "Britain recognized U.S. independence in the 1783 peace treaty.",
+          "State governments replaced royal governors.",
+          "States debated competing western land claims.",
+          "Slavery continued in the independent United States."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Continued slavery directly contradicts universal equality in practice. Independence, republican institutions, and land disputes alone do not demonstrate equal rights."
+      },
+      {
+        "id": "f490ca4d-8506-5e1d-a4ad-b156b3d15946",
+        "prompt": "Congress requests money from the states, but several send too little. Under the Articles, which weakness does this illustrate?",
+        "options": [
+          "Congress could levy only customs duties, not internal taxes.",
+          "Congress lacked an independent power to levy taxes.",
+          "Congress already taxed citizens directly but states kept the revenue.",
+          "Congress had delegated its existing direct-tax power to states."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Congress relied on state contributions and had no independent tax power under the Articles. Do not transfer the later Constitution's taxation powers into the confederation."
+      },
+      {
+        "id": "c7effd67-a189-5590-addc-b9865264f18f",
+        "prompt": "An invented 1787 reformer cites Shays' Rebellion to argue that the union needs stronger institutions. What is the best reading?",
+        "options": [
+          "Fear of domestic instability reinforced demands for reform.",
+          "The rebellion secured a national policy of canceling private debts.",
+          "Local unrest established that every state favored the same reforms.",
+          "The Constitution adopted the rebels' demand for guaranteed paper money."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Some leaders used unrest to support stronger government. That does not establish unanimous support, national debt cancellation, or constitutional adoption of the rebels' demands."
+      },
+      {
+        "id": "1b5ac08f-7c0c-5a0d-823c-07d45b094d70",
+        "prompt": "Which constitutional arrangement most directly reflects the compromise between large and small states?",
+        "options": [
+          "Equal state representation in both legislative chambers",
+          "Population-based representation in both legislative chambers",
+          "Population-based House seats and equal Senate representation",
+          "One national legislative chamber with one vote for each state"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The compromise used different bases of representation in the two chambers. Both equal representation throughout and population-based representation throughout favored one side of the debate."
+      },
+      {
+        "id": "2bf4b598-443a-5b63-8c2f-7da6ebb13c00",
+        "prompt": "Compared with counting only free people, what was the political effect of the original three-fifths rule?",
+        "options": [
+          "It enfranchised three-fifths of enslaved adults.",
+          "It increased slaveholding states' representation in the House.",
+          "It gave each state the same number of electoral votes.",
+          "It allocated Senate seats according to the enslaved population."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Counting enslaved people increased those states' House representation without giving enslaved people a vote. Senate representation was two members per state."
+      },
+      {
+        "id": "e4763ae2-a2c7-5cd7-9ffa-a820ec19ebea",
+        "prompt": "An invented 1788 critic demands explicit protections for speech before accepting the Constitution. Which response best addresses that concern?",
+        "options": [
+          "Congressional regulation of interstate commerce",
+          "A census for apportioning House representation",
+          "Direct popular election of every federal official",
+          "A bill of rights limiting federal power"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Explicit rights protections respond to the stated concern. Commerce powers and election arrangements address other questions; neither by itself guarantees protection for speech."
+      },
+      {
+        "id": "5f9ac837-4a43-566a-b71a-8a18ae7f302f",
+        "prompt": "Which pair correctly distinguishes federalism from separation of powers?",
+        "options": [
+          "Federalism: branches; separation: the two houses of Congress",
+          "Federalism: parties; separation: national/state authority",
+          "Federalism: national/state authority; separation: branches",
+          "Federalism: presidential veto; separation: national/state authority"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The two principles distribute power along different dimensions. A veto is a check between branches, not the division between national and state government."
+      },
+      {
+        "id": "f1983f2f-b4e1-5dd6-89f2-2821efbacd3e",
+        "prompt": "An invented 1791 bank supporter says a bank can carry out Congress's taxing and borrowing responsibilities. Which reasoning is this?",
+        "options": [
+          "State sovereignty makes every federal economic measure invalid.",
+          "Implied powers can support enumerated federal powers.",
+          "An institution must be explicitly named to be constitutional.",
+          "The commerce clause gives Congress unlimited power in every field."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "This is the broad construction associated with Hamilton: a means can serve an authorized end. Jefferson's narrower view questioned federal authority to create the bank."
+      },
+      {
+        "id": "870371db-386a-56e5-b0e4-5c807e209031",
+        "prompt": "What makes the response to the Whiskey Rebellion useful evidence of change from the Articles period?",
+        "options": [
+          "The government accepted that states could cancel federal taxes.",
+          "Tax enforcement still required unanimous state consent.",
+          "The national government depended only on voluntary state payments.",
+          "It showed federal capacity to enforce a national tax."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The government mobilized force to enforce federal law. The episode demonstrates institutional capacity, not unanimous approval of the tax or an end to resistance."
+      },
+      {
+        "id": "ee4e9af3-d859-59b4-8298-815750392c99",
+        "prompt": "A historian examines prosecutions of opposition newspaper editors under the 1798 Sedition Act. Which conclusion is best supported?",
+        "options": [
+          "Security arguments and partisan conflict could threaten dissent.",
+          "A written bill of rights prevented prosecutions for political speech.",
+          "Foreign affairs had become separate from domestic party conflict.",
+          "Federalists generally defended state power against national authority."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The law arose amid conflict with France and domestic party rivalry. Prosecutions show that formal rights protections did not prevent disputes over their interpretation and enforcement."
+      }
+    ]
+  }
+}

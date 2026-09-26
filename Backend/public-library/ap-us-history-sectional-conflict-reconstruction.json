@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-sectional-conflict-reconstruction",
+  "courseID": "ap-us-history",
+  "summary": "Sectional conflict through Reconstruction: 12 flashcards, 12 original multiple-choice questions, a timeline, source reasoning, and writing practice on freedom and its limits.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Conflict and Reconstruction: freedom and its limits",
+    "notes": "AP U.S. History: sectional conflict, Civil War, and Reconstruction, 1844–1877\n\nTimeline: 1846–1848 Mexican–American War; 1850 compromise; 1854 Kansas–Nebraska Act; 1857 Dred Scott; 1860 Lincoln elected, South Carolina secedes; 1861–1865 Civil War; 1863 Emancipation Proclamation; 1865/1868/1870 Thirteenth/Fourteenth/Fifteenth Amendments; 1877 federal Reconstruction retreat.\n\nExpansion reopened slavery's territorial status. Compromises delayed conflict without resolving it. Popular sovereignty in Kansas produced rival settlement and violence. Slavery was central to secession, not separate from debates about federal power.\n\nDifferent measures addressed different rights. The proclamation targeted designated rebellious areas. The Thirteenth abolished slavery with a criminal-punishment exception; the Fourteenth established citizenship and protected due process and equal protection; the Fifteenth prohibited race-based voting exclusion. Distinguish legal rules from enforcement.\n\nOriginal reasoning example (invented scenario, not a historical document): a freed family pays rent with a crop share and borrows for supplies. This indicates sharecropping and possible debt dependence. One contract cannot represent all freed families.\n\nMini writing practice: Explain one change and one limit in Black Americans' freedom during Reconstruction. Model: the Fourteenth Amendment established national citizenship for formerly enslaved people. White supremacist violence obstructed their exercise of rights. Self-check: name a legal change and obstacle, then explain how they coexisted. Unequal enforcement is not repeal.\n\nTraps: the 1850 compromise ended the slave trade, not slavery, in Washington, DC. Popular sovereignty did not guarantee free territory. The Fifteenth did not enfranchise all adults. In 1877 troops stopped sustaining the last Southern Republican governments; federal soldiers did not all leave the South.\n\nOriginal focused practice, not an official exam or complete unit. References: https://www.archives.gov/milestone-documents/kansas-nebraska-act; https://www.archives.gov/exhibits/featured-documents/emancipation-proclamation; https://www.archives.gov/milestone-documents/14th-amendment",
+    "cards": [
+      {
+        "id": "66f87af2-098e-549c-a1f1-e92bd62d4da4",
+        "question": "Why did the Mexican Cession intensify sectional conflict?",
+        "answer": "The 1848 treaty added western territory to the United States. Americans disputed whether slavery could expand there, tying territorial growth to political power."
+      },
+      {
+        "id": "1a58db69-f03a-5af2-b4eb-1e333537a3cb",
+        "question": "What two opposing sectional demands appeared in the Compromise of 1850?",
+        "answer": "California entered as a free state, while a stronger Fugitive Slave Act aided enslavers seeking fugitives. The package postponed conflict rather than abolishing slavery."
+      },
+      {
+        "id": "9b3334b8-3890-5cb8-889c-9bc285487359",
+        "question": "What did popular sovereignty mean in the Kansas–Nebraska debate?",
+        "answer": "Settlers would decide slavery's status. The 1854 act displaced the Missouri Compromise restriction and triggered rival settlement and violence, not a guaranteed peaceful vote."
+      },
+      {
+        "id": "e6ed663a-ae7d-577e-80a8-fe9aeb2a9149",
+        "question": "What did the Dred Scott majority rule in 1857?",
+        "answer": "The majority denied U.S. citizenship to Black Americans and rejected Congress's power to prohibit slavery in the territories, intensifying sectional conflict."
+      },
+      {
+        "id": "97798435-5ebe-5048-a9d2-58d72875c02b",
+        "question": "How was slavery related to secession in 1860–1861?",
+        "answer": "Protection of slavery was central to secessionist arguments. References to states' rights must be read alongside the specific institution and interests being defended."
+      },
+      {
+        "id": "55dbc3a5-8d87-5331-bade-84dc2244e4ef",
+        "question": "Why did the Emancipation Proclamation not free every enslaved person immediately?",
+        "answer": "It applied to designated areas in rebellion, excluding loyal slave states and specified occupied areas. Effective liberation also depended on escape and Union military advances."
+      },
+      {
+        "id": "c2c98caa-8ced-5a2e-892e-87ab6145bc0a",
+        "question": "How did Black military service matter in the Civil War?",
+        "answer": "Black troops contributed to Union victory and challenged claims that Black Americans lacked a stake in citizenship. Military service did not automatically remove racial discrimination."
+      },
+      {
+        "id": "4d6019f7-bbb5-5594-adb4-20cf615f7999",
+        "question": "What did the Thirteenth Amendment do?",
+        "answer": "Ratified in 1865, it abolished slavery and involuntary servitude, with an exception for punishment after criminal conviction. It did not itself guarantee voting rights."
+      },
+      {
+        "id": "43c50eb0-81b1-5bc2-af99-714c188d3f6c",
+        "question": "What is the Fourteenth Amendment's core citizenship rule?",
+        "answer": "People born or naturalized in the United States and subject to its jurisdiction are citizens. The amendment also restricts state denials of due process and equal protection."
+      },
+      {
+        "id": "ab403647-5e8a-5b21-81a6-b8371d80a02c",
+        "question": "What voting protection did the Fifteenth Amendment establish?",
+        "answer": "It prohibited denial or abridgment of citizens' voting rights based on race, color, or previous servitude. It did not prohibit every barrier or guarantee enforcement."
+      },
+      {
+        "id": "00ef37c8-083d-526f-a88f-8bc022792f87",
+        "question": "How could sharecropping limit economic independence?",
+        "answer": "Farmers paid landlords with a portion of crops and often borrowed for supplies. Debt and unequal bargaining power could restrict choices even after legal emancipation."
+      },
+      {
+        "id": "c0f89b4e-1ab6-5db0-bb54-a964b94ed6c3",
+        "question": "What changed in 1877 without erasing Reconstruction amendments?",
+        "answer": "Federal protection of the remaining Southern Republican governments ended. The amendments remained, but white supremacist violence and discriminatory practices undermined their promises."
+      }
+    ],
+    "questions": [
+      {
+        "id": "4b3af71e-0c4b-542f-95c5-21393741eb1d",
+        "prompt": "Why did acquiring territory from Mexico in 1848 sharpen national political conflict?",
+        "options": [
+          "It reopened whether slavery could expand into western lands.",
+          "It automatically extended the Missouri Compromise line to the Pacific.",
+          "It immediately admitted all ceded territory as free states.",
+          "It settled whether Congress could restrict slavery in new territories."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Expansion raised the stakes of slavery's territorial status and future political balance. Winning land did not resolve how labor and power would be organized there."
+      },
+      {
+        "id": "1de10432-75cd-5044-bc17-48b35a29d49f",
+        "prompt": "Which statement correctly describes the Compromise of 1850?",
+        "options": [
+          "It admitted California as a slave state.",
+          "It prohibited slavery in both Utah and New Mexico territories.",
+          "It outlawed all slavery in Washington, DC.",
+          "It admitted free California and strengthened fugitive rendition."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "California entered free, while the strengthened fugitive law favored enslavers. In Washington, DC, the compromise ended the slave trade, not slavery itself."
+      },
+      {
+        "id": "b7a50b24-9ad0-57ac-92c5-120383f1fcca",
+        "prompt": "An invented 1854 speech promises to settle slavery disputes by letting territorial settlers decide. Which later event most directly weakens that promise?",
+        "options": [
+          "The ending of the slave trade in Washington, DC",
+          "Violent conflict among rival groups in Kansas",
+          "Congressional authorization of a transcontinental railroad",
+          "Congressional passage of the Homestead Act"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Bleeding Kansas showed that popular sovereignty could intensify conflict. The other policies do not test whether rival settlers could settle slavery's status peacefully."
+      },
+      {
+        "id": "78f457fb-24ac-5deb-905a-2720d8c82dc6",
+        "prompt": "Why did the Dred Scott decision threaten the Republican goal of restricting slavery's territorial expansion?",
+        "options": [
+          "It required popular sovereignty to decide slavery in every territory.",
+          "It upheld the Missouri Compromise's restriction on slavery.",
+          "It rejected congressional power to prohibit slavery there.",
+          "It extended the Missouri Compromise line west to the Pacific."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The decision challenged the legal basis for federal territorial restrictions. It did not settle the political controversy; it deepened opponents' distrust of slaveholding power."
+      },
+      {
+        "id": "7c8c97ae-494f-5694-afbb-7c6803e3ffc7",
+        "prompt": "A historian compares secession declarations with later claims that slavery was unimportant. Which method is strongest?",
+        "options": [
+          "Use contemporaneous statements to test what leaders defended.",
+          "Use postwar memoirs alone because their authors had time to reflect.",
+          "Exclude official declarations in favor of personal accounts in every case.",
+          "Treat a single soldier's motive as every state's official reason."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Contemporaneous declarations provide evidence about public justifications, including slavery. Their purpose requires analysis, not automatic rejection; individual motives and state policy are different scales."
+      },
+      {
+        "id": "aaecd47f-4c60-5f70-831b-90177a897baa",
+        "prompt": "Which situation was outside the Emancipation Proclamation's direct geographical scope on January 1, 1863?",
+        "options": [
+          "An enslaved person in a designated rebellious area",
+          "An enslaved person in a loyal slave state such as Kentucky",
+          "An enslaved person in Confederate-held South Carolina",
+          "An enslaved person in a designated part of Mississippi"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Loyal slave states were excluded. The proclamation was a wartime measure against designated rebellious areas; the Thirteenth Amendment later abolished slavery nationally."
+      },
+      {
+        "id": "6f81e3b2-0c24-5d78-8041-37c56460a7e5",
+        "prompt": "Which evidence best supports the argument that Black Americans actively shaped emancipation and the Union war effort?",
+        "options": [
+          "Lincoln issued the proclamation using his wartime authority.",
+          "The proclamation was issued in January 1863.",
+          "Escape to Union lines and Black enlistment aided the Union.",
+          "The Thirteenth Amendment was ratified in December 1865."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Self-emancipation and military service helped undermine slavery and support Union victory. Recognizing this agency does not require assuming unanimous Northern support for equality."
+      },
+      {
+        "id": "7f1b7281-e319-5382-91cf-53de1d7ae1ab",
+        "prompt": "Which measure abolished slavery nationally, subject to its criminal-punishment exception?",
+        "options": [
+          "The Kansas–Nebraska Act",
+          "The Emancipation Proclamation alone",
+          "The Fifteenth Amendment",
+          "The Thirteenth Amendment"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The Thirteenth Amendment, ratified in 1865, applied nationally. The proclamation had a limited wartime scope; the Fifteenth addressed racial barriers to voting."
+      },
+      {
+        "id": "aeec4147-eb4c-52ea-9837-b69873ce3c1b",
+        "prompt": "A student argues that the Fourteenth Amendment reversed Dred Scott's exclusionary citizenship rule. Which provision best supports that claim?",
+        "options": [
+          "Prohibition of race-based denial of voting rights",
+          "Abolition of slavery with a criminal-punishment exception",
+          "Citizenship by U.S. birth or naturalization, subject to jurisdiction",
+          "Requirement that territories decide slavery by popular sovereignty"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The Fourteenth Amendment established national citizenship that included formerly enslaved people. The Thirteenth addressed slavery; the Fifteenth addressed racial barriers to voting."
+      },
+      {
+        "id": "46bc45ec-3c98-5b19-9fc4-4693cd41d841",
+        "prompt": "After 1870, white supremacist violence prevents Black citizens from voting. What does this show about the Fifteenth Amendment?",
+        "options": [
+          "It protected citizenship but did not address voting.",
+          "It guaranteed every adult a vote without any qualifications.",
+          "It applied only to elections administered directly by Congress.",
+          "A constitutional protection could be undermined in practice."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The amendment prohibited race-based voting exclusion, but enforcement faced resistance. It did not guarantee every adult suffrage or make its protections self-enforcing."
+      },
+      {
+        "id": "15c499b2-1bf8-55f2-8025-7124d42aa8d6",
+        "prompt": "Invented scenario: a freed farmer owes a merchant for seed, and much of the crop pays rent and debt. Which conclusion is best supported?",
+        "options": [
+          "Legal freedom could coexist with economic dependence.",
+          "Sharecropping normally transferred land ownership to the farmer.",
+          "Paying rent with crops insulated farmers from market prices.",
+          "Freed farmers were generally independent of merchants' credit."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Rent, debt, and unequal access to land constrained choices after emancipation. A sharecropping contract did not generally transfer ownership or remove dependence on markets and credit."
+      },
+      {
+        "id": "42566dc5-32af-5e5c-8031-302293fff1fb",
+        "prompt": "Which description of 1877 best avoids overstating the end of Reconstruction?",
+        "options": [
+          "The Reconstruction amendments ceased to have constitutional force.",
+          "Federal support for the last Southern Republican governments ended.",
+          "Federal troops withdrew from every Southern military installation.",
+          "All Black voting and officeholding ended immediately throughout the South."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Ending that federal support weakened protection for Black political rights. It did not repeal amendments, eliminate all federal military presence, or erase ongoing Black resistance and organizing."
+      }
+    ]
+  }
+}

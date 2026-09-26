@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-membrane-transport",
+  "courseID": "ap-biology",
+  "summary": "Follow water, solutes, and evidence: 12 flashcards, 12 original multiple-choice questions, a worked osmosis example, and a short free-response self-check. Selected Unit 2 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Membrane moves: transport and osmosis",
+    "notes": "AP Biology: membrane transport and experimental reasoning\n\nAsk: What crosses? What gradient exists? Is energy required? A bilayer's polar heads face water; nonpolar tails face inward. Small nonpolar molecules cross more readily than ions. Facilitated diffusion uses proteins for downhill transport. Active transport uses energy directly or through a coupled gradient to move a substance uphill.\n\nWater potential = solute potential + pressure potential in the simple cell model. Solute lowers it; positive pressure raises it. Net water moves from higher to lower total water potential. With equal pressure and impermeant solute, water initially moves toward the more concentrated solution. At equilibrium, opposing flows balance; molecules still move. Plant cell walls can resist swelling and allow positive pressure to develop.\n\nAquaporins affect water permeability and rate, not the direction favored by a given water-potential difference. For a cube of side s, surface area = 6s^2 and volume = s^3, so their ratio is 6/s. Smaller cells have more exchange surface per unit volume.\n\nWorked reasoning: Tissue starts at 10.0 g. Mean final masses are 10.6 g in 0.20 M sucrose and 9.4 g in 0.40 M. Percent changes, 100*(final - initial)/initial, are +6% and -6%. Assuming a linear relationship between these points, zero change is near 0.30 M. Replicates and closer concentrations improve this estimate.\n\nMini free-response: Equal-sized tissue samples from two plants spend 30 minutes in identical 0.40 M sucrose baths. Set A loses 4% mass; B gains 2%. Assume sucrose cannot cross, mass reflects water, and net flow never reverses. Explain the initial net flows and propose one follow-up.\n\nSelf-check: A loses water: its initial water potential exceeds the bath's. B gains water: its initial water potential is lower. Test independent replicates at additional concentrations, keeping temperature, dimensions, and time matched. These results alone do not reveal exact intracellular solute concentration because pressure can also matter.\n\nTraps: Protein transport is not always active. Use initial mass in percent change. Compare total water potential if pressures differ. Two means without variability do not establish statistical significance.\n\nContext: selected AP Biology topics 2.2–2.8. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice and invented data; not official College Board questions, an official scoring guide, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "How are phospholipids arranged in a cell membrane?",
+        "answer": "The hydrophilic heads face water inside and outside the cell; hydrophobic tails face one another in the bilayer interior. The interior limits passage of many polar and charged substances.",
+        "id": "36183aae-d92f-51be-a50e-97e2bb0b3806"
+      },
+      {
+        "question": "Why does oxygen cross the lipid bilayer more readily than a sodium ion?",
+        "answer": "Oxygen is small and nonpolar. Charged sodium interacts strongly with water and crosses the hydrophobic interior poorly without a suitable transport protein.",
+        "id": "0b5cefb1-34a7-589d-84e3-09dde7b09645"
+      },
+      {
+        "question": "How does facilitated diffusion differ from active transport?",
+        "answer": "Facilitated diffusion uses proteins for downhill movement. Active transport uses energy directly or indirectly to move a substance against its concentration or electrochemical gradient.",
+        "id": "5d7c928c-4322-5e52-949b-b5be4991b499"
+      },
+      {
+        "question": "What does an electrochemical gradient include?",
+        "answer": "It combines a concentration difference and an electrical difference across the membrane. Both affect the direction favored for passive ion movement.",
+        "id": "82b0b1ad-f3b5-5261-a436-63e5b3c809d2"
+      },
+      {
+        "question": "In a simple cell model, how do you calculate water potential?",
+        "answer": "Water potential = solute potential + pressure potential. Solute lowers it; positive pressure raises it. Net water moves from higher to lower total water potential.",
+        "id": "ac7d1f28-6a67-5b57-ae38-40722e2a2f7c"
+      },
+      {
+        "question": "What happens to an animal cell in a hypertonic solution of impermeant solute?",
+        "answer": "Water leaves on net, and the cell shrinks. The external solution has a higher effective concentration of nonpenetrating solute than the cell.",
+        "id": "3bb6f8fd-e55f-56c5-aa76-06140fb5a5b4"
+      },
+      {
+        "question": "What does no net water movement mean at equilibrium?",
+        "answer": "Water molecules keep moving both ways, but average opposing flows balance. Molecular motion does not stop.",
+        "id": "d8df7ac3-67f9-5a57-9aeb-614e41a1c98c"
+      },
+      {
+        "question": "Why can a plant cell gain water without immediately bursting?",
+        "answer": "The wall resists expansion. Water entry can produce positive pressure, raising the cell's water potential and opposing further net entry.",
+        "id": "67f6de5b-326b-594a-8967-d7d0ccfb26e1"
+      },
+      {
+        "question": "What is the likely effect of fewer functional aquaporins?",
+        "answer": "Water generally crosses more slowly. Fewer channels do not by themselves reverse the direction favored by the water-potential difference.",
+        "id": "23270613-ba7c-59dc-bc8b-0d7461f35154"
+      },
+      {
+        "question": "A sample changes from 8.0 g to 8.8 g. What is its percent mass change?",
+        "answer": "100*(8.8 - 8.0)/8.0 = +10%. The denominator is starting mass; the positive sign indicates a gain.",
+        "id": "27a0c70c-eb8f-574c-a9db-16be59d7bdb9"
+      },
+      {
+        "question": "How does doubling a cube-shaped cell's side length affect its surface-area-to-volume ratio?",
+        "answer": "The ratio is 6/s, so doubling s halves it. Surface area increases fourfold while volume increases eightfold.",
+        "id": "38b3145a-9a7b-5cb2-96ea-12605cc39174"
+      },
+      {
+        "question": "What makes an osmosis experiment more interpretable?",
+        "answer": "Change one intended variable while matching conditions such as time, temperature, tissue source, and dimensions. Use independent replicates and report variation.",
+        "id": "33c077bc-b21d-516f-93b0-bfd015278ae7"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "Which arrangement best explains how phospholipids form a stable membrane in water?",
+        "options": [
+          "Nonpolar tails face the water on both sides.",
+          "Charged heads are hidden in the bilayer interior.",
+          "Polar heads face water while nonpolar tails face one another.",
+          "Each phospholipid has one head facing inward and one head facing outward."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The polar heads interact with water, while the nonpolar tails cluster away from water in the membrane interior. This arrangement forms the bilayer. A phospholipid does not have two polar heads.",
+        "id": "2fa8dabe-59b8-5481-bbf7-db9919476fd3"
+      },
+      {
+        "prompt": "A membrane contains no transport proteins. Which substance should cross its lipid bilayer most readily?",
+        "options": [
+          "Oxygen gas",
+          "A sodium ion",
+          "A large protein",
+          "A chloride ion"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Small nonpolar oxygen molecules can dissolve in and cross the hydrophobic interior. Sodium and chloride are charged; a large protein is also a poor candidate for direct bilayer passage.",
+        "id": "e20ca018-799a-5489-80ea-7ce354681565"
+      },
+      {
+        "prompt": "Glucose enters a cell through a carrier. Its concentration is higher outside, and the transport step needs no energy input. Which mechanism fits?",
+        "options": [
+          "Primary active transport",
+          "Endocytosis",
+          "Osmosis",
+          "Facilitated diffusion"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The carrier supports downhill movement of glucose without an energy input to drive the transport. That is facilitated diffusion. Osmosis refers to water movement, and using a protein alone does not make transport active.",
+        "id": "cbc45c42-8c36-5653-abb3-da410b14b730"
+      },
+      {
+        "prompt": "An uncharged solute has a higher concentration inside a cell than outside. A membrane protein uses ATP to move more of it inward. Which statement follows?",
+        "options": [
+          "The solute is undergoing simple diffusion.",
+          "The protein drives active transport against the concentration gradient.",
+          "The protein makes the membrane equally permeable to all solutes.",
+          "The transport must stop as soon as the concentrations become unequal."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Moving an uncharged solute from lower to higher concentration is uphill. ATP supplies energy for this active transport. A selective pump need not allow unrelated solutes to pass.",
+        "id": "d10c4704-e78a-5ef9-a394-a50f8e50f06c"
+      },
+      {
+        "prompt": "A flexible bag contains 0.20 M sucrose and is placed in a large 0.60 M sucrose bath. Initially the pressures are equal. Water crosses the membrane, but sucrose does not. What initially happens?",
+        "options": [
+          "Sucrose moves into the bag by osmosis.",
+          "The bag loses water on net.",
+          "The bag gains water on net.",
+          "Water molecules stop moving because sucrose cannot cross."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "At equal pressure, the more concentrated sucrose bath has lower water potential. Water therefore leaves the bag on net. Osmosis describes water movement, not movement of sucrose.",
+        "id": "e39ff501-bff9-5c1c-bc88-c478ae87ba54"
+      },
+      {
+        "prompt": "A plant cell has solute potential -0.70 MPa and pressure potential +0.50 MPa. The surrounding solution has water potential -0.40 MPa. Which initial net movement is predicted?",
+        "options": [
+          "Water enters because -0.70 is less than -0.40.",
+          "No net movement occurs because cell pressure is positive.",
+          "Solute leaves by osmosis.",
+          "Water leaves because the cell's total water potential is -0.20 MPa."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The cell's total is -0.70 + 0.50 = -0.20 MPa. Water moves from the higher value, -0.20, toward the lower value, -0.40. Comparing solute potential alone would ignore the stated pressure.",
+        "id": "94d220ab-c09d-5ddb-b769-20a17aecf472"
+      },
+      {
+        "prompt": "A tissue sample changes from 10.0 g to 11.5 g after soaking. What is its percent mass change?",
+        "options": [
+          "+15%",
+          "+1.5%",
+          "+13.0%",
+          "-15%"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The gain is 1.5 g. Divide by the starting 10.0 g and multiply by 100: +15%. Dividing by the final mass gives about 13.0%, which uses the wrong baseline.",
+        "id": "5ecfe4fe-f851-5c9b-9e86-1acdf0668fdc"
+      },
+      {
+        "prompt": "Mean tissue mass changes are +6% in 0.10 M sucrose and -4% in 0.30 M sucrose. Assuming a straight-line relationship between these points, what bath concentration predicts zero mass change?",
+        "options": [
+          "0.12 M",
+          "0.20 M",
+          "0.22 M",
+          "0.40 M"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The change from +6 to 0 is 6/10 of the full drop from +6 to -4. Move that fraction across the concentration interval: 0.10 + (6/10)*(0.30 - 0.10) = 0.22 M. The zero is not the midpoint because the changes have unequal magnitudes.",
+        "id": "3f5fe582-f18d-551e-84ab-e4112c5275d8"
+      },
+      {
+        "prompt": "Two cube-shaped model cells have side lengths 1 and 2 micrometers. Which comparison of surface-area-to-volume ratios is correct?",
+        "options": [
+          "They have equal ratios.",
+          "The larger cell has twice the ratio.",
+          "The smaller cell has four times the ratio.",
+          "The smaller cell has twice the ratio."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "For a cube, the ratio is 6/s. The ratios are 6 and 3 per micrometer, respectively. The smaller cell therefore has twice as much surface area per unit volume, even though its total surface area is smaller.",
+        "id": "a4fb7c95-289b-55ce-bc1a-fd2459b37938"
+      },
+      {
+        "prompt": "Two otherwise identical membranes have the same water-potential difference across them. One has fewer aquaporins. What change is most directly predicted for that membrane?",
+        "options": [
+          "Water reverses its favored direction.",
+          "Water can move only if ATP is supplied.",
+          "The initial rate of water movement decreases.",
+          "The equilibrium water-potential difference must become larger."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Fewer water channels reduce permeability and thus the rate of water movement for the same driving difference. They do not reverse the gradient or make osmosis require ATP.",
+        "id": "78440d18-5ae6-5c16-be17-544ee31bb5a7"
+      },
+      {
+        "prompt": "A class tests how sucrose concentration affects tissue mass change. Which design best isolates concentration as the independent variable?",
+        "options": [
+          "Use different temperatures for each concentration.",
+          "Use the same tissue source, sample dimensions, time, and temperature across concentrations, with independent replicates.",
+          "Use one large sample in each bath and compare final masses only.",
+          "Change bath concentration and soaking time together."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Matching other conditions reduces confounding; independent replicates reveal variation. Starting and final masses allow percent change to account for baseline differences. Changing both time and concentration would obscure which caused a result.",
+        "id": "2948b8df-0398-5a7f-99a7-9b0ff070db0e"
+      },
+      {
+        "prompt": "A cotransporter brings an uncharged nutrient inward against its concentration gradient by coupling it to sodium moving downhill. If the sodium electrochemical gradient is eliminated, what is the most direct prediction?",
+        "options": [
+          "Gradient-driven nutrient uptake decreases because its coupled energy source is lost.",
+          "Nutrient uptake continues at the same rate because all carrier transport is passive.",
+          "The nutrient must instantly diffuse through the lipid bilayer.",
+          "The cotransporter begins making ATP from nutrient molecules."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Secondary active transport uses energy stored in another substance's gradient. Removing the favorable sodium gradient removes that driving source. The prompt does not imply that the nutrient can cross the bilayer directly or that this transporter synthesizes ATP.",
+        "id": "8119753b-3da6-5421-9712-93e5894d9751"
+      }
+    ]
+  }
+}

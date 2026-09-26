@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-accumulation-definite-integrals",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Units 6 and 8 practice with 12 cards and 12 questions on definite integrals, tables, accumulation, motion, and the Fundamental Theorem. Includes a tank-model written response.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Accumulation: add up the change",
+    "notes": "AP Calculus AB • Focused Unit 6 practice with selected Unit 8 applications\n\nREAD AN INTEGRAL AS ACCUMULATED CHANGE\nThe integral from a to b of f(x) dx adds signed contributions. For a < b, regions above the x-axis contribute positively and regions below contribute negatively. Geometric area requires nonnegative contributions. If R(t) is a net rate in liters/minute, its integral over minutes has units liters. Final amount equals initial amount plus the integral of the net rate.\n\nWORKED EXAMPLE: INITIAL AMOUNT MATTERS\nA tank contains 20 liters at t = 0. Its net rate is R(t) = 4 - 2t liters/minute for 0 ≤ t ≤ 3. The change over [0,3] is the integral of 4 - 2t, equal to [4t - t^2] from 0 to 3 = 3 liters. The final amount is 23 liters, not 3. The amount increases until t = 2 and decreases after that.\n\nTHE FUNDAMENTAL THEOREM\nIf f is continuous and F′ = f on an interval containing [a,b], the integral from a to b of f(x) dx equals F(b) - F(a). For G(x) = the integral from a to x of f(t) dt, G′(x) = f(x). If the upper bound is u(x), apply the chain rule: the derivative is f(u(x))*u′(x). For H(x) = the integral from 0 to x^2 of (1 + t) dt, H′(x) = 2x(1 + x^2).\n\nTABLES TO SUMS\nA rectangle contribution is interval width times one sampled height. Use the actual widths, which need not be equal. Suppose a rate table has times 0, 1, 3 and rates 2, 4, 6. A left sum is 1*2 + 2*4 = 10. A right sum is 1*4 + 2*6 = 16. A trapezoidal sum is 1*(2 + 4)/2 + 2*(4 + 6)/2 = 13. These are approximations unless extra information establishes exactness.\n\nPROPERTIES AND APPLICATIONS\nReversing integration bounds changes the sign. Integrals over adjacent intervals add. The average value of f on [a,b] is its integral divided by b - a. This differs from the average rate of change, [f(b) - f(a)]/(b - a).\n\nFor velocity v(t), displacement is the integral of v and total distance is the integral of |v|. Split at sign changes when calculating distance. For v(t) = t - 1 m/s on [0,3], displacement is 3/2 m. Distance is 1/2 m before the turn plus 2 m after it, totaling 5/2 m.\n\nSubstitution can reverse the chain rule. For the integral from 0 to 1 of 2x(x^2 + 1)^2 dx, let u = x^2 + 1. Then du = 2x dx, and the new bounds are 1 and 2. The result is [u^3/3] from 1 to 2 = 7/3. Check an antiderivative by differentiating it.\n\nMINI WRITTEN RESPONSE\nUse the tank with initial amount 20 liters and net rate 4 - 2t above. (a) Find the amount at 3 minutes. (b) Find the greatest amount on [0,3] and explain when it occurs. (c) Find the net amount gained during intervals with positive net rate, and the magnitude of the net loss during intervals with negative net rate.\nSelf-check/model reasoning: (a) 20 + 3 = 23 liters. (b) A(t) = 20 + 4t - t^2, with A′ positive on (0,2) and negative on (2,3), so the maximum is A(2) = 24 liters at 2 minutes. Endpoint values are 20 and 23. (c) From 0 to 2 the net gain is 4 liters. From 2 to 3 the signed change is -1 liter, so the net loss has magnitude 1 liter. The overall net change is 4 - 1 = 3 liters. A net rate alone does not separate simultaneous inflow and outflow.\n\nCOMMON TRAPS\nDo not drop the initial value, forget interval widths, or mix original bounds with a substituted variable. Signed change can be negative; distance cannot. Differentiate the upper bound when using the chain rule. An accumulation can be positive while decreasing.\n\nTopic scope: https://apcentral.collegeboard.org/courses/ap-calculus-ab (checked September 26, 2026). Original AIcademy practice, not official College Board questions, a full unit, or a predicted AP score.",
+    "cards": [
+      {
+        "id": "1b2200b6-a001-5df1-ba18-344155871be6",
+        "question": "For a < b, what does a negative definite integral tell you about signed area?",
+        "answer": "The negative contributions below the x-axis outweigh the positive contributions above it. It does not imply the function is negative everywhere on the interval."
+      },
+      {
+        "id": "69fd3ef1-6461-5b9b-bae3-d1dcaab1456e",
+        "question": "How do you evaluate the integral from a to b of continuous f if F′ = f?",
+        "answer": "Use F(b) - F(a), by the Fundamental Theorem of Calculus. Evaluate the same antiderivative at both bounds and subtract in the correct order."
+      },
+      {
+        "id": "54ac47ef-3127-5d1e-8a93-d1cf4b3cb13d",
+        "question": "If G(x) is the integral from 2 to x of continuous f(t) dt, what is G′(x)?",
+        "answer": "G′(x) = f(x). The lower bound 2 is constant. You do not need an explicit formula for an antiderivative to obtain this derivative."
+      },
+      {
+        "id": "b1d9238f-3d59-5c05-9251-74646efbfafc",
+        "question": "Differentiate H(x), the integral from 0 to x^2 of (1 + t) dt.",
+        "answer": "H′(x) = (1 + x^2)*2x. Substitute the upper bound into the integrand, then multiply by its derivative using the chain rule."
+      },
+      {
+        "id": "927b28c2-f1e6-5d4d-8139-836025ff6788",
+        "question": "A tank starts with 20 liters and has net rate 4 - 2t liters/minute for 0 ≤ t ≤ 3. How much is present at t = 3?",
+        "answer": "The net change is [4t - t^2] from 0 to 3 = 3 liters. Add it to the initial amount: 20 + 3 = 23 liters."
+      },
+      {
+        "id": "9ab12d06-b556-5c87-8c94-9a0b39ab80e3",
+        "question": "A rate table gives t = 0, 1, 3 minutes and R = 2, 4, 6 liters/minute. What is the left-sum change estimate?",
+        "answer": "Use the left height on each subinterval and its width: (1 - 0)*2 + (3 - 1)*4 = 10 liters. The second interval has width 2, not 1."
+      },
+      {
+        "id": "acb60b99-296e-5633-87b3-5dfb823830df",
+        "question": "A rate table gives t = 0, 1, 3 minutes and R = 2, 4, 6 liters/minute. What is the trapezoidal change estimate?",
+        "answer": "Average the two endpoint rates for each interval and multiply by width: 1*(2 + 4)/2 + 2*(4 + 6)/2 = 13 liters. This is an estimate without more information about R."
+      },
+      {
+        "id": "cb8fd2d7-c7de-5648-8a17-654ba156ac2d",
+        "question": "How do reversed bounds and adjacent intervals affect definite integrals?",
+        "answer": "Reversing bounds negates the integral: integral b to a of f = -(integral a to b of f). For a < b < c, integral a to c equals integral a to b plus integral b to c."
+      },
+      {
+        "id": "ac7b771f-5ef0-5c53-bcc3-406d70ec7d67",
+        "question": "What is the average value of f(x) = x^2 on [0,3]?",
+        "answer": "Divide the integral by interval length: (1/3)*[x^3/3] from 0 to 3 = (1/3)*9 = 3. Average value is not the endpoint average or the average rate of change."
+      },
+      {
+        "id": "c3bf1e87-1a2d-573e-87bb-1a2eaaf1f705",
+        "question": "How do displacement and total distance differ for one-dimensional motion?",
+        "answer": "Displacement is the integral of velocity. Total distance is the integral of speed, |velocity|. If velocity changes sign, split the interval at the sign changes when computing distance."
+      },
+      {
+        "id": "b965c899-b1d9-57eb-9ed6-0d758796ab8d",
+        "question": "Evaluate the integral from 0 to 1 of 2x(x^2 + 1)^2 dx using substitution.",
+        "answer": "Let u = x^2 + 1, so du = 2x dx and the new bounds are 1 and 2. Integrating u^2 gives [u^3/3] from 1 to 2 = (8 - 1)/3 = 7/3."
+      },
+      {
+        "id": "d99ab517-3a6d-5cf0-954f-e2f0b76acd87",
+        "question": "If a rate is measured in liters/minute and time in minutes, what units does its definite integral have?",
+        "answer": "Liters. Multiplying each sampled rate by a time width gives liters, and adding these contributions preserves those units. The result is accumulated change, not a rate."
+      }
+    ],
+    "questions": [
+      {
+        "id": "b2e4436e-56ce-568d-839a-d6cbbb737e6e",
+        "prompt": "What is the value of the integral from 0 to 2 of (3x^2 + 1) dx?",
+        "options": [
+          "8",
+          "9",
+          "10",
+          "14"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "An antiderivative is x^3 + x. Evaluate at the bounds: (2^3 + 2) - (0^3 + 0) = 10. Differentiating x^3 + x checks that its derivative is 3x^2 + 1."
+      },
+      {
+        "id": "2cefa76c-a04e-5646-bea3-4c2672c3dcd0",
+        "prompt": "A rate table lists times 0, 1, 3, 4 minutes and rates 2, 5, 1, 4 liters/minute. Using these three subintervals, what is the left Riemann-sum estimate of net change?",
+        "options": [
+          "13 liters",
+          "12 liters",
+          "11 liters",
+          "8 liters"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The widths are 1, 2, and 1 minute. Use left endpoint rates 2, 5, and 1: 1*2 + 2*5 + 1*1 = 13 liters. Adding the rates without widths gives the incorrect 8."
+      },
+      {
+        "id": "ad59fadb-2b07-5a51-a6b4-7e600e610bb0",
+        "prompt": "A rate table lists times 0, 1, 3, 4 minutes and rates 2, 5, 1, 4 liters/minute. Using these three subintervals, what is the trapezoidal estimate of net change?",
+        "options": [
+          "13 liters",
+          "11 liters",
+          "9 liters",
+          "12 liters"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Compute width times average endpoint rate on each interval: 1*(2 + 5)/2 = 3.5, 2*(5 + 1)/2 = 6, and 1*(1 + 4)/2 = 2.5. Their sum is 12 liters."
+      },
+      {
+        "id": "35e14733-4dcd-5be2-b1ea-8d26d0a0607d",
+        "prompt": "Let G(x) be the integral from 1 to x of (t^2 - 4t) dt. What is G′(x)?",
+        "options": [
+          "x^3/3 - 2x^2",
+          "x^2 - 4x",
+          "2x - 4",
+          "x^2 - 4x + 3"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The integrand is continuous everywhere, so the Fundamental Theorem gives G′(x) by evaluating it at the variable upper bound: x^2 - 4x. The constant lower bound does not create an additional term in the derivative."
+      },
+      {
+        "id": "7a39b8b9-f2e0-5280-b0f6-631003641649",
+        "prompt": "For real x, let H(x) be the integral from 0 to x^2 of sqrt(1 + t) dt. What is H′(x)?",
+        "options": [
+          "2x*sqrt(1 + x^2)",
+          "sqrt(1 + x^2)",
+          "2x*sqrt(1 + x)",
+          "x/sqrt(1 + x^2)"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The integrand is continuous throughout each integration interval because x^2 ≥ 0. Substitute x^2 into sqrt(1 + t) and multiply by the upper-bound derivative 2x. Thus H′(x) = 2x*sqrt(1 + x^2)."
+      },
+      {
+        "id": "c32c4da7-83c6-5c43-a86a-992db82c2f64",
+        "prompt": "f is continuous on [-1,4], positive for -1 < x < 2, zero at 2, and negative for 2 < x < 4. Let A(x) be the integral from 0 to x of f(t) dt. Which statement is true?",
+        "options": [
+          "A has a local minimum at 2.",
+          "A′(2) is positive.",
+          "A has a local maximum at 2.",
+          "A(2) must equal 0."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The Fundamental Theorem gives A′ = f. Therefore A increases just before 2 and decreases just after 2, producing a local maximum at 2. A′(2) = f(2) = 0, while A(2) accumulates positive area and is not zero."
+      },
+      {
+        "id": "46de41d8-25f5-5a31-bcdb-1f6f0dafbdfe",
+        "prompt": "A reservoir holds 25 liters at t = 0 and has net inflow rate 6 - 2t liters/minute for 0 ≤ t ≤ 3. How much water does it hold at t = 3?",
+        "options": [
+          "9 liters",
+          "34 liters",
+          "43 liters",
+          "25 liters"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The net change is the integral from 0 to 3 of 6 - 2t, equal to [6t - t^2] from 0 to 3 = 18 - 9 = 9 liters. Add the initial 25 liters to get 34 liters."
+      },
+      {
+        "id": "422da1ab-a8d7-55f5-948c-9dea273a4048",
+        "prompt": "For continuous f, the integral from 0 to 4 of f(x) dx is 7 and the integral from 0 to 1 is 2. What is the integral from 4 to 1 of f(x) dx?",
+        "options": [
+          "5",
+          "9",
+          "-9",
+          "-5"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "First subtract adjacent integrals: the integral from 1 to 4 is 7 - 2 = 5. Reversing the bounds changes its sign, so the integral from 4 to 1 is -5."
+      },
+      {
+        "id": "641c0a52-a456-5bbf-82f2-016eab18e10f",
+        "prompt": "What is the average value of f(x) = x^2 on [0,3]?",
+        "options": [
+          "9",
+          "9/2",
+          "3",
+          "6"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The integral from 0 to 3 is [x^3/3] from 0 to 3 = 9. Divide by the interval length 3 to get average value 3. Averaging only the endpoint values would incorrectly give 9/2."
+      },
+      {
+        "id": "f1564ce6-ef65-5d3e-baae-4a6ae9797976",
+        "prompt": "A particle has velocity v(t) = t - 2 m/s for 0 ≤ t ≤ 5 seconds. What total distance does it travel?",
+        "options": [
+          "5/2 meters",
+          "13/2 meters",
+          "5 meters",
+          "25/2 meters"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Velocity changes sign at t = 2. Distance from 0 to 2 is the integral of 2 - t, equal to 2 meters. From 2 to 5 it is the integral of t - 2, equal to 9/2 meters. Add these nonnegative pieces to get 13/2 meters; 5/2 is displacement."
+      },
+      {
+        "id": "e2c1bb0f-262f-59cd-98bb-63c574705df7",
+        "prompt": "What is the value of the integral from 0 to 1 of 2x(x^2 + 2)^2 dx?",
+        "options": [
+          "9",
+          "7/3",
+          "19",
+          "19/3"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Let u = x^2 + 2, so du = 2x dx. Change the bounds from x = 0,1 to u = 2,3. The integral becomes [u^3/3] from 2 to 3 = (27 - 8)/3 = 19/3."
+      },
+      {
+        "id": "8f7fe059-1f2c-5a3e-944d-0189d821d3c5",
+        "prompt": "Which definite integral equals the limit as n tends to infinity of the sum, for k = 1 through n, of (3/n)*[1 + (3k/n)^2]?",
+        "options": [
+          "The integral from 0 to 3 of (1 + x^2) dx",
+          "The integral from 0 to 1 of (1 + x^2) dx",
+          "The integral from 0 to 3 of (1 + 3x^2) dx",
+          "The integral from 0 to 3 of x^2 dx"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The width is 3/n and the right endpoints are x_k = 3k/n, so the interval is [0,3]. Each sampled height is 1 + x_k^2. The limit of these sums is the integral from 0 to 3 of (1 + x^2) dx."
+      }
+    ]
+  }
+}

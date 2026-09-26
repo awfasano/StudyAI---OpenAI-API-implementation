@@ -1,5 +1,7 @@
 # StudyAI / AIcademy
 
+**Current status — September 25:** App Store Connect shows 3.0 (6) Ready for Distribution. The public-library update has a verified signed 3.1 (7) archive/export and a deployed backend; its upload/submission status is in [RELEASE_3_1_STATUS.md](RELEASE_3_1_STATUS.md). The paragraph below preserves the earlier 3.0 submission checkpoint.
+
 Recovered native iOS app, refreshed September 19–20, 2026. The public name is AIcademy; the project/bundle retain StudyAI. The Terra **3.0 (6)** candidate includes the verified paywall accessibility fix and has a signed archive/export and acknowledged upload. Build 6 is processed, export-compliance-cleared, selected and saved in App Store Connect, verified after reload. Manual release remains selected. App Review submission is confirmed: **Waiting for Review** after reload on September 20, 2026 at 19:01 UTC (minute precision), verified by 19:01:48 UTC. No new tester invitation or production release occurred. A physical iPhone completed a monthly Apple Sandbox purchase period and explicit paid Restore on build 5. Build 6 then installed in place, retained the QA sign-in, and passed explicit paid Restore again; fresh server verification reported Premium for both features with a 1,000,000-token daily limit and `sandbox_review` authority. See [physical billing verification](DEVICE_BILLING_VERIFICATION_3.md). See [release status](RELEASE_3_STATUS.md) and [model migration](MODEL_MIGRATION_3.md).
 
 ## Marketing
@@ -14,7 +16,7 @@ The welcome screen offers **Try a sample**: an eight-card Biology session that w
 
 ## AP study and shared libraries
 
-The next-update [public library addition](PUBLIC_LIBRARY_PREPARATION.md) is prepared locally. **Explore AIcademy packs** in Tests and Decks opens a database-backed collection of original notes, cards, and quizzes. After the reader ships and its backend is deployed, compatible packs can be added or corrected using the [publishing tool](Backend/PUBLIC_LIBRARY_PUBLISHING.md), without another app release. This addition is not part of the previously uploaded 3.0 (6) build.
+The [public library addition](PUBLIC_LIBRARY_PREPARATION.md) is included in the prepared 3.1 (7) candidate, with its backend and first original pack now deployed. **Explore AIcademy packs** in Tests and Decks opens a database-backed collection of original notes, cards, and quizzes. After the reader ships, compatible packs can be added or corrected using the [publishing tool](Backend/PUBLIC_LIBRARY_PUBLISHING.md), without another app release. This addition is not part of the released 3.0 (6) build.
 
 The default study path now focuses on **AP Biology, AP Calculus AB, and AP U.S. History**. The original subject tools remain under **All subjects**. AP generation carries the selected course and reasoning goals into the assistant, with concept explanations, recall questions, and free-response practice.
 

@@ -1,5 +1,7 @@
 # Public library preparation — September 22, 2026
 
+**September 25 update:** the public backend and original Calculus pack are now deployed, and version 3.1 (7) has a verified signed archive/export. App Store upload/submission status is tracked in [the release record](RELEASE_3_1_STATUS.md). The preparation details below record the earlier local-only milestone.
+
 Prepared locally for the next app update. This change does not deploy functions, publish production content, upload a build, change the version number, or submit an App Store update.
 
 ## What students get

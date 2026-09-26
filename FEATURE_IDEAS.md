@@ -1,5 +1,20 @@
 # StudyAI: features to test with AP students
 
+## Additional ideas — September 25, 2026
+
+These are product hypotheses for a later update, not promises about the 3.1 release or findings from student research. The current submission adds the public library reader.
+
+| Idea | Additional student value | Small first version |
+| --- | --- | --- |
+| Practice variations | Find out whether a student understands the concept after reviewing a mistake. | After a missed question, offer one new problem with different details, explain it, and compare the attempts. Keep the original question and answer key intact. |
+| Handwritten solution coach | Get feedback on a worked solution without retyping every line. | Add a photo to the existing typed free-response coach, let the student verify the transcription, and show the first step needing attention before revealing a solution. |
+| AP exam countdown | Turn existing short review sessions into a plan across several weeks. | Use the student's entered exam date and weekly time budget, then reschedule missed sessions and prioritize weak topics. |
+| Teach it back | Discover a gap by explaining an idea rather than selecting an answer. | Carlisle asks one follow-up question at a time about a selected pack; start with text and consider voice later. |
+| Study partner challenges | Give classmates a concrete shared activity after joining a library. | Invite-only, asynchronous five-question rounds with opt-in sharing of explanations and results. |
+| Teacher collections | Help students find a coherent sequence for their actual class. | Curated pack collections organized by course and unit, with clear authorship and correction history; only claim teacher review when it occurred. |
+
+Suggested order: practice variations first, followed by the handwritten solution coach. Both build on existing practice and feedback flows. Ask students to try a small prototype and observe whether they can explain and solve a different problem afterward. New content for the current three supported courses can also expand the public library without building another app feature.
+
 The seven requested priorities now have working local implementations; see [STUDY_FEATURES.md](STUDY_FEATURES.md) for current behavior and remaining limits. Teach-it-back remains a future idea. The rationale below records product hypotheses, not findings from interviews or usage data. The strongest direction is a short loop: bring class material, practice, understand a mistake, then know what to do next.
 
 | Priority | Feature | What the student gets | First useful version |

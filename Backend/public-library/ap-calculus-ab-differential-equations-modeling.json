@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-differential-equations-modeling",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Unit 7 AB practice with 12 cards and 12 questions on slope fields, separating variables, initial conditions, and exponential models. Includes a decay-model written exercise.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Rate detectives: differential equations",
+    "notes": "AP Calculus AB • Focused Unit 7 practice\n\nAN EQUATION FOR A RATE\nA differential equation relates a function to its derivatives. If P′ = kP, the instantaneous rate is proportional to the current amount, not constant. For P > 0, positive k gives growth and negative k gives decay. If time is in hours, k has units per hour. A model describes its stated assumptions; it does not guarantee real-world growth forever.\n\nREAD A SLOPE FIELD WITHOUT A PICTURE\nFor y′ = F(x,y), the short segment at (a,b) has slope F(a,b). For y′ = x - y, segments are horizontal on y = x, positive below that line, and negative above it. If a rate depends only on y, points on the same horizontal row have the same slope. A horizontal segment at one point is not automatically a constant solution for all x.\n\nVERIFY BEFORE YOU TRUST\nTo check a proposed solution, differentiate it and substitute into the equation on its domain. Also test the initial condition separately. For y = 4e^(3x), y′ = 12e^(3x) = 3y and y(0) = 4. Checking just y(0) cannot prove that the differential equation holds.\n\nSEPARATE, INTEGRATE, USE THE INITIAL VALUE\nFor y′ = g(x)h(y), separate as dy/h(y) = g(x) dx where h(y) is nonzero. Integrate both sides with a constant, then use the initial condition. Any constant solution with h(y) = 0 must be checked separately because division can remove it. If a logarithm appears, use an absolute value until a sign is justified.\n\nWORKED EXAMPLE: KEEP THE SHIFT\nSolve y′ = 2x(y + 2), y(0) = 1. The constant solution y = -2 does not meet this initial condition. For the desired solution, dy/(y + 2) = 2x dx gives ln|y + 2| = x^2 + C. Writing y + 2 = A*e^(x^2) and using y(0) = 1 gives A = 3. Thus y = 3e^(x^2) - 2. Its derivative is 6x*e^(x^2), exactly 2x(y + 2); the initial value is also correct.\n\nEXPONENTIAL CHANGE\nThe solution of P′ = kP with P(0) = P0 is P = P0*e^(kt). For P0 > 0, a measured ratio P(T)/P0 gives k = ln(P(T)/P0)/T. A half-life H gives k = -ln(2)/H. Constant proportional growth means equal time intervals have equal multiplicative factors, not equal added amounts.\n\nA QUICK LOCAL CHECK\nA solution through (a,b) has tangent line y = b + F(a,b)(x - a) when the slope exists. This is a local approximation, not generally the exact solution. To get y″, differentiate the rate equation with respect to x, treating y as a function of x.\n\nCOMMON TRAPS\nDo not discard an equilibrium when dividing, omit the integration constant, choose the wrong square-root branch, forget units, or apply an initial condition only to the derivative. Check a solution's domain and verify both the rate equation and initial value.\n\nYOUR TURN: A SHORT WRITTEN RESPONSE\nA modeled amount M(t), in grams, satisfies M′ = -kM with k > 0 and t in hours. M(0) = 120 and M(4) = 60. (a) Find k and M(t). (b) Find M(12). (c) Find M′(4) and interpret its sign and units.\n\nMODEL SELF-CHECK\n(a) e^(-4k) = 1/2, so k = ln(2)/4 per hour and M(t) = 120e^(-t*ln(2)/4). (b) Twelve hours is three half-lives, so M(12) = 15 grams. (c) M′(4) = -[ln(2)/4]*60 = -15ln(2) grams/hour. The amount is decreasing at that instant. This is a rate, not the amount lost over an entire hour.\n\nOriginal AIcademy practice, not official AP questions or a complete unit. Course scope: https://apcentral.collegeboard.org/courses/ap-calculus-ab",
+    "cards": [
+      {
+        "id": "5707dff4-bce9-5040-b42b-ce194a672abe",
+        "question": "For y′ = 2x - y, what slope belongs at (1,-2)?",
+        "answer": "4, since 2(1) - (-2) = 4. A slope field uses both coordinates in the rate expression."
+      },
+      {
+        "id": "9e9b79e4-e36d-53eb-a5d4-2bf41eb814ed",
+        "question": "For y′ = y - 3, where are slope-field segments horizontal?",
+        "answer": "On the line y = 3. Substitution also shows that y(x) = 3 is a constant solution of this equation."
+      },
+      {
+        "id": "5d3ab06d-c557-56f1-adae-c1186ae361d7",
+        "question": "What two checks verify an initial-value solution?",
+        "answer": "Check its derivative against the differential equation on the claimed domain, and check the specified function value at the initial input."
+      },
+      {
+        "id": "b3558df3-1201-5e0a-9828-425aaa81b280",
+        "question": "Separate variables in y′ = x*y^2, for y nonzero.",
+        "answer": "dy/y^2 = x dx. Integration gives -1/y = x^2/2 + C. The constant solution y = 0 must also be checked because dividing by y^2 excluded it."
+      },
+      {
+        "id": "3e1bd0ae-d75c-5dbe-9e1a-5648a7e4639a",
+        "question": "Solve y′ = 4x, y(0) = 3.",
+        "answer": "y = 2x^2 + 3. Differentiation returns 4x, and substituting x = 0 returns 3."
+      },
+      {
+        "id": "f319296b-2c96-5b4d-a70e-83dfc307e37b",
+        "question": "Solve y′ = 2y with y(0) = 5.",
+        "answer": "y = 5e^(2x). The rate is twice the current y, and the initial value determines the multiplier 5."
+      },
+      {
+        "id": "6805f1d5-7a51-5fbf-bc77-5ad8b3530a89",
+        "question": "A model has P′ = 0.03P with time in days and P > 0. What does 0.03 mean?",
+        "answer": "The instantaneous proportional growth rate is 0.03 per day. Over a full day the exact multiplier is e^0.03, so the discrete one-day increase is not exactly 3%."
+      },
+      {
+        "id": "d8f0f972-52f8-5d33-9ade-ba4172aa9972",
+        "question": "A positive amount has half-life H under exponential decay. What is its signed constant k in P′ = kP?",
+        "answer": "k = -ln(2)/H. After H time units, e^(kH) = 1/2. The negative sign represents decay."
+      },
+      {
+        "id": "aa1043e4-5e76-5e20-a448-7af9158db8db",
+        "question": "What constant solution can be lost when solving y′ = x(y - 5) by dividing by y - 5?",
+        "answer": "y = 5. Its derivative is zero and x(5 - 5) is zero for every x, so it satisfies the original equation."
+      },
+      {
+        "id": "33e8fe92-0034-5e78-80c0-11734f5534eb",
+        "question": "If y^2 = x^2 + 9 and y(0) = -3, which branch fits?",
+        "answer": "y = -sqrt(x^2 + 9). The initial value selects the negative branch; the positive square root would give y(0) = 3."
+      },
+      {
+        "id": "daef4b65-0985-54c4-8219-4cb95d783e3e",
+        "question": "For y′ = x + y through (0,2), what tangent line approximates the solution near x = 0?",
+        "answer": "y = 2 + 2x. The slope at (0,2) is 2. Substituting this line into the equation shows it is not the exact solution for all nearby x."
+      },
+      {
+        "id": "873182e2-7c22-5096-b286-42cb784bf29b",
+        "question": "If y′ = xy, express y″ in terms of x and y.",
+        "answer": "By the product rule, y″ = y + x*y′ = y + x^2*y = (1 + x^2)y. The derivative of y is y′, not zero."
+      }
+    ],
+    "questions": [
+      {
+        "id": "b773f9d0-1e45-579d-879b-4ec7c68f6a0f",
+        "prompt": "In the slope field for y′ = x - y, what is the slope at (2,-1)?",
+        "options": [
+          "1",
+          "3",
+          "-3",
+          "-1"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Substitute the coordinates into the rate: 2 - (-1) = 3. The point specifies where to evaluate the slope, even without a complete solution curve."
+      },
+      {
+        "id": "b775e873-f951-501c-b4da-d79e7bf0659c",
+        "prompt": "Which describes the slope field for y′ = 2y?",
+        "options": [
+          "Slopes are equal along each vertical column and are zero on x = 0.",
+          "Every segment has slope 2.",
+          "Slopes are positive below the x-axis and negative above it.",
+          "Slopes are equal along each horizontal row and are zero on y = 0."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The rate depends only on y. At y = 0 it is zero; above the x-axis it is positive and below it it is negative."
+      },
+      {
+        "id": "daa2033d-788d-5249-ae95-5b658b1998aa",
+        "prompt": "Which function solves y′ = 2y with y(0) = 3?",
+        "options": [
+          "y = 3e^(2x)",
+          "y = 3e^x",
+          "y = 2e^(3x)",
+          "y = 3 + 2x"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Its derivative is 6e^(2x), which equals 2y, and its value at x = 0 is 3. Each condition must hold."
+      },
+      {
+        "id": "20ccba29-1031-5798-9002-99f2156e6203",
+        "prompt": "What is the solution of y′ = x(y + 1) with y(0) = 2?",
+        "options": [
+          "y = 2e^(x^2/2)",
+          "y = 3e^x - 1",
+          "y = 3e^(x^2/2) - 1",
+          "y = 3e^(x^2) - 1"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Separation gives ln|y + 1| = x^2/2 + C. The initial condition makes y + 1 = 3e^(x^2/2). Differentiating confirms y′ = x(y + 1)."
+      },
+      {
+        "id": "e31c7340-cbe6-5263-880d-c31f61ddf8bc",
+        "prompt": "A modeled amount satisfies M′ = -0.4M, with t in hours and M(0) = 50 grams. What is M(5)?",
+        "options": [
+          "50e^2 grams",
+          "30 grams",
+          "10e^(-2) grams",
+          "50e^(-2) grams"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "M(t) = 50e^(-0.4t), so M(5) = 50e^(-2). A proportional decay rate is not a fixed loss of 0.4 grams per hour."
+      },
+      {
+        "id": "988f3bcc-d2da-58c7-bdc9-b855bf5e9a55",
+        "prompt": "For P′ = kP, a positive amount has half-life 6 hours. What is k?",
+        "options": [
+          "ln(2)/6 per hour",
+          "-ln(2)/6 per hour",
+          "-6ln(2) per hour",
+          "-1/6 per hour"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The half-life condition is e^(6k) = 1/2. Taking logarithms gives 6k = -ln(2), so k = -ln(2)/6."
+      },
+      {
+        "id": "dc4fe8cd-248b-55ba-989d-b374670d7aed",
+        "prompt": "Which solution of y′ = 3x^2/y satisfies y(1) = 2, on the interval x > -1?",
+        "options": [
+          "y = -sqrt(2x^3 + 2)",
+          "y = sqrt(x^3 + 3)",
+          "y = sqrt(2x^3 + 2)",
+          "y = 2x^3 + 2"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Integrating y dy = 3x^2 dx gives y^2 = 2x^3 + C. At (1,2), C = 2. The positive branch fits y(1) = 2 and has y nonzero for x > -1."
+      },
+      {
+        "id": "f1c0ed21-d703-5bf6-be37-b41a055ba706",
+        "prompt": "Which constant solution is lost if y′ = x(y - 4) is divided by y - 4?",
+        "options": [
+          "y = 4",
+          "y = 0",
+          "y = x",
+          "y = -4"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "For y = 4, both y′ and x(y - 4) are zero. Division by y - 4 excludes exactly this constant solution."
+      },
+      {
+        "id": "5c2c1f20-2bb4-53ee-945d-db8966927d16",
+        "prompt": "A differentiable solution of y′ = y(2 - x) has y(3) = 4. How is it changing at x = 3?",
+        "options": [
+          "It is increasing, with slope 4.",
+          "It is decreasing, with slope -4.",
+          "It is constant, with slope 0.",
+          "It is decreasing, with slope -1."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "At (3,4), y′ = 4(2 - 3) = -4. The negative derivative describes the instantaneous decrease, not a negative function value."
+      },
+      {
+        "id": "7ec8346d-eb46-5339-ad0e-6481a3369b2d",
+        "prompt": "For y′ = x + y with y(0) = 1, which is the tangent line at x = 0?",
+        "options": [
+          "y = x",
+          "y = 1 + 2x",
+          "y = 1 + x",
+          "y = 1 - x"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The slope at (0,1) is 0 + 1 = 1. Point-slope form gives y - 1 = x. This is a local linear approximation."
+      },
+      {
+        "id": "d71b85d2-22e4-54ec-a986-32acce6b71c3",
+        "prompt": "A positive population model has P′ = kP, P(0) = 80, and P(2) = 320, with t in days. What is P(3)?",
+        "options": [
+          "640",
+          "400",
+          "480",
+          "1280"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The two-day factor is 4, so e^(2k) = 4 and k = ln(2) per day. The one-day factor is 2; P(3) = 80*2^3 = 640."
+      },
+      {
+        "id": "f04530d2-1fb7-5190-afb7-62095cf24a46",
+        "prompt": "For a solution of y′ = 2xy passing through (1,3), what is y″ at x = 1?",
+        "options": [
+          "6",
+          "12",
+          "9",
+          "18"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Differentiate using the product rule: y″ = 2y + 2x*y′. At (1,3), y′ = 6, so y″ = 6 + 12 = 18."
+      }
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-colonial-regions-exchange",
+  "courseID": "ap-us-history",
+  "summary": "Explore 1491–1754 with 12 flashcards, 12 original questions, regional comparisons, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Colonial worlds: trade, labor, and resistance",
+    "notes": "AP U.S. History: colonial worlds, 1491–1754\n\nStart here: North America contained diverse Indigenous societies before Europeans arrived. Communities developed different farming, hunting, trade, and political systems; they continued to negotiate, resist, and adapt during colonization.\n\nAfter 1492, the Columbian Exchange moved organisms across the Atlantic. Maize and potatoes reached the Eastern Hemisphere; horses and smallpox reached the Americas. Epidemics, warfare, and coercion caused devastating Native population losses, but Indigenous peoples did not disappear.\n\nCompare regions, not stereotypes: Chesapeake tobacco exports encouraged land expansion and coerced labor. New England combined family farming with fishing, shipping, and commerce. Middle colonies combined grain farming, ports, and greater religious diversity. Slavery and connections to slave-produced goods existed beyond plantation regions.\n\nLabor lens: indentures usually required a fixed term of service. Racial slavery became a hereditary legal status backed by colonial law. Both involved coercion; they were not interchangeable. Spanish demands for tribute and conversion and French fur-trade alliances produced different relationships with Native peoples, with considerable local variation.\n\nReasoning example (invented practice): a 1720 shipping list shows a Boston merchant supplying a Caribbean sugar plantation. This supports an economic connection to plantation slavery. It does not establish that Boston's farms resembled Caribbean plantations or reveal every merchant's views.\n\nTry a short response: Explain one economic difference between New England and the Chesapeake and one connection between them. Model: Chesapeake tobacco estates emphasized an export staple; New England shipping and fishing supported a more varied economy. Atlantic commerce nevertheless connected both to systems of coerced labor. Self-check: explain the contrast with a named activity, then identify a connection rather than claiming total separation.\n\nCommon mistakes: contact did not begin history; colonies were not identical; trade alliances did not erase Native agency; religious revival did not create universal toleration. Original focused practice, not a complete unit or official exam.\n\nReferences: https://www.nps.gov/articles/000/indigenous-life.htm; https://www.loc.gov/exhibits/religion/rel02.html",
+    "cards": [
+      {
+        "id": "bf5130f0-5983-525f-8e6f-c8be97b310ee",
+        "question": "Why should historians avoid describing one uniform Native society in 1491?",
+        "answer": "Indigenous peoples had varied languages, economies, and governments. Environments influenced choices, but trade and political decisions also shaped communities."
+      },
+      {
+        "id": "f3a065e8-3cc4-5b0d-a1d8-4950391c0eeb",
+        "question": "What moved in the Columbian Exchange?",
+        "answer": "Plants, animals, pathogens, and people crossed the Atlantic. Maize and potatoes spread from the Americas; horses and smallpox came to the Americas from the Eastern Hemisphere."
+      },
+      {
+        "id": "341827c4-40df-549e-9bd8-3f770f5e433b",
+        "question": "Why did European contact bring such severe Native population losses?",
+        "answer": "New infectious diseases combined with warfare, forced labor, and displacement. Effects differed by place and time; survivors rebuilt communities and continued resistance."
+      },
+      {
+        "id": "4ca4bdd2-3ba7-5ace-a8d2-e8911408be90",
+        "question": "What was the Middle Passage?",
+        "answer": "The forced Atlantic journey of enslaved Africans to the Americas. It involved severe violence and mortality and was part of a larger system of human trafficking and slavery."
+      },
+      {
+        "id": "d624012f-db03-5287-af2b-f9d4d4df437c",
+        "question": "How did tobacco shape the colonial Chesapeake?",
+        "answer": "Export demand encouraged plantation agriculture, expansion onto Native lands, and demand for labor, first heavily indentured and increasingly enslaved."
+      },
+      {
+        "id": "0bed993a-4624-55b8-a921-b549e6b501d2",
+        "question": "How did New England differ economically from the Chesapeake?",
+        "answer": "New England relied more on smaller farms, fishing, shipping, and commerce. It also participated in slavery and Atlantic plantation trade."
+      },
+      {
+        "id": "c27e6065-2f83-59b7-9e62-14820f398254",
+        "question": "What economic and cultural traits marked the Middle colonies?",
+        "answer": "Grain farming and port commerce were important. Settlers came from varied European backgrounds and religious traditions, although tolerance had limits."
+      },
+      {
+        "id": "19131b51-b270-561b-8bf2-90b4393515a7",
+        "question": "How did indentured service differ from hereditary racial slavery?",
+        "answer": "Indentures usually ended after a stated term. Enslavement became lifelong and inherited through the mother under colonial laws; neither system guaranteed humane treatment."
+      },
+      {
+        "id": "0b6b6bcb-0b27-5bc9-af2c-d2b7e9f57eae",
+        "question": "Why did French fur trading require Native diplomacy?",
+        "answer": "Traders depended on Native knowledge, suppliers, and alliances. Native nations pursued their own interests rather than simply accepting European commands."
+      },
+      {
+        "id": "a3681d77-4c6a-593c-83aa-c16e08297223",
+        "question": "What did the Pueblo Revolt of 1680 demonstrate?",
+        "answer": "Pueblo communities could organize resistance to Spanish religious suppression and exploitation. They expelled Spanish authorities from New Mexico for more than a decade."
+      },
+      {
+        "id": "d84c12ee-6c39-5a77-9e60-7036a3200b18",
+        "question": "What was the purpose of English Navigation Acts?",
+        "answer": "To direct imperial trade through English ships and markets and strengthen the empire economically. Enforcement varied, and colonists sometimes evaded restrictions."
+      },
+      {
+        "id": "004d5162-49c9-5c4b-8c69-e2b23bd21d7f",
+        "question": "What changed during the First Great Awakening?",
+        "answer": "Revivals in the 1730s–1740s stressed personal conversion and challenged some established ministers. They divided congregations as well as connecting audiences across colonies."
+      }
+    ],
+    "questions": [
+      {
+        "id": "80e4574b-f96c-5ad0-a22c-f9dae22315d7",
+        "prompt": "A historian finds different crop systems and political structures among Native communities before 1492. What is the strongest conclusion?",
+        "options": [
+          "These differences mainly arose after European settlement.",
+          "Native societies adapted in diverse ways to environments and social choices.",
+          "A common language made their political institutions similar.",
+          "Communities developed in isolation from regional trade networks."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Different systems support diversity, not political uniformity or isolation. Native communities had long histories of agriculture, trade, and government."
+      },
+      {
+        "id": "4b86e507-a752-5fc3-9090-6765d9b20ff0",
+        "prompt": "Which movement is a clear example of the Columbian Exchange?",
+        "options": [
+          "European maize cultivation introduced the crop to the Americas.",
+          "American horses became a new resource for Europe after 1492.",
+          "Smallpox spread to Europe for the first time from the Americas.",
+          "American maize became a crop in the Eastern Hemisphere."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Maize moved from the Americas to the Eastern Hemisphere. Horses and smallpox moved in the opposite direction; the other options reverse those transfers."
+      },
+      {
+        "id": "acec8799-dce5-598b-8c5b-5000688dbdb1",
+        "prompt": "Why is epidemic disease essential to explaining early European colonization?",
+        "options": [
+          "Population losses weakened many Native communities facing colonial pressure.",
+          "Disease mattered only after permanent European settlements formed.",
+          "European technology alone accounts for the changing balance of power.",
+          "Population loss made Native resistance a negligible part of colonization."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Devastating losses affected power relations. Disease was not the sole cause of colonization, and Native survival, diplomacy, and resistance continued."
+      },
+      {
+        "id": "31211cca-1430-5def-8ae2-fda70ceb0dc8",
+        "prompt": "An invented practice map traces captive Africans from West African ports to Caribbean plantations. Which process does it represent?",
+        "options": [
+          "The export of enslaved people from the Caribbean to Europe",
+          "The movement of indentured Europeans to Chesapeake plantations",
+          "The Middle Passage within the Atlantic slave trade",
+          "The return of colonial raw materials to European manufacturing ports"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The Atlantic passage of enslaved Africans was forced migration. It should not be treated as ordinary voluntary immigration or confused with crop exchange."
+      },
+      {
+        "id": "6704f8bc-c70a-5e78-bfc1-8ba9a581af59",
+        "prompt": "Which factor most directly encouraged large tobacco plantations in the Chesapeake?",
+        "options": [
+          "The growth of grain exports through Philadelphia",
+          "A short growing season favoring diversified family farms",
+          "Commercial demand for North Atlantic fish",
+          "European demand for a profitable export crop"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Export demand rewarded tobacco production and increased pressure for land and labor. This regional emphasis differed from New England commerce and northern fur networks."
+      },
+      {
+        "id": "3fdd31fa-0ad0-5341-9566-a43f708b05fa",
+        "prompt": "An invented 1720 Boston account lists fish shipments to Caribbean sugar estates. What does it best show?",
+        "options": [
+          "Plantation agriculture was Boston’s main local economic activity.",
+          "Northern merchants could profit from plantation economies.",
+          "Supplying plantations meant northern merchants mainly used free labor’s products.",
+          "Northern commerce operated independently of southern and Caribbean markets."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Supplying plantations connected northern commerce to coerced labor. A shipping account alone does not establish plantation ownership or the structure of all local farms."
+      },
+      {
+        "id": "30b9c155-b36e-5538-9e1f-4739e7b2dc61",
+        "prompt": "Which profile best fits the colonial Middle colonies?",
+        "options": [
+          "Tobacco exports, dispersed estates, and an Anglican establishment",
+          "Family farms, maritime commerce, and Puritan settlement traditions",
+          "Grain farms, commercial ports, and varied religious communities",
+          "Rice estates, enslaved labor, and close Caribbean commercial ties"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The combination of grain exports, cities such as Philadelphia, and religious diversity distinguishes the Middle colonies. These are broad patterns with local exceptions."
+      },
+      {
+        "id": "c2c125a1-e45d-5bd3-acf9-ea709654b83f",
+        "prompt": "A colonial law makes a child’s enslaved status follow the mother. What development does this most directly support?",
+        "options": [
+          "The legal entrenchment of hereditary slavery",
+          "The growth of time-limited indentured contracts",
+          "An expansion of legal routes for enslaved children to become free",
+          "The gradual replacement of inherited status with wage contracts"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Inherited status made enslavement reproduce across generations. That differs from a term of indenture and strengthened owners’ claims over enslaved families."
+      },
+      {
+        "id": "08ad5bb5-ae3b-5c57-85a6-81a13d5a3119",
+        "prompt": "Why would a French fur trader seek an alliance with a Native nation?",
+        "options": [
+          "Trade depended on Native suppliers, knowledge, and political cooperation.",
+          "Native nations could obtain imported goods only through direct French rule.",
+          "Fur trading favored replacing Native communities with plantation workers.",
+          "European traders could avoid Native rivalries by ignoring local alliances."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Trade relationships required negotiation. An alliance can reflect Native strategy and agency as well as European commercial ambitions."
+      },
+      {
+        "id": "415f23cc-40fd-55b5-b667-4ffc475e5a01",
+        "prompt": "What best explains the Pueblo Revolt of 1680?",
+        "options": [
+          "A dispute over English settlers’ expansion in the Chesapeake",
+          "Resistance to the taxation of colonial newspapers by Parliament",
+          "Resistance to Spanish religious suppression and colonial exploitation",
+          "Competition between French and English traders in the Great Lakes"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Pueblo resistance challenged Spanish rule and imposed religious practices. The other choices confuse regions, actors, or the chronology of later British disputes."
+      },
+      {
+        "id": "3e30b788-f7aa-5420-ba74-27d5a5c11185",
+        "prompt": "An English rule requires certain colonial exports to pass through English ports. What is its central economic purpose?",
+        "options": [
+          "Protect colonial access to the lowest-cost foreign shipping",
+          "Direct colonial trade toward the interests of the empire",
+          "Increase the independence of colonial assemblies over commerce",
+          "Encourage colonies to replace overseas trade with local production"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Such restrictions reflect mercantilist efforts to channel commerce. Their purpose was imperial advantage, even when enforcement was inconsistent."
+      },
+      {
+        "id": "f57028d4-094b-51d2-99f4-547a0ddfa4fd",
+        "prompt": "An invented 1740 sermon urges personal conversion and criticizes spiritually complacent ministers. Which context best fits?",
+        "options": [
+          "The Enlightenment’s emphasis on rational inquiry into natural laws",
+          "The Puritan migration seeking to establish model communities in the 1630s",
+          "The later Second Great Awakening’s antebellum revival campaigns",
+          "The First Great Awakening"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Personal conversion and challenges to clerical authority fit the 1730s–1740s revivals. Rational inquiry is a different emphasis; the other revivals and migrations have different dates."
+      }
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-depression-new-deal",
+  "courseID": "ap-us-history",
+  "summary": "Study the 1920s–1941 with 12 flashcards, 12 original questions, policy comparisons, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Crisis to New Deal: what changed?",
+    "notes": "AP U.S. History: the Great Depression and New Deal, 1920s–1941\n\nTimeline: 1929 stock crash; 1932 Reconstruction Finance Corporation; 1933 FDR takes office and bank holiday; 1934 federal deposit insurance begins; 1935 Social Security Act and Wagner Act; 1937 renewed recession; 1941 U.S. entry into World War II.\n\nCauses: speculation and debt increased vulnerability. The crash damaged wealth and confidence; bank failures and shrinking credit deepened falling demand. Farmers had already struggled in the 1920s. Historians debate the weight of causes.\n\nCompare responses: Hoover favored voluntary and local action but also backed federal loans through the RFC. Roosevelt expanded federal responsibilities through relief, recovery efforts, and structural reform. Public jobs supplied income; deposit insurance protected covered bank deposits; Social Security created old-age insurance and other assistance; the Wagner Act protected organizing and bargaining for covered workers.\n\nLimits matter: benefits and access were unequal. Original old-age insurance coverage excluded agricultural and domestic work, disproportionately affecting Black workers. Discrimination also persisted in program administration. The 1937–1938 downturn showed recovery was fragile; wartime production and mobilization later sharply reduced unemployment.\n\nReasoning example (invented practice): a 1936 worker welcomes a public construction job, while a domestic worker lacks old-age insurance coverage. These cases support an expanded but uneven safety net; they do not measure every family’s experience.\n\nShort response: Explain one lasting change in federal economic responsibility and one limit of the New Deal. Model: deposit insurance expanded federal protection for eligible savings; excluded occupations limited original old-age insurance coverage. Self-check: name a policy, explain its mechanism, and specify a limit. A deposit is not a stock investment.\n\nCommon mistakes: the crash alone is not a complete explanation; Hoover did not do literally nothing; all New Deal programs did not serve the same purpose; the New Deal did not immediately end unemployment. Original focused practice, not an official exam or complete unit.\n\nReferences: https://www.federalreservehistory.org/essays/great-depression; https://www.archives.gov/milestone-documents/national-labor-relations-act",
+    "cards": [
+      {
+        "id": "a3450b92-102c-5f60-ad55-715df9cbfba5",
+        "question": "Why is the 1929 crash not a complete explanation of the Depression?",
+        "answer": "The downturn also involved bank failures, contracting credit and spending, and other domestic and international weaknesses. The crash was one part of an extended crisis."
+      },
+      {
+        "id": "408d81b6-135d-504b-b357-a7ed42e0dc7b",
+        "question": "How could bank failures deepen unemployment?",
+        "answer": "Failures destroyed access to savings and disrupted lending. Businesses facing fewer loans and customers could cut production and jobs, further reducing spending."
+      },
+      {
+        "id": "4e0bfdce-dcd2-50c0-b62a-f01875da3ab8",
+        "question": "What was the Reconstruction Finance Corporation?",
+        "answer": "Created under Hoover in 1932, the RFC made loans to banks and other institutions. It shows federal intervention before Roosevelt, though it did not end the Depression."
+      },
+      {
+        "id": "2a618187-3d31-5d0b-b9bf-7a098dc96902",
+        "question": "What did the 1933 bank holiday try to accomplish?",
+        "answer": "A temporary nationwide bank closure allowed emergency measures and review before reopening. Restoring confidence was central; it was not permanent nationalization of every bank."
+      },
+      {
+        "id": "276fdf67-ab23-5880-ab43-c57e5a820a11",
+        "question": "What did federal deposit insurance protect?",
+        "answer": "Eligible deposits at participating banks up to a limit. Created in 1933 and operating from 1934, it reduced fear of losing insured savings when a bank failed."
+      },
+      {
+        "id": "74b9b507-6c30-5bb2-8634-6969c0024153",
+        "question": "How do relief, recovery, and reform differ?",
+        "answer": "Relief addresses immediate hardship; recovery seeks renewed economic activity; reform changes institutions to reduce future problems. Some programs served more than one purpose."
+      },
+      {
+        "id": "7ac4d118-2aa1-5135-b189-ae8ba3f3e86a",
+        "question": "How did public work programs address the Depression?",
+        "answer": "Programs such as the WPA paid people to perform public projects, supplying employment and income while building infrastructure or supporting cultural work."
+      },
+      {
+        "id": "b5530242-13c3-5003-844d-0d1a9ba5f2a3",
+        "question": "What did the 1935 Social Security Act establish?",
+        "answer": "It created federal old-age insurance and supported unemployment insurance and assistance programs. Its original coverage was limited; it was not universal health insurance."
+      },
+      {
+        "id": "0d10506c-2a9c-5d48-b025-f76b3a761652",
+        "question": "What was a major limit of original old-age insurance coverage?",
+        "answer": "Agricultural and domestic workers were excluded. This disproportionately affected Black workers; it does not mean all Black Americans were excluded from every New Deal benefit."
+      },
+      {
+        "id": "f48dfba8-8c9b-57cc-bc92-fe54a6e06402",
+        "question": "What did the Wagner Act protect?",
+        "answer": "It protected organizing and collective bargaining for covered private-sector workers and established the NLRB. Important categories of workers were excluded."
+      },
+      {
+        "id": "1e522df3-48d1-53ac-b308-a8f5f3f7de0a",
+        "question": "Why did the Dust Bowl occur?",
+        "answer": "Severe drought combined with farming and grazing practices that left soil exposed to wind erosion. Environmental damage intensified rural hardship and migration."
+      },
+      {
+        "id": "4ffb7a2e-327f-55ce-bfda-b7c881189bb9",
+        "question": "What does the recession of 1937–1938 show about New Deal recovery?",
+        "answer": "Recovery remained incomplete and reversible. Later wartime production and mobilization sharply reduced unemployment, so immediate full recovery in 1933 is an inaccurate claim."
+      }
+    ],
+    "questions": [
+      {
+        "id": "816eedca-84c9-56d9-9cdc-0cf3f589c62c",
+        "prompt": "Which explanation best accounts for the Depression’s depth and duration?",
+        "options": [
+          "Stock-market losses explain the entire crisis without banking effects.",
+          "Federal relief spending in 1933 initiated the earlier banking collapses.",
+          "The industrial crash had little connection to credit or consumer spending.",
+          "Multiple financial and economic problems reinforced one another."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The crash mattered, but bank distress, credit contraction, and falling demand also prolonged the downturn. A single event cannot explain every stage or region."
+      },
+      {
+        "id": "9abec992-43f9-592a-bf75-72b0901e6376",
+        "prompt": "An invented 1931 town loses its bank; firms cannot obtain loans and lay off workers. What mechanism does this illustrate?",
+        "options": [
+          "Bank closures shifted funds smoothly into new local business investment.",
+          "Bank distress could reduce production and household demand.",
+          "Restricted lending was offset automatically by higher consumer spending.",
+          "Business employment was determined independently of credit availability."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Limited credit can reduce business activity, while job losses reduce purchases. The scenario illustrates a reinforcing process, not a numerical estimate of national effects."
+      },
+      {
+        "id": "cb346e45-2ae8-5b8d-ab54-f59541e0417f",
+        "prompt": "Which evidence challenges the statement that Hoover rejected every federal response to the Depression?",
+        "options": [
+          "Creation of the Reconstruction Finance Corporation in 1932",
+          "Passage of the Social Security Act in 1935",
+          "Creation of the WPA during Roosevelt’s administration",
+          "Implementation of federal deposit insurance in 1934"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The RFC made federal loans under Hoover. The other measures are later New Deal actions and cannot establish what Hoover’s administration did."
+      },
+      {
+        "id": "1bfd5f5f-8e32-56fa-93c1-678fa2999446",
+        "prompt": "What was the immediate purpose of Roosevelt’s national bank holiday in March 1933?",
+        "options": [
+          "Insure stockholders against further losses on corporate shares",
+          "Replace privately owned banks with permanent federal ownership",
+          "Stabilize the banking system through temporary closure and emergency action",
+          "Fund construction jobs through a national public works agency"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The holiday paused banking operations during a panic so emergency measures could proceed. Its purpose differed from pensions, labor policy, or permanent abolition of banking."
+      },
+      {
+        "id": "7c315cd1-488e-5ea8-b698-02622d67f2d9",
+        "prompt": "Which loss was federal deposit insurance designed to address when it began in 1934?",
+        "options": [
+          "A decline in the price of shares held in a brokerage account",
+          "Loss of an eligible insured bank deposit after bank failure",
+          "A decline in the market value of a depositor’s farm",
+          "Lost wages when a private employer reduced its workforce"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Deposit insurance protects covered deposits within its terms. It is not a guarantee of stock returns, land prices, or wages."
+      },
+      {
+        "id": "a0c0d63f-83a2-5121-a089-4d904a38aa4f",
+        "prompt": "Which pairing best matches a New Deal policy to its purpose?",
+        "options": [
+          "Deposit insurance: direct job creation for construction workers",
+          "Social Security: regulation of securities trading",
+          "Collective bargaining protection: setting farm production limits",
+          "Public employment: immediate income through useful work"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Work programs could relieve hardship by paying wages for projects. Policies differed in mechanism and could contribute to more than one of relief, recovery, and reform."
+      },
+      {
+        "id": "26c88e61-794f-52f6-9f3f-04577e1b1cda",
+        "prompt": "An invented 1936 photograph shows workers building a school under a federal jobs program. What can it most directly support?",
+        "options": [
+          "Federal projects had become the main employer of all construction workers.",
+          "Public employment permanently replaced privately financed construction.",
+          "The federal government funded employment on public projects.",
+          "The jobs program by itself had restored nationwide full employment."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "A worksite documents a particular public employment effort. National employment outcomes require broader evidence, not a single photograph."
+      },
+      {
+        "id": "2f10c96b-5d3d-5ce6-8739-4a804615a5d3",
+        "prompt": "Which statement best describes the original Social Security Act’s approach?",
+        "options": [
+          "It established old-age insurance and other support with limited coverage.",
+          "It concentrated solely on relief jobs lasting until the crisis ended.",
+          "It provided universal medical insurance through participating employers.",
+          "It immediately covered farm and domestic work on the same terms as factory work."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The act combined different programs and eligibility rules. It did not create universal health insurance or cover every worker in its old-age insurance system."
+      },
+      {
+        "id": "79b1ff75-9466-58fb-98f4-4cb96026639c",
+        "prompt": "Why are agricultural and domestic workers important when evaluating the original old-age insurance program?",
+        "options": [
+          "Exclusions operated as an explicit ban on every Black worker.",
+          "Excluded occupations were eligible on the same terms as industrial employment.",
+          "Their exclusion shows that an expanded safety net could still leave major gaps.",
+          "An occupational exclusion demonstrates that no part of the program aided workers."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Occupational exclusions disproportionately affected Black workers, but a limit in one insurance program is not the same as exclusion from every federal program."
+      },
+      {
+        "id": "c7721952-571b-5eaf-928a-51c5cf0df0ef",
+        "prompt": "Which development best fits the Wagner Act of 1935?",
+        "options": [
+          "Federal protection of union organizing and collective bargaining for covered workers",
+          "Federal insurance against losses in industrial share prices",
+          "Federal payments to reduce agricultural production",
+          "Federal work relief through employment on public construction projects"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The act and NLRB changed labor relations. Coverage had exclusions, and organizing rights did not themselves end every form of workplace inequality."
+      },
+      {
+        "id": "9cb58807-4e1c-5b59-a828-1c4f77964b60",
+        "prompt": "What best explains why drought became such a destructive Dust Bowl crisis?",
+        "options": [
+          "The replacement of plowed fields with deep-rooted native grasses",
+          "A monetary contraction that directly reduced regional rainfall",
+          "Excess rainfall washing away intact prairie vegetation",
+          "Land-use practices had exposed soil to severe wind erosion."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Drought interacted with human changes to vegetation and soil. A financial crisis can worsen hardship without directly causing rainfall patterns."
+      },
+      {
+        "id": "c1427db9-5a0e-5b78-aa7b-e7ce7c694547",
+        "prompt": "Why does the downturn of 1937–1938 matter when assessing the New Deal?",
+        "options": [
+          "It shows that permanent bank-insurance protections caused full recovery in 1933.",
+          "It challenges a claim that the New Deal quickly achieved lasting full recovery.",
+          "It demonstrates that all structural reforms had already been repealed.",
+          "It places the wartime expansion of production before the relief programs."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Renewed contraction shows that recovery was incomplete and fragile. It does not prove every reform failed; later wartime expansion must be placed after the 1930s programs."
+      }
+    ]
+  }
+}

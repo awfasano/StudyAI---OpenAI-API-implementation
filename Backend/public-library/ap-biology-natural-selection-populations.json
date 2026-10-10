@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-natural-selection-populations",
+  "courseID": "ap-biology",
+  "summary": "Explain changing populations with 12 cards and 12 original questions on selection, drift, gene flow, and Hardy-Weinberg reasoning. Includes worked allele counts and a short evidence-based self-check. Selected Unit 7 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Evolution detectives: selection and population genetics",
+    "notes": "AP Biology: natural selection and population genetics\n\nNatural selection requires heritable variation and differences in reproductive contribution. Individuals survive and reproduce; allele frequencies change across generations in populations. Fitness depends on the environment and includes reproduction, not just size, strength, or lifespan. Mutations do not arise because an organism needs a particular solution.\n\nGenetic drift changes allele frequencies through chance sampling and is especially influential in small populations. A bottleneck sharply reduces population size; a founder event starts a population from a small sample. Neither guarantees adaptation. Gene flow moves alleles between populations when migrants or their gametes contribute to reproduction. Selection, drift, and gene flow can act together.\n\nWorked allele count (invented): Among 80 diploid organisms, 20 are AA, 40 Aa, and 20 aa. There are 160 allele copies. A copies = 2(20)+40 = 80, so p = 0.50 and q = 0.50. Counting alleles does not require Hardy-Weinberg equilibrium.\n\nFor a two-allele locus in Hardy-Weinberg equilibrium, expected genotype frequencies are p^2, 2pq, and q^2, with p+q = 1. The model assumes random mating, a very large population, and no selection, migration, or mutation at the locus. If a recessive phenotype reliably identifies aa and has frequency 0.09 under these assumptions, q = 0.30, p = 0.70, and the expected heterozygote fraction is 0.42. Without equilibrium, the square-root shortcut is not justified merely by seeing a recessive phenotype.\n\nMini written response (invented): Equal-sized groups of two heritable beetle color types start in matched enclosures. With predators, dark beetles average 6 surviving offspring per parent and pale beetles 2. Without predators, both average 5. Explain a selection hypothesis and identify useful additional evidence.\n\nSelf-check: In the predator treatment, dark parents contribute three times as many surviving offspring. Predation may favor the dark phenotype, changing associated allele frequencies across generations. Randomly assign treatments, replicate enclosures, measure attacks and survival, and track allele frequencies in descendants. The means alone do not establish uncertainty, direct camouflage mechanisms, or the long-term outcome.\n\nCommon traps: Dominance is not fitness. q is an allele frequency; q^2 is a genotype frequency under equilibrium. Use 2N allele copies for diploid individuals. A frequency change alone does not identify its cause. Nonrandom mating can change genotype proportions without necessarily changing allele frequencies by itself.\n\nContext: selected AP Biology topics 7.1-7.2, 7.4-7.5, and 7.11. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice and invented datasets; not official exam questions, an official rubric, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "What two ingredients make natural selection possible?",
+        "answer": "Heritable variation and differences in reproductive contribution associated with that variation in a given environment.",
+        "id": "a7ea33db-3608-52dd-84e5-e8945a042997"
+      },
+      {
+        "question": "Does evolutionary fitness mean physical strength?",
+        "answer": "No. It concerns contribution to future generations relative to others. Survival helps only insofar as it supports that contribution.",
+        "id": "41fc72c2-bcb1-5a95-8cea-c44b85d59de2"
+      },
+      {
+        "question": "Why is \"the population evolved\" more precise than \"the individual evolved\" here?",
+        "answer": "Population evolution involves allele-frequency change across generations. An individual can develop or acclimate without such a change.",
+        "id": "45de4584-14df-56f1-8371-82c9860bbed9"
+      },
+      {
+        "question": "Does an environmental challenge direct the exact mutation an organism needs?",
+        "answer": "No. Mutations arise without anticipating what will improve fitness. The environment can then favor some inherited variants.",
+        "id": "db4548f1-5732-5b3a-9214-6c29f1f410ff"
+      },
+      {
+        "question": "How does genetic drift differ from natural selection?",
+        "answer": "Drift is chance sampling of alleles; selection involves reproductive differences associated with heritable traits. Drift is especially strong in small populations.",
+        "id": "bc60fd2a-4d54-5ab4-8f9e-82c1856898ec"
+      },
+      {
+        "question": "Compare a bottleneck with a founder event.",
+        "answer": "A bottleneck sharply reduces an existing population. A founder event starts a new population from a small sample. Both can alter allele frequencies by chance.",
+        "id": "c24864cb-be7b-55c6-a9f6-aa02ab2db20b"
+      },
+      {
+        "question": "When does migration produce gene flow?",
+        "answer": "When migrants or their gametes contribute alleles to the receiving population's reproduction. Movement without reproduction need not transfer alleles.",
+        "id": "03dcf02e-9212-5e7e-ab4d-d516007f471c"
+      },
+      {
+        "question": "How do you find the frequency of A from diploid genotype counts?",
+        "answer": "p = (2*nAA + nAa)/(2*N), where N is the number of individuals. Direct allele counting does not require equilibrium.",
+        "id": "31ae38f1-aa7c-59e2-82ad-0e8b715d74d2"
+      },
+      {
+        "question": "What assumptions define the Hardy-Weinberg null model?",
+        "answer": "Random mating, a very large population, and no selection, migration, or mutation at the locus. Use it as an idealized comparison, not an automatic fact.",
+        "id": "3ef2af0a-6b85-519a-a584-409b0411813b"
+      },
+      {
+        "question": "Under Hardy-Weinberg equilibrium, aa has frequency 0.16. What are q and p?",
+        "answer": "q = sqrt(0.16) = 0.40; p = 1-q = 0.60. The allele frequency is not the recessive-genotype frequency.",
+        "id": "2f974398-d9d5-54a6-9334-bfe95f558897"
+      },
+      {
+        "question": "If p = 0.60 and q = 0.40 at equilibrium, what fraction is heterozygous?",
+        "answer": "2pq = 2(0.60)(0.40) = 0.48. The factor 2 accounts for the two parental allele combinations.",
+        "id": "ef99f51a-1274-5c94-a782-33de90a0c7fc"
+      },
+      {
+        "question": "Can nonrandom mating change genotype frequencies without changing allele frequencies?",
+        "answer": "Yes. For example, inbreeding can increase homozygosity without by itself changing p and q; other forces may also act in real populations.",
+        "id": "b3e75f1d-9b8e-5e82-abf7-3c1f37664054"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "In an invented population, a heritable shell trait gives snails more surviving offspring under local predation. Which change best describes natural selection across generations?",
+        "options": [
+          "Each snail intentionally changes its shell genes.",
+          "Alleles associated with the favored trait can become more frequent.",
+          "All new mutations must produce that trait.",
+          "Every allele reaches equal frequency."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Heritable differences in reproductive contribution can change allele frequencies. Selection does not require intent or mutations directed by need.",
+        "id": "4c007fdd-c3ff-5f79-b345-1e416faa841f"
+      },
+      {
+        "prompt": "Two inherited types average 4 and 1 surviving offspring per parent in the same environment. Set the first type's relative fitness to 1. What is the second type's relative fitness?",
+        "options": [
+          "4",
+          "1",
+          "0",
+          "0.25"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Relative fitness is scaled to the reference: 1/4 = 0.25. This measure concerns surviving offspring, not simply adult survival.",
+        "id": "8876d712-8763-5914-85ab-63c00bed9896"
+      },
+      {
+        "prompt": "A storm leaves 12 random survivors from a population of 900, regardless of genotype. A rare allele is absent among them. Which mechanism most directly explains its loss?",
+        "options": [
+          "Genetic drift during a bottleneck",
+          "Directional mutation",
+          "Gene flow into the population",
+          "Selection for the absent allele"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The survivors form a small chance sample. A rare allele can disappear without being harmful or selectively disfavored.",
+        "id": "c595c5c2-4153-5735-972f-a615d3cf9a84"
+      },
+      {
+        "prompt": "Five birds establish a distant island population. Their allele frequencies differ from the mainland sample they came from. What is the best explanation if colonists were a random sample?",
+        "options": [
+          "All island mutations were adaptive.",
+          "The mainland stopped evolving.",
+          "A founder effect",
+          "Random mating alone created new alleles."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "A small founding sample may not represent the source population's allele frequencies. This form of drift does not require selection.",
+        "id": "20c90f38-04b5-5091-bf0a-689dd487998c"
+      },
+      {
+        "prompt": "Pollen from one plant population fertilizes plants in another, adding alleles to the offspring. What process is directly demonstrated?",
+        "options": [
+          "Mutation creating new alleles",
+          "A bottleneck caused by mortality",
+          "Genetic drift through chance sampling",
+          "Gene flow"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Reproductive transfer of alleles between populations is gene flow. Physical movement is coupled here with fertilization.",
+        "id": "07bd3660-715f-50be-bc00-b5126528f5f7"
+      },
+      {
+        "prompt": "An invented diploid sample contains 18 AA, 24 Aa, and 8 aa individuals. What is the frequency of A?",
+        "options": [
+          "0.36",
+          "0.60",
+          "0.48",
+          "0.72"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "There are 2(18)+24 = 60 A copies among 2(50) = 100 allele copies, giving 0.60. No equilibrium assumption is needed.",
+        "id": "3063bc22-644c-5f72-867e-ee70685401f3"
+      },
+      {
+        "prompt": "At a two-allele locus in Hardy-Weinberg equilibrium, 9% of individuals are aa. What is the frequency of a?",
+        "options": [
+          "0.09",
+          "0.81",
+          "0.30",
+          "0.70"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "q^2 = 0.09, so q = 0.30. Taking q as 0.09 confuses allele and genotype frequencies.",
+        "id": "260eab9e-07ae-5d96-8d3f-713966c8e279"
+      },
+      {
+        "prompt": "At Hardy-Weinberg equilibrium, p = 0.80 and q = 0.20. What fraction of individuals is expected to be heterozygous?",
+        "options": [
+          "0.32",
+          "0.16",
+          "0.64",
+          "0.04"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "2pq = 2(0.80)(0.20) = 0.32. The other squared values describe homozygotes or omit part of the heterozygote probability.",
+        "id": "359f99ca-67ae-5a7c-89ee-d610aee5e4a3"
+      },
+      {
+        "prompt": "Which observation directly violates a Hardy-Weinberg model assumption at the studied locus?",
+        "options": [
+          "The locus has two alleles.",
+          "One genotype consistently leaves more offspring than the others.",
+          "Some individuals are heterozygous.",
+          "Allele frequencies sum to one."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Consistent genotype-associated reproductive differences indicate selection, violating the no-selection assumption. Two alleles and heterozygotes are compatible with the model.",
+        "id": "8c92cc73-f4fe-52eb-8ed9-6c7aef277dc4"
+      },
+      {
+        "prompt": "A population has more homozygotes than expected from its allele frequencies. Which statement is justified?",
+        "options": [
+          "A new allele must have arisen.",
+          "Natural selection is the only possible cause.",
+          "Nonrandom mating is one possible cause; genotype proportions alone do not identify the cause.",
+          "The allele frequencies must sum to more than one."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Inbreeding or other nonrandom mating can alter genotype proportions without necessarily changing allele frequencies. Other explanations are possible; the observation alone is not diagnostic.",
+        "id": "1da9666b-8140-50ba-a3ba-10ee556139e8"
+      },
+      {
+        "prompt": "In an invented study, plants producing intermediate-sized seeds leave more surviving offspring than plants producing either extreme, and seed size is heritable. Which pattern is described?",
+        "options": [
+          "Stabilizing selection favoring intermediate phenotypes",
+          "Directional selection toward the largest seeds",
+          "Disruptive selection favoring both extremes",
+          "No selection because intermediates exist"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Higher reproductive contribution of intermediate phenotypes relative to both extremes fits stabilizing selection. Directional selection favors one extreme.",
+        "id": "49055d2f-3120-5d21-b85b-8dd2a851500c"
+      },
+      {
+        "prompt": "An allele changes frequency in one small population. What additional approach best helps distinguish selection from chance drift?",
+        "options": [
+          "Assume every increase means the allele is beneficial.",
+          "Inspect only the dominant phenotype once.",
+          "Ignore starting frequencies and count only final population size.",
+          "Compare many replicate populations and measure genotype-specific reproductive success."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Replication shows how repeatable changes are, while reproductive-success measurements test a selection mechanism. One frequency change alone cannot isolate the cause.",
+        "id": "4dd984ec-3bec-5149-a9bd-49263120176a"
+      }
+    ]
+  }
+}

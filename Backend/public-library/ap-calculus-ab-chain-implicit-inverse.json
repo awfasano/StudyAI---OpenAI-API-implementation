@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-chain-implicit-inverse",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Unit 3 practice: 12 cards and 12 questions on the chain rule, implicit differentiation, inverse functions, and second derivatives. Includes a tangent-line written exercise.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Chain reaction: hidden and inverse derivatives",
+    "notes": "AP Calculus AB • Focused Unit 3 practice\n\nFOLLOW EVERY LAYER\nFor differentiable functions, d/dx[f(g(x))] = f′(g(x))*g′(x). Differentiate the outside while keeping the inside, then multiply by the inside derivative. For y = (2x^2 + 1)^3, y′ = 3(2x^2 + 1)^2*(4x) = 12x(2x^2 + 1)^2. Products can require both the product rule and chain rule.\n\nExponential, logarithmic, and trigonometric functions also have layers. The derivatives of e^u and ln(u) are e^u*u′ and u′/u, with u > 0 for ln(u). The derivative of sin(u) is cos(u)*u′. Trigonometric inputs are in radians throughout this pack.\n\nLET y DEPEND ON x\nOn a differentiable branch of an implicit curve, d/dx[y^2] = 2y*y′. For xy, the product rule gives y + x*y′. Differentiate before substituting a point, collect all y′ terms, and solve when their coefficient is nonzero.\n\nWORKED EXAMPLE: FIND THE POINT AND SLOPE\nFor x^2 + xy + y^2 = 3 at (1,1), differentiation gives 2x + y + x*y′ + 2y*y′ = 0. Thus y′ = -(2x + y)/(x + 2y), where x + 2y is nonzero. At (1,1), the slope is -1 and the tangent line is y - 1 = -(x - 1). Check that the point satisfies the original equation. An undefined slope formula alone does not establish a vertical tangent; examine the curve and the relevant derivatives.\n\nREVERSE THE INPUT AND OUTPUT\nIf f has a differentiable inverse near b = f(a) and f′(a) is nonzero, (f^(-1))′(b) = 1/f′(a). First find the original input a whose output is b. The notation f^(-1) means inverse function, not 1/f. For f(2) = 7 and f′(2) = 5, the inverse has slope 1/5 at input 7. For an inverse inside another composition, apply the chain rule too.\n\nINVERSE TRIG AND ANOTHER DERIVATIVE\nThe derivatives of arctan(u) and arcsin(u) are u′/(1 + u^2) and u′/sqrt(1 - u^2). The latter formula requires |u| < 1. For arccos(u), attach a minus sign to the arcsin derivative formula. A second derivative means differentiate y′ again, using every product and chain factor. For y = e^(2x), y′ = 2e^(2x) and y″ = 4e^(2x).\n\nCOMMON TRAPS\nDo not drop an inside derivative, treat y as constant, confuse the inverse with a reciprocal, or use f′ at the inverse's input rather than at the original input. Keep domain restrictions. Differentiate a whole expression before evaluating; substituting first can erase its dependence on x.\n\nYOUR TURN: A SHORT WRITTEN RESPONSE\nOn the curve x^2 + xy + y^2 = 7, use the point (2,1). (a) Show it lies on the curve. (b) Find dy/dx there. (c) Write its tangent line and explain why a student answer of -4/5 is incorrect at this point.\n\nMODEL SELF-CHECK\n(a) 4 + 2 + 1 = 7. (b) From the worked derivative formula, y′ = -(4 + 1)/(2 + 2) = -5/4. (c) y - 1 = (-5/4)(x - 2). The value -4/5 results from reversing these coordinates; the derivative must be evaluated at (2,1). Check the line's slope and that it contains (2,1).\n\nOriginal AIcademy practice, not official AP questions or a complete unit. Course scope: https://apcentral.collegeboard.org/courses/ap-calculus-ab",
+    "cards": [
+      {
+        "id": "cc899042-2c0d-550e-84d3-815fae2f60b9",
+        "question": "What is the chain rule for h(x) = f(g(x))?",
+        "answer": "h′(x) = f′(g(x))*g′(x), where the needed derivatives exist. Evaluate the outer derivative at the inner function, then multiply by the inner derivative."
+      },
+      {
+        "id": "de189440-fdb2-5697-81cc-6ea1df0d3817",
+        "question": "Differentiate (4x - 1)^5.",
+        "answer": "20(4x - 1)^4. The outer power contributes 5 and the inner derivative contributes 4."
+      },
+      {
+        "id": "d2081a70-8271-51d9-a7a0-3e34bc87734d",
+        "question": "Differentiate cos(x^2), with angles in radians.",
+        "answer": "-2x*sin(x^2). The cosine derivative gives a minus sign and the inner derivative contributes 2x."
+      },
+      {
+        "id": "6b1217a9-7a60-5ca7-ab33-f986c1283f9c",
+        "question": "Differentiate ln(3x + 2) and state its real domain.",
+        "answer": "3/(3x + 2), for x > -2/3. The logarithm requires 3x + 2 > 0."
+      },
+      {
+        "id": "ec89a349-82ed-5f29-9e00-e15a500aac29",
+        "question": "If y depends on x, what is d/dx[xy^2]?",
+        "answer": "y^2 + 2xy*y′. Use the product rule for x times y^2 and the chain rule for y^2."
+      },
+      {
+        "id": "d5191e4e-1645-5891-b429-e43232b7fe65",
+        "question": "For x^2 + y^2 = 10, find dy/dx at (1,3).",
+        "answer": "2x + 2y*y′ = 0 gives y′ = -x/y. At (1,3), the slope is -1/3. This point satisfies the original equation."
+      },
+      {
+        "id": "5533babd-25dd-52df-9038-d9e7fa2d229b",
+        "question": "If f is invertible and differentiable near 4, f(4) = 9, and f′(4) = 3, what is the inverse slope at input 9?",
+        "answer": "1/3, assuming the inverse is differentiable there. The inverse sends 9 back to 4, so use the reciprocal of f′(4)."
+      },
+      {
+        "id": "a09d5c7f-eeaa-5c98-828d-fa0dacc423d2",
+        "question": "How do f^(-1)(x) and 1/f(x) differ?",
+        "answer": "f^(-1) reverses the input-output relation; 1/f takes a reciprocal value. Their derivatives follow different rules and their domains can differ."
+      },
+      {
+        "id": "60d81449-2e60-585b-81ab-c6113f3505c6",
+        "question": "Differentiate arctan(3x).",
+        "answer": "3/(1 + 9x^2), for all real x. Apply the arctangent derivative and multiply by 3."
+      },
+      {
+        "id": "8ec0efd0-3819-596c-9dcc-11b3934eddf6",
+        "question": "Differentiate arcsin(x/2), and state where the derivative formula applies.",
+        "answer": "1/[2*sqrt(1 - x^2/4)], for -2 < x < 2. The arcsine itself also exists at the endpoints, but this derivative formula does not give finite endpoint derivatives."
+      },
+      {
+        "id": "f70f2a98-23cd-546d-8ba6-02f14bba65e8",
+        "question": "If y = (x^2 + 2)^2, what is y″?",
+        "answer": "First y′ = 4x(x^2 + 2). The product rule gives y″ = 4(x^2 + 2) + 8x^2 = 12x^2 + 8."
+      },
+      {
+        "id": "5718dd35-36dd-5b32-b54e-dc4be6187fb9",
+        "question": "How can a table give the slope of f(g(x)) at x = a?",
+        "answer": "Read g(a), then f′ at that output, and multiply by g′(a). The needed entries are f′(g(a)) and g′(a), not generally f′(a) and g(a)."
+      }
+    ],
+    "questions": [
+      {
+        "id": "f79ee47d-b821-54fb-b303-14a19884a2fe",
+        "prompt": "What is the derivative of (3x^2 + 2)^4?",
+        "options": [
+          "4(3x^2 + 2)^3",
+          "24x(3x^2 + 2)^4",
+          "24x(3x^2 + 2)^3",
+          "12x(3x^2 + 2)^3"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The outer derivative is 4(3x^2 + 2)^3 and the inner derivative is 6x. Their product is 24x(3x^2 + 2)^3."
+      },
+      {
+        "id": "473ff81d-5c82-5283-98dd-2e90f53249a3",
+        "prompt": "With angles in radians, what is the derivative of sin(5x) at x = 0?",
+        "options": [
+          "5",
+          "0",
+          "1",
+          "-5"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The derivative is 5cos(5x), so its value at 0 is 5. The function value sin(0) = 0 is not its slope."
+      },
+      {
+        "id": "87a7939b-fd8c-5cc4-8670-3b2ff0921045",
+        "prompt": "For f(x) = ln(2x + 1), what is f′(1)?",
+        "options": [
+          "1/3",
+          "2",
+          "3/2",
+          "2/3"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The real domain is x > -1/2. Differentiation gives f′(x) = 2/(2x + 1); at x = 1 this is 2/3."
+      },
+      {
+        "id": "dccac396-adb3-561e-899e-ab8c58bfaadd",
+        "prompt": "For y = e^(x^2 - 1), what is y′ at x = 1?",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "2e"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The derivative is 2x*e^(x^2 - 1). At x = 1, the exponent is 0, so the value is 2."
+      },
+      {
+        "id": "4f7f3c22-8026-56f4-80b7-0192debbe67b",
+        "prompt": "On x^2 + xy + y^2 = 7, what is dy/dx at (1,2)?",
+        "options": [
+          "-4/5",
+          "-5/4",
+          "4/5",
+          "-1/2"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Differentiation gives (x + 2y)y′ = -(2x + y). At (1,2), the numerator is -4 and denominator is 5, giving -4/5."
+      },
+      {
+        "id": "fb3add49-93d5-59a7-870b-81708c7eb08e",
+        "prompt": "Which is the tangent line to x^2 + y^2 = 13 at (2,3)?",
+        "options": [
+          "y - 3 = (2/3)(x - 2)",
+          "y - 2 = (-2/3)(x - 3)",
+          "y - 3 = (-2/3)(x - 2)",
+          "y - 3 = (-3/2)(x - 2)"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The point is on the circle because 4 + 9 = 13. Implicit differentiation gives y′ = -x/y, so the slope there is -2/3."
+      },
+      {
+        "id": "6dcc5360-37be-5806-b7a3-9ba3f37196f2",
+        "prompt": "An invertible differentiable function has f(2) = 5 and f′(2) = 4. Its inverse is differentiable at 5. What is (f^(-1))′(5)?",
+        "options": [
+          "4",
+          "1/4",
+          "1/5",
+          "-4"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The original input corresponding to output 5 is 2. The inverse slope is 1/f′(2) = 1/4."
+      },
+      {
+        "id": "29de54e3-25e3-50f8-9606-6ef7476d05bf",
+        "prompt": "Suppose f(-1) = 3 and f′(-1) = -2, and f has a differentiable inverse near 3. For g(x) = f^(-1)(2x + 1), find g′(1).",
+        "options": [
+          "-1/2",
+          "-2",
+          "1",
+          "-1"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "At x = 1, the inverse receives 3 and returns -1. Chain rule gives g′(1) = 2/f′(-1) = 2/(-2) = -1."
+      },
+      {
+        "id": "b22f7a29-63cd-5c79-8682-c682b9d3c690",
+        "prompt": "What is the derivative of arctan(4x) at x = 1/4?",
+        "options": [
+          "1/2",
+          "4",
+          "2",
+          "1/4"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The derivative is 4/(1 + 16x^2). At x = 1/4 the denominator is 2, giving 2."
+      },
+      {
+        "id": "2e308fad-9772-5dc5-ab14-e6a8f3cb2296",
+        "prompt": "What is the derivative of arcsin(2x) at x = 0?",
+        "options": [
+          "1",
+          "2",
+          "1/2",
+          "-2"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "For |x| < 1/2 the derivative is 2/sqrt(1 - 4x^2). At 0 its value is 2."
+      },
+      {
+        "id": "13dc6e88-29ab-5e25-860e-b8055eb7c028",
+        "prompt": "Differentiable functions satisfy g(1) = 3, g′(1) = -2, and f′(3) = 5. For h(x) = f(g(x)), what is h′(1)?",
+        "options": [
+          "15",
+          "-6",
+          "3",
+          "-10"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The chain rule gives f′(g(1))*g′(1) = f′(3)*(-2) = -10. The value g(1) chooses which input to use for f′."
+      },
+      {
+        "id": "73d0f29c-9498-5796-8643-3151545c1641",
+        "prompt": "For y = (x^2 + 1)^3, what is y″(0)?",
+        "options": [
+          "6",
+          "0",
+          "12",
+          "3"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "First y′ = 6x(x^2 + 1)^2. Differentiating again gives 6(x^2 + 1)^2 + 24x^2(x^2 + 1). At 0 only the first term remains, equal to 6."
+      }
+    ]
+  }
+}

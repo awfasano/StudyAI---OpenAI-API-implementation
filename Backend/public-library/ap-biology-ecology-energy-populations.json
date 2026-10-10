@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-ecology-energy-populations",
+  "courseID": "ap-biology",
+  "summary": "Track energy and population change with 12 cards, 12 original questions, a worked growth model, and a short food-web experiment self-check. Selected Unit 8 topics; all numerical scenarios are invented.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Ecosystem math: energy, populations, and food webs",
+    "notes": "AP Biology: ecology through energy and populations\n\nEnergy enters ecosystems, moves through feeding relationships, and is dispersed as heat during metabolism. Matter cycles among organisms and the environment. Decomposers return nutrients to usable pools; they do not recycle heat into a fresh energy supply. Producers capture energy, while consumers obtain chemical energy from other organisms or organic matter.\n\nNet primary productivity (NPP) = gross primary productivity (GPP) - producer respiration, measured over the same area and time. Transfer efficiency between trophic levels = 100*(production at the receiving level)/(production at the supplying level). Use supplied efficiencies rather than assuming every food web transfers exactly 10%. Not all biomass is eaten, digested, or converted to new biomass.\n\nPopulation accounting: change = births + immigrants - deaths - emigrants. Exponential growth has dN/dt = rN. Logistic growth has dN/dt = rN(1-N/K), where N is population size, r is the model's intrinsic per-capita growth rate, and K is carrying capacity. K depends on conditions and can change. In this simple model with positive constant r and K, total growth rate is largest at N = K/2, and net growth is zero at N = K.\n\nWorked model (invented): r = 0.40 per year, N = 100, and K = 500. The instantaneous logistic growth rate is 0.40(100)(1-100/500) = 32 individuals per year. This is a rate at that moment, not an exact prediction that next year's population will be 132; the rate changes as N changes.\n\nPopulation density can affect competition or disease transmission. A density-independent disturbance has an effect not determined by density. In food webs, predators can indirectly affect producers through herbivores, but complex connections can change the prediction.\n\nMini written response (invented): Matched outdoor tanks start with algae and algae-eating snails. Randomly assigned tanks receive a snail-eating predator or no predator. After two weeks, predator tanks average fewer snails and more algae. Explain the pattern and propose a control for a competing explanation.\n\nSelf-check: Reduced grazing could allow algae to increase, a trophic cascade. Predator waste could also add nutrients. Add matched nutrient-only tanks without predators, keep light and starting populations equal, and replicate tanks. Measure nutrients, snail survival, and algae over time. The two means alone do not show uncertainty or rule out the nutrient mechanism.\n\nCommon traps: Distinguish energy from matter and rates from standing biomass. A zero net population change can include ongoing births and deaths. Use consistent units. A mathematical model states assumptions; it is not a promise that real populations follow a smooth curve.\n\nContext: selected AP Biology topics 8.2-8.5. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice and invented datasets; not official exam questions, an official rubric, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "How do energy and matter differ in ecosystems?",
+        "answer": "Energy flows through the system and is dispersed as heat; matter cycles among organisms and environmental reservoirs.",
+        "id": "91df2722-9e85-5003-8721-1f001cf13337"
+      },
+      {
+        "question": "How are NPP and GPP related?",
+        "answer": "NPP = GPP - producer respiration for the same area and time. NPP represents energy retained as new producer biomass.",
+        "id": "c9b2e4e8-5881-591f-918d-87edca8b1bab"
+      },
+      {
+        "question": "How do you calculate trophic transfer efficiency?",
+        "answer": "Divide production at the receiving trophic level by production at the supplying level, then multiply by 100%. Use matching area and time units.",
+        "id": "06563f6c-c10c-5958-ae8c-a420e9360b3b"
+      },
+      {
+        "question": "Why is trophic energy transfer incomplete?",
+        "answer": "Organisms respire; some biomass is not eaten or assimilated. Only part of the input becomes new biomass at the next level.",
+        "id": "618d043f-8ee7-5b9f-8508-6dc49d4570de"
+      },
+      {
+        "question": "What do decomposers recycle?",
+        "answer": "They help return matter and nutrients from organic material to environmental pools. Energy lost as heat is not recycled into producer food.",
+        "id": "33fd05bf-07d6-5b64-a4a7-ad0e5deacbf2"
+      },
+      {
+        "question": "How do births, deaths, and movement change population size?",
+        "answer": "Change = births + immigrants - deaths - emigrants over the stated interval. Add this change to the initial size.",
+        "id": "f997e8ce-c9e2-579b-901a-5d03122326c1"
+      },
+      {
+        "question": "What does r mean in dN/dt = rN?",
+        "answer": "The model's per-capita net growth rate, with units of inverse time. Multiplying by N gives individuals per unit time.",
+        "id": "9cc9ba97-6122-5a66-b212-56b6cf92a0a7"
+      },
+      {
+        "question": "What term slows growth in the logistic model?",
+        "answer": "The factor (1-N/K). It decreases as N approaches K, reducing the instantaneous growth rate relative to rN.",
+        "id": "7dc36719-683c-54e3-b311-090f546d259b"
+      },
+      {
+        "question": "Is carrying capacity a permanent property of a species?",
+        "answer": "No. K depends on the habitat and resources. Drought, habitat change, or altered resource supply can change it.",
+        "id": "44e5e725-9a78-515e-b5a7-3935d9421c19"
+      },
+      {
+        "question": "What distinguishes density-dependent limitation?",
+        "answer": "Its per-capita effect changes with population density, as in greater competition for a fixed resource at higher density.",
+        "id": "ddf2921d-77ea-5fea-a6e2-281a84a7fac7"
+      },
+      {
+        "question": "Does zero net growth mean births and deaths have stopped?",
+        "answer": "No. Births plus immigration can balance deaths plus emigration while individuals continue entering and leaving the population.",
+        "id": "425220af-d2c2-56a9-8228-dab2c6cbb16f"
+      },
+      {
+        "question": "How can a predator indirectly increase producer biomass?",
+        "answer": "By reducing herbivores and therefore grazing. This trophic-cascade prediction depends on the food web and other resource effects.",
+        "id": "ddcfefb9-af5f-5760-8e57-d65e7447c5fc"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "In an invented meadow dataset, GPP is 1,800 and producer respiration is 700 kJ per square meter per year. What is NPP?",
+        "options": [
+          "1,100 kJ per square meter per year",
+          "2,500 kJ per square meter per year",
+          "700 kJ per square meter per year",
+          "180 kJ per square meter per year"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "NPP = 1,800 - 700 = 1,100 in the same units. Producer respiration is subtracted, not added.",
+        "id": "5b90c2fb-9dd8-5d94-b762-f250852632d8"
+      },
+      {
+        "prompt": "Invented annual production is 12,000 kJ at the producer level and 1,800 kJ at the herbivore level over the same area. What is transfer efficiency?",
+        "options": [
+          "6.7%",
+          "10%",
+          "15%",
+          "85%"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "100*(1,800/12,000) = 15%. The provided data determine efficiency; it is not always exactly 10%.",
+        "id": "9515dd4d-c930-5a95-bb6c-539636767cab"
+      },
+      {
+        "prompt": "Producers supply 20,000 energy units as production. A model specifies 10% transfer to herbivores and then 20% to carnivores. What carnivore production follows?",
+        "options": [
+          "2,000 units",
+          "400 units",
+          "4,000 units",
+          "40,000 units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Apply both transfers: 20,000(0.10)(0.20) = 400. The second percentage applies to herbivore production, not the original total.",
+        "id": "509f8f88-6744-50b4-aa41-47cbe339372a"
+      },
+      {
+        "prompt": "Which statement best explains why decomposers do not remove the need for continued energy input?",
+        "options": [
+          "Decomposers do not use energy.",
+          "They return all heat to producers as glucose.",
+          "Matter is permanently destroyed during decomposition.",
+          "They recycle nutrients, while metabolic energy is dispersed as heat."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Decomposition cycles matter, but metabolic processes disperse energy as heat. Ecosystem energy flow therefore needs continued input.",
+        "id": "83425570-375c-517a-8132-6b8cf7d40e67"
+      },
+      {
+        "prompt": "An invented population starts at 240. During one month there are 35 births, 20 deaths, 12 immigrants, and 7 emigrants. What is the final size?",
+        "options": [
+          "274",
+          "254",
+          "260",
+          "270"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The net change is 35 + 12 - 20 - 7 = 20. Add this to 240 to obtain 260.",
+        "id": "cba28fa4-313b-5268-a6dd-74122d2f9785"
+      },
+      {
+        "prompt": "In an exponential model, r = 0.15 per day and N = 200. What is the instantaneous growth rate?",
+        "options": [
+          "30 individuals per day",
+          "0.15 individuals per day",
+          "200 individuals per day",
+          "230 individuals per day"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "dN/dt = rN = 0.15(200) = 30 individuals per day. The answer is a rate, not a new population size.",
+        "id": "73a360c3-f8c5-5379-9276-fd1510424022"
+      },
+      {
+        "prompt": "A logistic model has r = 0.50 per year, N = 200, and K = 1,000. What is the instantaneous growth rate?",
+        "options": [
+          "100 individuals per year",
+          "20 individuals per year",
+          "800 individuals per year",
+          "80 individuals per year"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "rN(1-N/K) = 0.50(200)(1-0.20) = 80 individuals per year. The resource factor reduces the exponential rate of 100.",
+        "id": "d17a16ca-8a48-5fc7-9fa3-79387897f050"
+      },
+      {
+        "prompt": "A simple logistic model has positive constant r and K. At what population size is total instantaneous growth greatest?",
+        "options": [
+          "N = 0",
+          "N = K/2",
+          "N = K",
+          "N = 2K"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The product N(1-N/K) is greatest at K/2. Near zero there are few reproducing individuals; near K the resource limitation factor is small.",
+        "id": "6371ed10-7425-577f-bfbd-74f123a7395f"
+      },
+      {
+        "prompt": "A closed population remains at 500 across one year, with 60 births and 60 deaths. Which interpretation is correct?",
+        "options": [
+          "Births and deaths balanced, producing zero net change.",
+          "There was no reproduction.",
+          "Its gross primary productivity must be zero.",
+          "Its carrying capacity must be 60."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Equal births and deaths yield zero net change in a closed population. Stable size does not mean individuals stop reproducing or dying.",
+        "id": "1ec155e8-ab24-5649-a940-b5c029e1f0a0"
+      },
+      {
+        "prompt": "In an invented experiment, increasing insect density while keeping food fixed reduces each insect's average survival. Which explanation is best supported?",
+        "options": [
+          "A density-independent effect has been proven.",
+          "Food must be unlimited.",
+          "Every surviving insect has mutated.",
+          "Competition for a limited resource can impose density-dependent survival."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "More individuals sharing the same food can reduce per-capita resource access and survival. The result is consistent with density dependence.",
+        "id": "1c0a6bc3-2569-56fb-ac9b-2f44e4fa5bf0"
+      },
+      {
+        "prompt": "A predator eats an herbivore that feeds on algae. If adding predators reduces herbivores, and nutrients and other influences remain fixed, what indirect effect is predicted?",
+        "options": [
+          "Algal biomass tends to decrease because herbivores normally supply the algae's energy.",
+          "Algal biomass can increase as grazing falls.",
+          "Algal biomass should stay constant because the predators do not directly eat algae.",
+          "Algal biomass tends to decrease because predator control strengthens herbivore grazing."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "With other influences held fixed, fewer grazers can reduce algae removal and permit more algal biomass. This is a conditional food-web prediction.",
+        "id": "2e9ab20c-e4a8-5877-a8f3-2ba9572cc045"
+      },
+      {
+        "prompt": "To test whether nitrogen limits plant growth, which design provides the clearest comparison?",
+        "options": [
+          "Fertilize shaded plants and compare them with unfertilized sunny plants.",
+          "Measure only one fertilized plot after growth.",
+          "Randomly assign otherwise matched replicate plots to nitrogen addition or a control treatment.",
+          "Add nitrogen, phosphorus, water, and extra light only to the treatment plots."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Changing nitrogen while matching other conditions makes its effect interpretable. Replicate plots and random assignment improve the comparison; multiple simultaneous changes confound it.",
+        "id": "4a8b7bec-6bb2-51fa-a9b7-4b9291b4c608"
+      }
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-cell-signaling-cell-cycle",
+  "courseID": "ap-biology",
+  "summary": "Follow a signal, test a pathway, and track dividing cells. Includes 12 cards, 12 original questions, a pathway example, and a short experimental-design self-check. Selected Unit 4 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Message received: cell signals and the cell cycle",
+    "notes": "AP Biology: cell signaling and cell cycle\n\nA signal affects a cell only if the cell can detect it and produce a response. Local signals act nearby; hormones can travel to distant targets. Receptor binding is reception. Intracellular relays are transduction. A changed enzyme activity or gene expression is a response. The same signal can have different effects in cells with different receptors or relay proteins.\n\nA protein kinase adds phosphate groups; a phosphatase removes them. Phosphorylation can activate or inhibit a protein, depending on the target. A cascade amplifies a signal when one active molecule affects many downstream molecules. Negative feedback opposes a change; positive feedback reinforces it until an external event or another control ends the loop.\n\nWorked pathway: In an invented system, ligand L activates receptor R, which activates kinase K, which activates enzyme E. Blocking R prevents the response to L. Forcing K into an active state restores E activity despite blocked R. This supports K acting downstream of R; it does not prove that R binds K directly. Compare cells with and without L and keep all other treatments matched.\n\nCell-cycle map: G1 is growth before DNA replication; S copies DNA; G2 precedes division; M includes mitosis and cytokinesis. After S, each chromosome has two sister chromatids, but the chromosome count has not yet doubled when counted by joined centromeres. Mitosis distributes sister chromatids to daughter nuclei. Cyclin-dependent kinases help control transitions. Checkpoints can delay progression when DNA is damaged or spindle attachment is incomplete.\n\nMini written response (invented data): In otherwise matched cultures, 18% of untreated cells and 42% of cells exposed to inhibitor X are in mitosis at one observation time. Propose an explanation, state a limitation, and design a follow-up.\n\nSelf-check: X may delay exit from mitosis, so cells accumulate there. The increase is 24 percentage points, not proof that divisions occur faster. A single snapshot cannot separate increased entry from slower exit. Track individual cells over time, score completed divisions, and include vehicle controls and independent replicate cultures. Check cell survival as another possible influence.\n\nCommon traps: A hormone reaching a cell does not guarantee a response. Do not assume phosphorylation always activates. DNA amount, chromosome number, and completed divisions measure different things. Identify what a perturbation supports without claiming an untested molecular interaction.\n\nContext: selected AP Biology topics 4.1-4.6. Framework: https://apcentral.collegeboard.org/media/pdf/ap-biology-course-and-exam-description.pdf (Fall 2025). Original AIcademy practice and invented datasets; not official exam questions, an official rubric, or complete unit coverage.",
+    "cards": [
+      {
+        "question": "Why do only some cells respond to a circulating hormone?",
+        "answer": "Responding cells need a compatible receptor and the machinery for the response. Exposure alone is insufficient.",
+        "id": "f3757b34-1014-5284-a989-6e1be0b854d5"
+      },
+      {
+        "question": "Distinguish local signaling from endocrine signaling.",
+        "answer": "Local signals act on nearby cells. Endocrine signals travel through circulation to potentially distant target cells.",
+        "id": "be95f568-6cbb-56b8-b7da-9c0b3333fcb0"
+      },
+      {
+        "question": "What are reception, transduction, and response?",
+        "answer": "Reception detects a signal; transduction relays it within the cell; the response changes cell activity, such as transcription.",
+        "id": "c291a311-63fd-5916-affc-1acf9f1e3800"
+      },
+      {
+        "question": "Does adding a phosphate always activate a protein?",
+        "answer": "No. Kinases add phosphate groups and phosphatases remove them, but either change can activate or inhibit a particular target.",
+        "id": "067d5159-202b-5fae-a240-427b39ad37a4"
+      },
+      {
+        "question": "How can one bound signal trigger a large response?",
+        "answer": "A cascade can amplify the signal when each active relay activates many molecules at the next step. It does not create energy.",
+        "id": "d579a0b7-0a91-554a-97aa-6959d222d0f8"
+      },
+      {
+        "question": "How do negative and positive feedback differ?",
+        "answer": "Negative feedback counteracts a change. Positive feedback reinforces it and requires a stopping condition or another control.",
+        "id": "281850d9-56c7-56f4-be8a-96f458c18910"
+      },
+      {
+        "question": "When is DNA copied in a typical mitotic cell cycle?",
+        "answer": "During S phase, between G1 and G2. DNA replication is not a normal event of mitosis itself.",
+        "id": "f4981e4e-e083-5a83-9b1b-b153838d8efe"
+      },
+      {
+        "question": "A cell has 8 chromosomes in G1. What does it have just after S phase?",
+        "answer": "8 duplicated chromosomes and 16 chromatids, counting chromosomes by joined centromeres before sister separation.",
+        "id": "f49db218-5012-565b-9500-b86cea4d68d2"
+      },
+      {
+        "question": "What separates during mitotic anaphase?",
+        "answer": "Sister chromatids separate and move toward opposite poles. Each separated chromatid is then considered a chromosome.",
+        "id": "987e0dd4-9efb-5a50-8105-550220533e91"
+      },
+      {
+        "question": "How do cyclins and cyclin-dependent kinases help regulate the cycle?",
+        "answer": "Cyclins bind CDKs and help regulate their activity; active complexes modify targets that control cycle transitions.",
+        "id": "5fe4d00a-8578-5698-82c2-b366f42346bd"
+      },
+      {
+        "question": "Why can a DNA-damage checkpoint be useful?",
+        "answer": "Pausing progression can allow repair before damaged DNA is copied or distributed. A pause is not proof that repair succeeds.",
+        "id": "ea94ae7b-ccab-530d-ae1f-d283e6051fc1"
+      },
+      {
+        "question": "Does a larger fraction of cells in mitosis prove faster division?",
+        "answer": "No. More entry or slower exit can increase that fraction. Track cells over time to measure completed divisions and phase duration.",
+        "id": "1edabdd6-3229-53ae-92a1-a228f2c16924"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "A peptide hormone reaches two cell types. Only type A has a compatible surface receptor; other conditions support signaling. Which prediction is best supported?",
+        "options": [
+          "Both must respond identically because exposure is equal.",
+          "Type B must respond more strongly because it lacks the receptor.",
+          "Type A can detect the hormone; type B cannot detect it through that receptor.",
+          "The hormone must enter both nuclei before either can respond."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Receptor specificity determines whether this route detects the signal. Presence in the surrounding fluid alone does not ensure reception.",
+        "id": "027355ed-758b-54c2-9188-02be5f022c69"
+      },
+      {
+        "prompt": "A signal binds a cell-surface receptor, triggering a relay that changes enzyme activity. Which event is reception?",
+        "options": [
+          "The signal binding its receptor",
+          "The enzyme changing activity",
+          "A relay protein becoming active",
+          "A resulting increase in product concentration"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Reception is signal detection at the receptor. The relay is transduction, and changed enzyme activity is a response.",
+        "id": "5824afa1-f03d-5681-9d8c-011a42eccea7"
+      },
+      {
+        "prompt": "In an invented cascade, one active receptor activates 5 relay molecules, and each relay activates 8 distinct enzyme molecules. No targets overlap. How many enzyme molecules can be activated?",
+        "options": [
+          "13",
+          "8",
+          "5",
+          "40"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Multiply the molecules activated at successive steps: 5*8 = 40. This is signal amplification, not the creation of molecules or energy.",
+        "id": "13339569-b847-51df-9092-3ae1f612b5d2"
+      },
+      {
+        "prompt": "An enzyme is active only when phosphorylated. A phosphatase removes its phosphate, and no new phosphorylation occurs. What is the direct predicted effect?",
+        "options": [
+          "The enzyme becomes a receptor.",
+          "The enzyme becomes inactive.",
+          "The enzyme must be destroyed.",
+          "The enzyme becomes more active."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The specified enzyme requires its phosphate for activity. Removing it switches this enzyme off; phosphorylation does not have this effect on every protein.",
+        "id": "fb6e96b0-f530-5a43-b431-822a0e16989f"
+      },
+      {
+        "prompt": "As product P accumulates, P reduces the activity of an enzyme that produces it. What type of control is described?",
+        "options": [
+          "Negative feedback",
+          "Positive feedback",
+          "A feedforward activation loop",
+          "Signal amplification without feedback"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The accumulating product opposes further production, counteracting the original increase. Positive feedback would reinforce the increase.",
+        "id": "1b6737a8-305d-556e-b39d-52a9d7930e52"
+      },
+      {
+        "prompt": "In a linear pathway, R activates K, which activates E. Blocking R prevents E activation, but forcing K active restores it. What conclusion is supported?",
+        "options": [
+          "R and K must bind each other directly.",
+          "E must act upstream of R.",
+          "K can drive the response downstream of R.",
+          "The normal pathway does not require any receptor."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "An active downstream component can bypass an upstream block. The result supports pathway order but does not establish direct physical binding.",
+        "id": "55fd2b70-9c80-5a2c-b28f-805a8418ceb3"
+      },
+      {
+        "prompt": "A cell contains 6 chromosomes in G1. After S phase, before mitosis, how many chromosomes and chromatids does it contain? Count chromosomes by joined centromeres.",
+        "options": [
+          "12 chromosomes and 12 chromatids",
+          "6 chromosomes and 12 chromatids",
+          "6 chromosomes and 6 chromatids",
+          "12 chromosomes and 24 chromatids"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "S phase duplicates DNA, giving each of the 6 chromosomes two sister chromatids. Chromosome count remains 6 until sister centromeres separate.",
+        "id": "b5e9be73-7904-50a4-a3d3-d5214e914f0a"
+      },
+      {
+        "prompt": "A cell has unreplicated DNA at the end of G2. What checkpoint response would reduce the chance of faulty chromosome distribution?",
+        "options": [
+          "Begin another complete mitosis immediately.",
+          "Skip DNA replication and enter cytokinesis.",
+          "Remove all sister chromatids.",
+          "Delay entry into mitosis until the problem is resolved."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The G2 checkpoint can delay mitotic entry when DNA replication is incomplete or damage remains. It does not guarantee that repair will succeed.",
+        "id": "2185c188-ef66-526a-9c29-fd5fac9fee27"
+      },
+      {
+        "prompt": "A treatment prevents sister kinetochores from attaching properly to opposite spindle poles. Which immediate checkpoint action is most protective?",
+        "options": [
+          "Trigger DNA replication during anaphase.",
+          "Remove all cell-surface receptors.",
+          "Delay sister-chromatid separation.",
+          "Force cytokinesis before chromosome alignment."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The spindle checkpoint delays anaphase until suitable attachments form, helping prevent unequal chromosome distribution.",
+        "id": "1ffac2df-5ee9-548f-8ea0-ea60e8b8443f"
+      },
+      {
+        "prompt": "In an invented snapshot, 30 of 150 control cells and 60 of 150 treated cells are in mitosis. Which conclusion follows directly?",
+        "options": [
+          "The treated cells complete divisions twice as fast.",
+          "The observed mitotic fraction rises from 20% to 40%.",
+          "The treatment doubles every cell's DNA content.",
+          "The treatment repairs all chromosome damage."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "30/150 = 0.20 and 60/150 = 0.40. A phase fraction alone does not measure division rate; cells could be delayed in mitosis.",
+        "id": "8089b7e3-d423-5925-964e-05f596cfe167"
+      },
+      {
+        "prompt": "A mutation causes a growth-promoting kinase to remain active without its usual signal. What is a plausible effect if downstream targets remain responsive?",
+        "options": [
+          "All DNA replication becomes impossible.",
+          "The kinase can no longer influence its targets.",
+          "Every cell necessarily becomes a tumor immediately.",
+          "Growth signaling may persist when it should stop."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Persistent kinase activity can sustain downstream signaling and contribute to excess proliferation. It does not by itself establish inevitable tumor formation.",
+        "id": "2e73ab8c-9248-5b76-b7ab-b507b97b4196"
+      },
+      {
+        "prompt": "A researcher tests whether compound Z blocks a hormone response. Which design best isolates Z's effect?",
+        "options": [
+          "Compare matched hormone-treated cultures with Z or its vehicle, using independent replicates.",
+          "Compare one cell type with Z to a different cell type without hormone.",
+          "Change hormone dose and temperature along with Z.",
+          "Measure only cells receiving Z and no hormone."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Matched hormone exposure and vehicle control isolate the added compound. Independent replicate cultures help assess variability.",
+        "id": "76770dfb-47f0-5e25-90b7-56d60fcda981"
+      }
+    ]
+  }
+}

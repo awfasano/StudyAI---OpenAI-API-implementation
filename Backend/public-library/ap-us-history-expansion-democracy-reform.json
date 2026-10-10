@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-expansion-democracy-reform",
+  "courseID": "ap-us-history",
+  "summary": "Practice 1800–1848 with 12 flashcards, 12 original questions, market and reform comparisons, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "A growing republic: who gets a voice?",
+    "notes": "AP U.S. History: expansion, democracy, and reform, 1800–1848\n\nTimeline: 1803 Louisiana Purchase; 1820 Missouri Compromise; 1825 Erie Canal opens; 1830 Indian Removal Act; 1832 bank veto; 1838–1839 Cherokee forced removal; 1848 Seneca Falls convention.\n\nEconomy: canals widened markets; factories increased wage labor and employer control. Northern mills bought slave-grown southern cotton. Integration did not mean equal labor conditions.\n\nDemocracy for whom? Many states reduced property requirements for white men, and parties mobilized voters. Women, enslaved people, and many free Black men remained excluded. Expansion dispossessed Native nations. The Louisiana Purchase transferred French territorial claims, not Native consent.\n\nReform: the Second Great Awakening encouraged some people to connect moral renewal with public action. Abolition, temperance, education, and women's rights movements overlapped but had distinct aims and disagreements.\n\nReasoning example (invented practice): an 1830 campaign praises wider voting while supporting removal. These positions could coexist because its political community privileged white men. Specify who gained rights and who remained excluded.\n\nShort response: Explain one change and one continuity in opportunity, 1800–1848. Model: canals opened wider markets for some farmers, while enslaved labor continued to produce cotton for those markets. Alternatively, connect white male voting expansion to women's continued exclusion. Self-check: name two developments, identify affected groups, and explain change and continuity.\n\nCommon mistakes: factories did not end slavery; removal was not universally voluntary; wider white male suffrage was not universal voting; Seneca Falls demanded rights rather than enacting them. Original focused practice, not an official exam or complete unit.\n\nReferences: https://guides.loc.gov/indian-removal-act/; https://www.archives.gov/milestone-documents/missouri-compromise",
+    "cards": [
+      {
+        "id": "a1d023c1-aefe-59a3-b15b-ab6c8276c7e0",
+        "question": "What did the Louisiana Purchase do in 1803?",
+        "answer": "It transferred France’s claim to a vast territory to the United States. U.S. expansion increased pressure on Native homelands; the sale did not establish Native consent."
+      },
+      {
+        "id": "7fdb347e-cfe1-574b-ae13-3b2f09b0be5a",
+        "question": "How did the Erie Canal strengthen the market economy?",
+        "answer": "Its 1825 opening linked the Great Lakes to the Hudson River and Atlantic trade, lowering transport barriers and helping farmers reach distant buyers."
+      },
+      {
+        "id": "c01e27ee-2790-5ed4-b31b-2ddcb6cb6620",
+        "question": "How did factory production change work?",
+        "answer": "More workers sold their labor for wages under an employer’s schedule and supervision. Mechanized production reduced some workers’ control over the pace and organization of work."
+      },
+      {
+        "id": "ddbc5553-f52b-53a8-89d8-7ea06e0f2bf0",
+        "question": "How were northern mills connected to southern slavery?",
+        "answer": "Textile manufacturers used cotton grown by enslaved people. Regional differences in labor systems coexisted with strong commercial connections."
+      },
+      {
+        "id": "69caff2e-3614-59ca-b652-4b59bfff1c63",
+        "question": "Who benefited most directly from the removal of many voting property requirements?",
+        "answer": "White adult men gained wider access to the vote. State rules still excluded women and enslaved people and restricted many free Black men."
+      },
+      {
+        "id": "d3418e72-5e4a-5864-8429-06dbd48cdad7",
+        "question": "Why did Jackson oppose renewing the Second Bank’s charter in 1832?",
+        "answer": "He portrayed the federally chartered bank as a privileged institution serving powerful interests and questioned its constitutionality. His opponents defended its economic role."
+      },
+      {
+        "id": "6657f069-7b0c-50cf-9777-0843130618fb",
+        "question": "What did the Indian Removal Act authorize in 1830?",
+        "answer": "The president could arrange exchanges of Native lands east of the Mississippi for western lands. Implementation involved pressure, contested treaties, and forced displacement."
+      },
+      {
+        "id": "e1e05300-ccb8-57b8-afb4-1fe2544c2f54",
+        "question": "What was the Cherokee Trail of Tears?",
+        "answer": "The U.S. government forcibly displaced Cherokee people in 1838–1839. Thousands died; petitions, legal action, and resistance had not prevented removal."
+      },
+      {
+        "id": "e2e36fc0-53ad-561e-b892-fcdfc83ea98b",
+        "question": "What did the Missouri Compromise attempt to balance?",
+        "answer": "Missouri entered as a slave state and Maine as a free state. Slavery was restricted north of 36°30′ in the remaining Louisiana Purchase territory, except Missouri."
+      },
+      {
+        "id": "c866e5f3-6acf-5ba4-9c05-8b91a35ec4c5",
+        "question": "How did the Second Great Awakening connect to reform?",
+        "answer": "Some revivalists linked individual moral responsibility to improving society. Religious networks supported reform, although believers differed over slavery and other goals."
+      },
+      {
+        "id": "b7e9f128-2576-5523-8a2c-40132ec452f9",
+        "question": "How did abolition and temperance differ?",
+        "answer": "Abolitionists sought an end to slavery; temperance advocates sought reduced drinking or abstinence. Participants sometimes overlapped, but the objectives were distinct."
+      },
+      {
+        "id": "a06d8bab-005d-5f42-952d-2a0366ee7380",
+        "question": "What did the 1848 Seneca Falls convention demand?",
+        "answer": "The Declaration of Sentiments challenged women’s unequal civil and political status, including exclusion from voting. The convention’s demands did not immediately change national law."
+      }
+    ],
+    "questions": [
+      {
+        "id": "54f08a2c-22d4-515f-8b66-4c6ebd722e8f",
+        "prompt": "Which qualification should accompany the claim that the 1803 Louisiana Purchase expanded U.S. territory?",
+        "options": [
+          "The treaty transferred only the port of New Orleans.",
+          "The acquisition ended disagreements about slavery in western territories.",
+          "The transaction did not demonstrate Native consent to U.S. rule.",
+          "The sale removed the need for later negotiations with Native nations."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "A transaction between France and the United States did not erase Native sovereignty or resolve control on the ground. Expansion involved continuing conflict and negotiation."
+      },
+      {
+        "id": "81c84e27-6332-5cfb-8f42-9eadbe79f9c9",
+        "prompt": "An invented 1826 farmer’s account describes shipping more grain east after a new canal opens. What change best explains this?",
+        "options": [
+          "Lower transport barriers made distant markets more accessible.",
+          "Farmers shifted primarily toward producing goods for household use.",
+          "Local buyers replaced eastern cities as the main outlet for farm surpluses.",
+          "Canal traffic weakened the link between western farms and Atlantic ports."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Canals connected producers with buyers beyond local markets. The evidence supports increased market access, not universal prosperity or the disappearance of regional exchange."
+      },
+      {
+        "id": "c9a34930-5f16-5739-917f-1646900e9243",
+        "prompt": "An invented mill rule requires workers to begin at a bell and follow a supervisor’s pace. What does it best illustrate?",
+        "options": [
+          "Household artisans gained greater independence over their work schedules.",
+          "Factory owners relied mainly on workers to set production targets.",
+          "Mechanization shifted textile production back into dispersed households.",
+          "Employers gained more control over the organization of wage labor."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Rules on time and supervision show employer discipline in factory work. They do not establish the age or gender of every worker or imply unpaid labor."
+      },
+      {
+        "id": "23a548c1-a1c9-5e27-af04-ce76ea66b308",
+        "prompt": "A northern mill buys cotton from a southern plantation worked by enslaved people. Which conclusion is strongest?",
+        "options": [
+          "Northern industry developed independently of enslaved labor’s products.",
+          "Different regional labor systems could be economically interdependent.",
+          "Commercial ties made southern plantations adopt northern wage practices.",
+          "Southern cotton producers depended primarily on nearby household buyers."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "A mill’s demand could sustain slave-grown cotton production while its own workers earned wages. Commercial connection does not make the labor systems identical."
+      },
+      {
+        "id": "a10576dc-a417-590c-a1a1-8e9e12455133",
+        "prompt": "Which evidence best challenges describing the 1820s–1830s as a period of universal political equality?",
+        "options": [
+          "National parties expanded campaigns directed at white male voters.",
+          "State governments reduced property qualifications for white men.",
+          "Many states continued to deny women and free Black men equal voting access.",
+          "Campaign organizations encouraged greater turnout among eligible voters."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Broader participation by white men coexisted with exclusion. Rallies and new voters show mobilization but cannot establish equality for the whole population."
+      },
+      {
+        "id": "7eb1be91-888c-55d3-82ec-472b571afeaf",
+        "prompt": "An invented 1832 campaign argues that a national bank unfairly favors wealthy insiders. Which position does this most resemble?",
+        "options": [
+          "Whig support for a bank that could stabilize the currency",
+          "The American System’s defense of nationally coordinated development",
+          "A defense of Congress’s broad authority to charter financial institutions",
+          "Jacksonian opposition to the Second Bank’s renewed charter"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The appeal fits Jackson’s attack on special privilege. It does not prove that every Jacksonian policy reduced inequality or that opponents favored all forms of privilege."
+      },
+      {
+        "id": "68788fe4-500a-5859-978c-47240fedf664",
+        "prompt": "What is the most accurate link between the Indian Removal Act and the Trail of Tears?",
+        "options": [
+          "Federal removal policy helped enable later coerced Cherokee displacement.",
+          "The act ordered the specific Cherokee march to begin in 1830.",
+          "The act granted western land while ensuring permanent eastern land rights.",
+          "The policy operated chiefly through voluntary agreements accepted without dispute."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The 1830 act preceded the forced removal of 1838–1839. Legal authorization, contested treaties, and enforcement must be distinguished from voluntary consent."
+      },
+      {
+        "id": "9b31a837-1664-576b-8416-45e6fdcb4f77",
+        "prompt": "Cherokee petitions and legal challenges sought to prevent removal. What do they most directly demonstrate?",
+        "options": [
+          "Cherokee leaders depended solely on military resistance.",
+          "Native people actively used political and legal strategies to resist dispossession.",
+          "The use of U.S. courts meant Native nations accepted removal as legitimate.",
+          "A favorable legal argument ensured that federal officials would halt removal."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Petitions and litigation are evidence of agency. Their existence does not mean every strategy succeeded or that all Cherokee people supported the same approach."
+      },
+      {
+        "id": "c81ac866-0056-5897-bcfd-fc377daa280e",
+        "prompt": "Why pair Maine’s admission with Missouri’s in the Missouri Compromise?",
+        "options": [
+          "To maintain identical populations in slave and free states",
+          "To distribute House seats equally between the two new states",
+          "To extend the Northwest Ordinance’s slavery restriction across the South",
+          "To preserve the balance between free and slave states in the Senate"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Each state had two senators, so paired admissions preserved the sectional balance there. They did not end slavery or permanently resolve territorial conflict."
+      },
+      {
+        "id": "4892e8dc-59aa-5e56-ac0e-a193d2d0a114",
+        "prompt": "An invented 1835 reformer links personal moral renewal to campaigns against drinking. Which context best explains the connection?",
+        "options": [
+          "Enlightenment deism’s preference for religious reasoning without revivals",
+          "The influence of the Second Great Awakening on reform",
+          "Colonial Puritan efforts to restrict church membership in the 1600s",
+          "Jacksonian campaigns focused on the national bank’s charter"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Revival ideas could encourage reform beyond worship. That connection varied; it was neither a uniform church position nor a universal legal obligation."
+      },
+      {
+        "id": "46c23743-6f5b-5124-bf89-c16fa4f229e2",
+        "prompt": "Which pairing correctly distinguishes two antebellum reform goals?",
+        "options": [
+          "Abolition: resettling free Black people abroad; temperance: public schooling",
+          "Abolition: ending slavery’s expansion alone; temperance: expanding voting rights",
+          "Abolition: ending slavery; temperance: reducing or ending alcohol use",
+          "Abolition: lowering tariffs; temperance: changing prison conditions"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Reform movements could share members without sharing an objective. Naming the specific institution or behavior targeted prevents a vague claim about all reform."
+      },
+      {
+        "id": "373bc24a-2d55-52f8-b667-07de114bfa01",
+        "prompt": "How did the Declaration of Sentiments use the founding tradition?",
+        "options": [
+          "It applied equality arguments to women’s unequal rights.",
+          "It treated existing voting rules as proof that women had equal political rights.",
+          "It made women’s rights depend chiefly on the expansion of factory work.",
+          "It sought rights by avoiding any comparison with the Declaration of Independence."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The 1848 declaration adapted founding equality language to criticize exclusion. A reform demand is evidence of an argument, not evidence that the right had been secured."
+      }
+    ]
+  }
+}

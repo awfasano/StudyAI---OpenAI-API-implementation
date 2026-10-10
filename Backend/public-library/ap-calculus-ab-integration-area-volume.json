@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-integration-area-volume",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Units 6 and 8 practice: 12 cards and 12 questions on substitution, area between curves, disks, washers, and cross sections. Includes an area-and-volume written exercise.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Slice it up: integrals, area, and volume",
+    "notes": "AP Calculus AB • Focused Unit 6 and Unit 8 practice\n\nSUBSTITUTION REVERSES A CHAIN RULE\nChoose u = g(x), so du = g′(x) dx, and rewrite the entire integral using u. For a definite integral, change both bounds to u-values or return to x before using the original bounds. For the integral from 0 to 1 of 2x(x^2 + 3) dx, use u = x^2 + 3. The bounds become 3 and 4, giving the integral of u du = (16 - 9)/2 = 7/2.\n\nAREA ADDS POSITIVE SLICES\nFor continuous curves with f(x) at or above g(x) on [a,b], area is the integral of f(x) - g(x). If the top curve changes, split at each crossing or integrate the absolute difference. Find the intersection bounds instead of assuming them. With horizontal slices, integrate right minus left with respect to y.\n\nWORKED EXAMPLE: TOP MINUS BOTTOM\nThe curves y = x and y = x^2 meet at x = 0 and 1. On [0,1], x is at or above x^2. Area = integral from 0 to 1 of (x - x^2) dx = 1/2 - 1/3 = 1/6 square unit. A signed integral with the order reversed would be negative and would not be geometric area.\n\nFROM SLICE AREA TO VOLUME\nIf A(x) is a cross-section area perpendicular to the x-axis, volume is the integral of A(x) dx. For squares with side s, A = s^2. For rectangles, multiply the specified two side lengths. For right isosceles triangles with leg s, A = s^2/2. For semicircles with diameter d, A = pi*d^2/8. A segment in the base can be a leg, a side, or a diameter: read the wording before choosing a formula.\n\nDISKS AND WASHERS\nA slice perpendicular to an axis of rotation is a disk when it has no hole, or a washer when it does. Area is pi*R^2 or pi*(R^2 - r^2), where R and r are nonnegative distances to the axis. Square the radii separately. If rotating around a horizontal line, vertical slices lead to dx; if rotating around a vertical line, horizontal slices lead to dy for disks and washers.\n\nFor the region under y = sqrt(x) above y = 0 on [0,4], rotation about the x-axis gives disks with radius sqrt(x). Volume = pi times the integral of x from 0 to 4 = 8pi cubic units. For the region between y = 2 and y = x on [0,1], rotating about the x-axis gives washers: volume = pi times the integral of (4 - x^2) = 11pi/3 cubic units.\n\nCOMMON TRAPS\nDo not confuse a radius with a diameter, square R - r instead of subtracting R^2 - r^2, use the wrong slice direction, or forget to measure from a shifted axis. If the axis passes through the region, reconsider the cross section; two curve-to-axis distances do not automatically define a washer hole. Area uses square units; volume uses cubic units.\n\nYOUR TURN: A SHORT WRITTEN RESPONSE\nThe region enclosed by y = 3x and y = x^2 is rotated about the x-axis. (a) Find its intersection bounds and identify its top curve. (b) Find the region's area. (c) Set up and evaluate the solid's volume. Explain why the volume integrand is not pi*(3x - x^2)^2.\n\nMODEL SELF-CHECK\n(a) x^2 = 3x gives 0 and 3; the line is above the parabola between them. (b) The integral of (3x - x^2) on [0,3] is 9/2 square units. (c) Outer radius 3x and inner radius x^2 give pi times the integral of (9x^2 - x^4) on [0,3] = 162pi/5 cubic units. A washer removes the inner disk's area from the outer disk's area; squaring the gap gives a different shape.\n\nOriginal AIcademy practice, not official AP questions or a complete unit. Course scope: https://apcentral.collegeboard.org/courses/ap-calculus-ab",
+    "cards": [
+      {
+        "id": "3ddcade6-bb66-512b-a20c-3abcc1ca9bf7",
+        "question": "In the integral of 4x(x^2 + 1)^3 dx, what does u = x^2 + 1 give?",
+        "answer": "du = 2x dx, so 4x dx = 2 du. The integral becomes 2 times the integral of u^3 du, giving (x^2 + 1)^4/2 + C."
+      },
+      {
+        "id": "9a1c4c61-ad40-5790-92d7-ea4dcd8ce7b9",
+        "question": "With u = x^2 + 2, what are the new bounds when x goes from 1 to 3?",
+        "answer": "u goes from 3 to 11. Use these bounds only after expressing the entire integrand and differential in u."
+      },
+      {
+        "id": "b3bb1a03-12e3-5ecc-9af1-673af192aa5a",
+        "question": "How do you find area between y = f(x) and y = g(x) if they cross inside [a,b]?",
+        "answer": "Find where the order changes and integrate top minus bottom on each subinterval, or integrate |f - g|. Signed contributions must not cancel geometric area."
+      },
+      {
+        "id": "30d60106-dc3b-5a8e-8cc8-219b383084e1",
+        "question": "Using horizontal slices, what gives area between x = R(y) and x = L(y), with R at or right of L?",
+        "answer": "Integrate R(y) - L(y) with respect to y over the stated y-interval. A horizontal slice has width right minus left."
+      },
+      {
+        "id": "81044c8e-c718-5e2e-93f0-d1f2e22816c7",
+        "question": "What is the volume formula for known cross-section area A(x)?",
+        "answer": "V is the integral of A(x) dx over the solid’s x-interval. Area times thickness has volume units; A must represent the whole cross section."
+      },
+      {
+        "id": "768b2b3b-b588-5908-8573-f4ac8777d561",
+        "question": "A cross section is a square whose side is the vertical distance f(x) - g(x). What is its area?",
+        "answer": "[f(x) - g(x)]^2. This square formula differs from the washer formula pi*(f(x)^2 - g(x)^2)."
+      },
+      {
+        "id": "27396127-c14c-5b53-9c39-076aeb07cdd0",
+        "question": "A rectangle cross section has base s(x) and height 3s(x). What is its area?",
+        "answer": "3[s(x)]^2. Multiply both specified lengths before integrating."
+      },
+      {
+        "id": "51aac9f5-a268-54a2-bffd-8e8e57c33ce0",
+        "question": "A semicircular cross section has diameter d. What is its area?",
+        "answer": "pi*d^2/8. Its radius is d/2 and a semicircle has half the area pi*(d/2)^2 of a full circle."
+      },
+      {
+        "id": "4d9e45e2-e43d-53a5-b9d3-b909787c5c7d",
+        "question": "What is the area of a washer with outer radius R and inner radius r?",
+        "answer": "pi*(R^2 - r^2), for 0 ≤ r ≤ R. Subtract two disk areas, not the square of the radius difference."
+      },
+      {
+        "id": "531dba6a-4409-5cb0-8021-6ad66e6747b8",
+        "question": "The region 0 ≤ y ≤ x lies over 0 ≤ x ≤ 1. For rotation about y = -2, what are the washer radii?",
+        "answer": "Outer radius x + 2 and inner radius 2. Both are vertical distances from the axis y = -2, not just the y-coordinates."
+      },
+      {
+        "id": "23fb842a-db23-5d90-9e6b-c99dfde713ab",
+        "question": "For disk or washer slices about the y-axis, which variable naturally describes the slice thickness?",
+        "answer": "y, giving dy. The slices are horizontal and perpendicular to the vertical axis; express radii as horizontal distances in terms of y."
+      },
+      {
+        "id": "a96f5169-987f-580c-9c66-103e7bdfa5a1",
+        "question": "Why do area and volume answers use different units?",
+        "answer": "A planar area integrates length times length, giving square units. Volume integrates a cross-section area times a thickness, giving cubic units."
+      }
+    ],
+    "questions": [
+      {
+        "id": "929486fb-caea-56c7-ab11-2f09c870599a",
+        "prompt": "Evaluate the integral from 0 to 1 of 6x(x^2 + 2)^2 dx.",
+        "options": [
+          "19",
+          "19/3",
+          "27",
+          "9"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Let u = x^2 + 2, so 6x dx = 3 du and the bounds are 2 and 3. Integrating 3u^2 gives u^3, so the value is 27 - 8 = 19."
+      },
+      {
+        "id": "009da8b7-d385-57a8-b043-641eaa04497e",
+        "prompt": "Evaluate the integral from 1 to e of 2/x dx.",
+        "options": [
+          "1",
+          "2e - 2",
+          "2",
+          "0"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "An antiderivative on this positive interval is 2ln(x). Its change is 2ln(e) - 2ln(1) = 2."
+      },
+      {
+        "id": "722e418e-01a5-51d7-8702-f1588b39ad30",
+        "prompt": "What is the area enclosed by y = 2x and y = x^2?",
+        "options": [
+          "2/3 square unit",
+          "4/3 square units",
+          "8/3 square units",
+          "-4/3 square units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The intersections are x = 0 and 2, and 2x is the top curve between them. The integral of 2x - x^2 is [x^2 - x^3/3] from 0 to 2 = 4/3."
+      },
+      {
+        "id": "fa5c32c0-eee8-51a8-a4a8-7f168cf868e0",
+        "prompt": "What is the total area between y = x and y = x^3 over -1 ≤ x ≤ 1?",
+        "options": [
+          "0 square units",
+          "1/4 square unit",
+          "1 square unit",
+          "1/2 square unit"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The curves switch order at 0. Each half contributes the integral of x - x^3 from 0 to 1, which is 1/4. Total area is 1/2; the signed integral over the symmetric interval is 0."
+      },
+      {
+        "id": "a5c1ee0c-7e47-50ef-b8df-5fd0afea403b",
+        "prompt": "What is the area bounded by x = 4 - y^2 and x = 0?",
+        "options": [
+          "16/3 square units",
+          "8 square units",
+          "32/3 square units",
+          "64/3 square units"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The boundaries meet at y = -2 and 2. Horizontal width is 4 - y^2, whose integral over [-2,2] is [4y - y^3/3] = 32/3."
+      },
+      {
+        "id": "b25b00be-381e-5471-a30c-65abfe6ddad0",
+        "prompt": "The region under y = sqrt(x + 1), above y = 0, over 0 ≤ x ≤ 3 is rotated about the x-axis. What is its volume?",
+        "options": [
+          "15pi/2 cubic units",
+          "9pi/2 cubic units",
+          "15/2 cubic units",
+          "12pi cubic units"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Disk radius is sqrt(x + 1), so cross-section area is pi*(x + 1). Integrating on [0,3] gives pi*(9/2 + 3) = 15pi/2."
+      },
+      {
+        "id": "f9e6e0a2-83c0-5aa2-950c-c9e37438e051",
+        "prompt": "The region between y = 3 and y = x over 0 ≤ x ≤ 2 is rotated about the x-axis. What is its volume?",
+        "options": [
+          "18pi cubic units",
+          "8pi/3 cubic units",
+          "26pi/3 cubic units",
+          "46pi/3 cubic units"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Outer radius is 3 and inner radius is x. Volume is pi times the integral of 9 - x^2 on [0,2], or pi*(18 - 8/3) = 46pi/3. Squaring 3 - x gives the wrong cross section."
+      },
+      {
+        "id": "ea4b4ea4-1488-50ab-833f-4c8493300fac",
+        "prompt": "The region 0 ≤ y ≤ x over 0 ≤ x ≤ 2 is rotated about y = -1. What is its volume?",
+        "options": [
+          "8pi/3 cubic units",
+          "20pi/3 cubic units",
+          "26pi/3 cubic units",
+          "4pi cubic units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Measure from y = -1: R = x + 1 and r = 1. Integrate pi*[(x + 1)^2 - 1] = pi*(x^2 + 2x) from 0 to 2 to get 20pi/3."
+      },
+      {
+        "id": "590b74b9-4a79-5875-a4f0-fc8c233af68d",
+        "prompt": "A solid has base 0 ≤ y ≤ 2 - x, 0 ≤ x ≤ 2. Cross sections perpendicular to the x-axis are squares whose sides span the base. What is its volume?",
+        "options": [
+          "8/3 cubic units",
+          "2 cubic units",
+          "4/3 cubic units",
+          "8pi/3 cubic units"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Each square has side 2 - x and area (2 - x)^2. Its integral from 0 to 2 is 8/3. The base’s planar area is not the solid’s volume."
+      },
+      {
+        "id": "7babf44b-8f85-54d8-a6ce-7de98187ce70",
+        "prompt": "For 0 ≤ x ≤ 4, a solid has semicircular cross sections perpendicular to the x-axis with diameter 2sqrt(x). What is its volume?",
+        "options": [
+          "8pi cubic units",
+          "16pi cubic units",
+          "2pi cubic units",
+          "4pi cubic units"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The radius is sqrt(x), so each semicircle has area pi*x/2. Integrating from 0 to 4 gives (pi/2)*8 = 4pi."
+      },
+      {
+        "id": "a2225eed-73a7-5bb4-981c-59a9be5fbf98",
+        "prompt": "For 0 ≤ x ≤ 2, cross sections perpendicular to the x-axis are right isosceles triangles with leg length x. What is the solid’s volume?",
+        "options": [
+          "8/3 cubic units",
+          "4/3 cubic units",
+          "2/3 cubic unit",
+          "4 cubic units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The two perpendicular legs both have length x, so cross-section area is x^2/2. Its integral on [0,2] is [x^3/6] = 4/3."
+      },
+      {
+        "id": "c05167fb-7136-5377-885e-dcf920a61c1e",
+        "prompt": "The region 0 ≤ x ≤ y^2, 0 ≤ y ≤ 1 is rotated about the y-axis. What is its volume?",
+        "options": [
+          "pi/3 cubic unit",
+          "pi/2 cubic unit",
+          "pi/5 cubic unit",
+          "1/5 cubic unit"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Use horizontal disks with radius y^2. The area is pi*y^4, and integration with respect to y from 0 to 1 gives pi/5."
+      }
+    ]
+  }
+}

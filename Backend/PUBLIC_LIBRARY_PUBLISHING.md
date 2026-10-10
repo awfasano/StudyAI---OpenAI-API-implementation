@@ -2,7 +2,7 @@
 
 This is a **developer command-line authoring tool**, not an admin website or a student publishing feature. It validates original editorial packs and can publish them using an operator's existing Firebase Admin credentials. It does not use an app login, a callable publishing endpoint, or a client admin flag.
 
-**Current status — September 26, 2026:** the read functions and rules are deployed, and the public catalog contains ten original packs with 111 cards and 111 questions. The [nine-pack expansion record](public-library/editorial/EXPANSION_2026_09_26.md) records publication and live verification. The native reader is in version **3.1 (7), submitted and Waiting for Review**. Approval and manual release remain pending; the released 3.0 (6) app does not contain this reader. Local validation alone never establishes publication or released-client availability.
+**Current status — October 10, 2026:** catalog version 19 contains **19 published packs, 219 flashcards, and 219 multiple-choice questions**. The [October expansion record](public-library/editorial/EXPANSION_2026_10_10.md) documents nine new edition-1 packs, exact anonymous reads, and preservation of all ten earlier packs. Apple reports version **3.1 publicly released on September 26**; its reader supports these additions without a new binary or submission. Students can open **Explore AIcademy packs > Refresh collection**. Local validation alone does not establish publication; production receipts and read verification do.
 
 ## Files and prerequisites
 

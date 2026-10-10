@@ -16,7 +16,9 @@ These are focused, independently authored practice resources. They are not offic
 
 The live preflight found catalog version 10, ten packs, 111 cards, and 111 questions in `studyai-a9aaf`. Every existing pack matched its local source, and all nine proposed document IDs were absent. The planned additions fit the deployed manifest and content limits.
 
-Independent review is complete for the exact file hashes in the [final academic review](../../../artifacts/public-library-expansion-2026-10-10/academic-review.json). Publication is the next step; no production write is claimed by this source checkpoint. Publication and anonymous read-back receipts will record the applied result.
+**All nine packs are published as edition 1.** Catalog version **19** contains **19 packs, 219 flashcards, and 219 multiple-choice questions**. Each new pack was published through the existing Admin CLI with expected version 0 after a fresh read reconfirmed the IDs were absent. Anonymous catalog/detail reads matched every reviewed source exactly, and each summary matched its detail. All ten previous pack bodies, editions, and catalog summaries are unchanged.
+
+Source checkpoint: `d8be5fa4011779c54ca0d96d3f1907600368017b`. Only the nine new public pack documents and the shared public catalog manifest were written. The native binary, function implementation, rules, account data, and private libraries did not change. Do not republish these IDs with expected version 0; each is now at edition 1. Independent review is bound to the exact source hashes in the [final academic review](../../../artifacts/public-library-expansion-2026-10-10/academic-review.json).
 
 Apple's public U.S. App Store lookup on October 10 lists AIcademy version 3.1, released September 26, 2026 at 18:56:31 UTC. That version includes the public-library reader. Compatible content additions require no new binary or App Review submission. The lookup is recorded in `artifacts/public-library-expansion-2026-10-10/app-store-lookup.json`; it does not represent a release action performed during this content task.
 
@@ -32,8 +34,13 @@ Review improvements included irregular balanced answer positions, a clearer stat
 
 - [Read-only live baseline](../../../artifacts/public-library-expansion-2026-10-10/before.json)
 - [Local compatibility validation](../../../artifacts/public-library-expansion-2026-10-10/local-validation.json)
+- [Exact CLI previews and dry-run plans](../../../artifacts/public-library-expansion-2026-10-10/cli-previews.json)
 - [Biology independent review](../../../artifacts/public-library-expansion-2026-10-10/biology-cross-review.md)
 - [Calculus independent review](../../../artifacts/public-library-expansion-2026-10-10/calculus-cross-review.md)
 - [History independent review](../../../artifacts/public-library-expansion-2026-10-10/history-cross-review.md)
+
+- [Final hash-bound academic review](../../../artifacts/public-library-expansion-2026-10-10/academic-review.json)
+- [Publication acknowledgments](../../../artifacts/public-library-expansion-2026-10-10/publication.json)
+- [Live read-back and preservation checks](../../../artifacts/public-library-expansion-2026-10-10/verification.json)
 
 Receipts are local ignored artifacts; original pack JSONs and editorial records are version-controlled. Future corrections must preserve item IDs and publish against the actual current pack edition through the existing publisher.

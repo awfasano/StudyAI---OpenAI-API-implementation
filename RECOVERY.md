@@ -2,7 +2,13 @@
 
 Originally inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
 
-## Current release checkpoint — September 26, 2026
+## Current content checkpoint — October 10, 2026
+
+The [October expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md) is published and verified: nine new packs add 108 cards and 108 questions, taking the live collection to **19 packs, 219 cards, and 219 questions**. All ten earlier packs remain unchanged. The reviewed source is preserved at commit `d8be5fa4011779c54ca0d96d3f1907600368017b`; exact source hashes, publication acknowledgments, and live read checks are recorded in `artifacts/public-library-expansion-2026-10-10/`.
+
+Apple's public U.S. store lookup now lists **AIcademy 3.1**, released September 26 at 18:56:31 UTC. This addition uses that existing public-library reader; no binary, backend implementation, or App Review submission changed. See [the release record](RELEASE_3_1_STATUS.md). The earlier submission and backup checkpoints below are historical.
+
+## Earlier release checkpoint — September 26, 2026
 
 The public-library **3.1 (7)** update is submitted and **Waiting for Review**, with submission recorded by App Store Connect on September 26 at 1:26 AM America/New_York (05:26 UTC, minute precision). Manual release after approval remains selected; version 3.1 has not been released. Version **3.0 (6)** remains Ready for Distribution. The submitted candidate is preserved by tag `v3.1-build7-public-library-candidate` at commit `697471e1347522a694a4482954d6db8d05db1141`. Its signed archive, verified distribution IPA, deployed backend, and [submission receipt](artifacts/release3.1-build7/submission-receipt.json) are recorded in [the 3.1 release record](RELEASE_3_1_STATUS.md). This candidate does not include the additional brainstormed features.
 

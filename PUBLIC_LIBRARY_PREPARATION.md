@@ -1,8 +1,8 @@
 # Public library preparation — September 22, 2026
 
-**September 26 update:** the public backend and ten original study packs are deployed. Version **3.1 (7) is submitted and Waiting for Review**, with approval and manual release pending; see [the release record](RELEASE_3_1_STATUS.md). The preparation details below record the earlier local-only milestone.
+**October 10, 2026 update:** version **3.1 is publicly available**, with Apple reporting a September 26 release. The [October content expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md) is published: catalog version 19 contains **19 packs, 219 flashcards, and 219 multiple-choice questions**. Open **Explore AIcademy packs > Refresh collection** to load the new material. All nine new packs passed exact anonymous reads; the ten earlier packs are unchanged. No new app binary or submission was required. See [the release record](RELEASE_3_1_STATUS.md). The preparation details below preserve the earlier local-only milestone.
 
-Prepared locally for the next app update. This change does not deploy functions, publish production content, upload a build, change the version number, or submit an App Store update.
+**Historical preparation checkpoint — September 22, 2026:** prepared locally for the next app update. That preparation did not deploy functions, publish production content, upload a build, change the version number, or submit an App Store update.
 
 ## What students get
 
@@ -42,7 +42,7 @@ Native regressions include cache corruption and failed writes, offline fallback,
 
 Logs and result bundles are kept under the ignored `artifacts/public-library-2026-09-22/` directory: `native.log`, `native.xcresult`, `backend-tests.log`, and `emulator.log`. The [pack screen](artifacts/public-library-2026-09-22/screenshots/7EEEC868-4797-4191-A0E3-69F343D15294.png) and [quiz results](artifacts/public-library-2026-09-22/screenshots/A4750E4B-FBE9-4CED-A9BC-EFC73396D404.png) were visually inspected; text and actions are readable without overlap. The Debug-only `--preview-public-library` route uses deterministic local content and no Firebase library requests.
 
-## Release sequence
+## Historical initial release sequence
 
 1. Deploy the two new public read functions and reviewed Firestore rules to the intended project.
 2. Verify an empty anonymous catalog response, then publish reviewed packs with the Admin tool and verify the fetched content.

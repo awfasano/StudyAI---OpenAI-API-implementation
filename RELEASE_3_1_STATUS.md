@@ -1,4 +1,10 @@
-# AIcademy 3.1 (7) — September 26, 2026
+# AIcademy 3.1 (7) — release record
+
+**October 10, 2026 verification:** Apple’s public U.S. App Store lookup lists **AIcademy 3.1**, with a release timestamp of September 26, 2026 at 18:56:31 UTC. The public-library reader has shipped. The [saved public lookup](artifacts/public-library-expansion-2026-10-10/app-store-lookup.json) records this read-only check; no release action was performed in this session. The submission checkpoint below is historical.
+
+The [October 10 content expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md) published nine additional compatible packs. Catalog version 19 now has 19 packs, 219 cards, and 219 questions. This content-only addition uses the shipped 3.1 reader and required no replacement binary or submission.
+
+## September 26 submission checkpoint
 
 **AIcademy 3.1 (7) is submitted and Waiting for Review.** App Store Connect confirms submission on **September 26, 2026 at 1:26 AM America/New_York** (05:26 UTC, minute precision), with submission ID `9df93ea7-2436-4512-9ca8-1192104a8db6`. Manual release after approval remains selected; 3.1 has not been released. Version 3.0 (6) remains Ready for Distribution. The public-library backend and ten original study packs are deployed.
 
@@ -28,7 +34,7 @@ One repeated request shortly after deployment received a non-JSON, zero-latency 
 
 [Release metadata](RELEASE_3_1_METADATA.json) describes only implemented public-library behavior. The saved metadata matched this file after reload, and the selected build was verified as 3.1 (7). The existing six iPhone and four iPad screenshots, review credentials, prices, availability, subscription products, AI model, and privacy behavior remain in place. Manual release after approval was verified and preserved.
 
-The signed-in App Store Connect workflow acknowledged **1 Item Submitted**. The [submission details](https://appstoreconnect.apple.com/apps/6447424277/distribution/reviewsubmissions/details/9df93ea7-2436-4512-9ca8-1192104a8db6) show the exact item **iOS App 3.1 — 3.1 (7) — Waiting for Review**. The next release step is Apple's review, followed by manual release if approved. No replacement upload or duplicate submission is needed.
+The signed-in App Store Connect workflow acknowledged **1 Item Submitted**. The [submission details](https://appstoreconnect.apple.com/apps/6447424277/distribution/reviewsubmissions/details/9df93ea7-2436-4512-9ca8-1192104a8db6) show the exact item **iOS App 3.1 — 3.1 (7) — Waiting for Review**. At that checkpoint, Apple's review and manual release were still pending. The October 10 public-store check above confirms that version 3.1 subsequently shipped. No replacement upload or duplicate submission is needed.
 
 The candidate source is tagged `v3.1-build7-public-library-candidate` at `697471e1347522a694a4482954d6db8d05db1141`, with a restored and verified local Git bundle recorded in [RECOVERY.md](RECOVERY.md).
 

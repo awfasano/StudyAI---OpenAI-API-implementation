@@ -44,3 +44,5 @@ Review improvements included irregular balanced answer positions, a clearer stat
 - [Live read-back and preservation checks](../../../artifacts/public-library-expansion-2026-10-10/verification.json)
 
 Receipts are local ignored artifacts; original pack JSONs and editorial records are version-controlled. Future corrections must preserve item IDs and publish against the actual current pack edition through the existing publisher.
+
+The completed source and publication documentation are tagged `public-library-expansion-2026-10-10` at commit `96aaab1487de7d82f10236a6cbd937c99b23eb8a` and preserved in a verified local Git bundle. The [recovery record](../../../RECOVERY.md) gives its path, hash, and restore checks.

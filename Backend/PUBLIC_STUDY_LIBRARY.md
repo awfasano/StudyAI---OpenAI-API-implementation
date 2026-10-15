@@ -1,6 +1,6 @@
 # Public AP study library
 
-The editorial AP library receives compatible notes, flashcards, and quizzes without another app release. **October 10, 2026 status:** the deployed catalog is version 19, with **19 packs, 219 flashcards, and 219 multiple-choice questions**. The [October expansion record](public-library/editorial/EXPANSION_2026_10_10.md) documents nine new edition-1 packs, exact anonymous reads, and ten preserved earlier packs. Apple reports version **3.1 publicly released on September 26**; no new binary or submission was needed for this content. Students can open **Explore AIcademy packs > Refresh collection**. The library is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog.
+The editorial AP library receives compatible notes, flashcards, and quizzes without another app release. **October 15, 2026 status:** the deployed catalog is version 28, with **28 packs, 327 flashcards, and 327 multiple-choice questions**. The [October 15 expansion record](public-library/editorial/EXPANSION_2026_10_15.md) documents nine new edition-1 packs adding 108 cards and 108 questions, exact anonymous reads, and 19 preserved earlier packs. Version **3.1 remains publicly available**, reconfirmed through Apple’s public lookup on October 15; no new binary or submission was needed for this content. Students can open **Explore AIcademy packs > Refresh collection**. The [October 10 expansion](public-library/editorial/EXPANSION_2026_10_10.md) records the preceding catalog milestone. The library is separate from private `sharedLibraries`, legacy `publicDecks`, and the bundled AP starter catalog.
 
 ## Client contract
 
@@ -84,7 +84,7 @@ The manifest is the publication boundary. A pack document without a manifest ent
 | Admin capacity or revision limit is reached | `resource-exhausted` |
 | Admin unpublish targets a pack that is not currently published | `failed-precondition` |
 
-An online withdrawal prevents subsequent successful fetches. It cannot erase copies already downloaded to a device that remains offline. A client should reconcile its cache after a successful catalog refresh, remove withdrawn/stale entries, and label offline copies appropriately. Use `(pack ID, version)` for cached content and practice identity; content from different versions must not reuse an immutable checkpoint identity.
+Released version 3.1 retains up to 20 recently opened packs for offline study after a successful save; it does not automatically cache the whole catalog. An online withdrawal prevents subsequent successful fetches. It cannot erase copies already downloaded to a device that remains offline. A client should reconcile its cache after a successful catalog refresh, remove withdrawn/stale entries, and label offline copies appropriately. Use `(pack ID, version)` for cached content and practice identity; content from different versions must not reuse an immutable checkpoint identity.
 
 ## Trusted authoring API
 

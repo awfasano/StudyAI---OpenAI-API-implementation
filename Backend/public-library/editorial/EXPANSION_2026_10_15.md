@@ -12,11 +12,13 @@ Nine original packs add **108 flashcards, 108 multiple-choice questions, nine sh
 
 These are focused supplemental resources, not complete units, official College Board questions, predicted AP scores, or official scoring rubrics. The written prompts and model reasoning use the existing notes format. Material is independently authored, and invented practice data or scenarios are identified.
 
-## Publication status
+## Publication
 
 The read-only preflight found catalog version 19 with 19 packs, 219 cards, and 219 questions in `studyai-a9aaf`. All earlier content matches the local source, and each of the nine proposed IDs is absent. The planned catalog fits the existing 100-pack limit.
 
-All nine final sources passed author and independent review. The reviewed content is ready for the existing publisher; publication and live verification are still pending in this source checkpoint.
+**All nine packs are published as edition 1.** Catalog version **28** contains **28 packs, 327 flashcards, and 327 multiple-choice questions**. Fresh preflight again confirmed the nine IDs were absent before the existing Admin CLI published each with expected version 0. Anonymous catalog/detail reads returned every reviewed source exactly; each summary matched its detail. All nineteen earlier pack bodies, editions, and catalog summaries are unchanged. Live verification completed at `2026-10-15T05:41:55.645Z`.
+
+Source checkpoint: `63069c5037e9d1a073dc087c44bab31e65c323a0`. Only the nine new public pack documents and shared public catalog manifest were written. This content addition used the shipped reader without changing the native binary, backend implementation, rules, account data, or private libraries. These IDs are now edition 1; future corrections must publish against the actual stored edition rather than expected version 0.
 
 Apple's public U.S. lookup on October 15 lists AIcademy version 3.1, released September 26, 2026. The existing reader supports compatible database additions without another binary or App Review submission. The live lookup is recorded in `artifacts/public-library-expansion-2026-10-15/app-store-lookup.json`.
 
@@ -38,5 +40,9 @@ The reader keeps up to twenty recently opened public packs for offline access. E
 - [Biology independent review](../../../artifacts/public-library-expansion-2026-10-15/biology-cross-review.md)
 - [Calculus independent review](../../../artifacts/public-library-expansion-2026-10-15/calculus-cross-review.md)
 - [History independent review](../../../artifacts/public-library-expansion-2026-10-15/history-cross-review.md)
+
+- [Final hash-bound academic review](../../../artifacts/public-library-expansion-2026-10-15/academic-review.json)
+- [Publication acknowledgments](../../../artifacts/public-library-expansion-2026-10-15/publication.json)
+- [Live reads and preservation checks](../../../artifacts/public-library-expansion-2026-10-15/verification.json)
 
 Receipts are ignored local artifacts; pack sources and editorial records are version-controlled. Future corrections must retain item IDs and use the actual stored edition through the existing publisher.

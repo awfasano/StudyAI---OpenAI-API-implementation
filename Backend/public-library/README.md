@@ -1,12 +1,28 @@
 # Original AP study packs
 
+## October 15, 2026 expansion
+
+**Nine more packs are published**, adding **108 flashcards, 108 multiple-choice questions, nine study guides, and nine written exercises with model self-checks**. Each new pack has 12 cards and a 12-question quiz, with worked reasoning and common mistakes in the notes.
+
+The live catalog is version **28**, with **28 packs, 327 cards, and 327 questions**. All nine additions are edition 1; anonymous reads matched the reviewed sources exactly, and all nineteen earlier packs are unchanged. See the [October 15 expansion record](editorial/EXPANSION_2026_10_15.md).
+
+AIcademy **3.1 is available on the U.S. App Store**, confirmed by Apple's public lookup on October 15. In the app, open **Library > Decks or Tests > Explore AIcademy packs**, then **Refresh collection**. Compatible new packs arrive through the existing reader and need no new app submission. The [release record](../../RELEASE_3_1_STATUS.md) preserves the original build and submission evidence.
+
+| Course | New pack |
+| --- | --- |
+| Biology | [Chromosome shuffle: meiosis and variation](ap-biology-meiosis-genetic-variation.json) |
+| Biology | [Branch detectives: species and family trees](ap-biology-speciation-phylogeny.json) |
+| Biology | [Small molecules, big jobs: water and life](ap-biology-water-macromolecules.json) |
+| Calculus AB | [Slope lab: definitions, rules, and tables](ap-calculus-ab-derivative-definition-rules.json) |
+| Calculus AB | [Change makers: rates and best-fit designs](ap-calculus-ab-related-rates-optimization.json) |
+| Calculus AB | [Can you prove it? Calculus theorem lab](ap-calculus-ab-theorems-justification.json) |
+| U.S. History | [Rights in action: movements and their limits](ap-us-history-civil-rights-social-change.json) |
+| U.S. History | [Cold War choices: contain, compete, negotiate](ap-us-history-cold-war-containment.json) |
+| U.S. History | [On the world stage: empire to world wars](ap-us-history-world-wars-global-role.json) |
+
 ## October 10, 2026 expansion
 
-**Nine more packs are published**, adding **108 flashcards, 108 multiple-choice questions, nine study guides, and nine written exercises with model self-checks**. Each new pack has 12 cards and a 12-question quiz, with worked examples and common mistakes in the notes.
-
-The live catalog is version **19**, with **19 packs, 219 cards, and 219 questions**. All new packs are edition 1, with exact anonymous reads verified against the reviewed source; all ten earlier packs are unchanged. See the [October expansion record](editorial/EXPANSION_2026_10_10.md).
-
-AIcademy **3.1 is available on the U.S. App Store**, confirmed by Apple's public lookup on October 10. In the app, open **Library > Decks or Tests > Explore AIcademy packs**, then **Refresh collection**. Compatible new packs arrive through the existing reader and need no new app submission. The [release record](../../RELEASE_3_1_STATUS.md) preserves the original build and submission evidence.
+The [October 10 expansion](editorial/EXPANSION_2026_10_10.md) added nine packs with 108 cards and 108 questions, taking the catalog at that checkpoint to 19 packs and 219 cards/questions. Those sources remain unchanged.
 
 | Course | New pack |
 | --- | --- |
@@ -46,10 +62,10 @@ The [polynomial derivative starter](ap-calculus-ab-polynomial-derivatives.json) 
 4. Try the written exercise in the notes and compare your reasoning with its self-check.
 5. Use **Chat with this material** for follow-up questions. Every new pack fits fully within the existing AI material context limit, including all quiz explanations.
 
-The written exercises are plain-text prompts and self-checks in the notes, not a new interactive or officially scored test type. Open a pack online to keep an offline copy through the existing reader. AI chat still requires sign-in, consent, and internet access.
+The written exercises are plain-text prompts and self-checks in the notes, not a new interactive or officially scored test type. Open a pack online to keep an offline copy through the existing reader, which caches up to twenty recently opened public packs. Older cached packs may be removed as more are opened; the whole online catalog is not automatically downloaded. AI chat still requires sign-in, consent, and internet access.
 
 ## Editorial scope and sources
 
-Questions, explanations, examples, and datasets were independently authored for AIcademy. These are focused practice, not copied College Board questions, full units, official exams, teacher endorsements, or predicted AP scores. Course mappings, primary/institutional references, author checks, and independent review evidence are recorded in the [October Biology](editorial/biology-october-2026.md), [October Calculus](editorial/calculus-october-2026.md), and [October History](editorial/history-october-2026.md) records. Earlier sources remain in the [September Biology](editorial/biology-september-2026.md), [September Calculus](editorial/calculus-september-2026.md), and [September History](editorial/history-september-2026.md) records.
+Questions, explanations, examples, and datasets were independently authored for AIcademy. These are focused practice, not copied College Board questions, full units, official exams, teacher endorsements, or predicted AP scores. Course mappings, primary/institutional references, author checks, and independent review evidence are recorded in the [October 15 Biology](editorial/biology-october-15-2026.md), [October 15 Calculus](editorial/calculus-october-15-2026.md), and [October 15 History](editorial/history-october-15-2026.md) records. The preceding batch is documented in the [October 10 Biology](editorial/biology-october-2026.md), [October 10 Calculus](editorial/calculus-october-2026.md), and [October 10 History](editorial/history-october-2026.md) records. Earlier sources remain in the [September Biology](editorial/biology-september-2026.md), [September Calculus](editorial/calculus-september-2026.md), and [September History](editorial/history-september-2026.md) records.
 
 Pack JSON is the publication source. The [publishing guide](../PUBLIC_LIBRARY_PUBLISHING.md) explains schema limits, preview, explicit project selection, and version-controlled corrections. Preserve item IDs when editing; the publisher increments the pack edition so corrected keys do not silently replace saved practice.

@@ -2,7 +2,13 @@
 
 Originally inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
 
-## Current content checkpoint — October 10, 2026
+## Current content checkpoint — October 15, 2026
+
+The [October 15 expansion](Backend/public-library/editorial/EXPANSION_2026_10_15.md) is published and verified: nine new packs add 108 cards and 108 questions, taking the live collection to **28 packs, 327 cards, and 327 questions**. All nineteen earlier packs remain unchanged. The reviewed source is preserved at commit `63069c5037e9d1a073dc087c44bab31e65c323a0`; exact source hashes, publication acknowledgments, and live read checks are recorded in `artifacts/public-library-expansion-2026-10-15/`.
+
+Apple's public U.S. lookup on October 15 still lists **AIcademy 3.1**, released September 26 at 18:56:31 UTC. This addition uses the shipped public-library reader and required no binary, backend implementation, rules, or App Review changes. The reader caches up to twenty recently opened public packs; this does not promise the full catalog offline. Earlier checkpoints below preserve their historical status.
+
+## Earlier content checkpoint — October 10, 2026
 
 The [October expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md) is published and verified: nine new packs add 108 cards and 108 questions, taking the live collection to **19 packs, 219 cards, and 219 questions**. All ten earlier packs remain unchanged. The reviewed source is preserved at commit `d8be5fa4011779c54ca0d96d3f1907600368017b`; exact source hashes, publication acknowledgments, and live read checks are recorded in `artifacts/public-library-expansion-2026-10-10/`.
 

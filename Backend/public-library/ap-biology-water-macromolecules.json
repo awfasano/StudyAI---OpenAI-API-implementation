@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-water-macromolecules",
+  "courseID": "ap-biology",
+  "summary": "Connect molecular structure to biological function with 12 cards, 12 original questions, a protein-binding example, and a written self-check. Selected Unit 1 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Small molecules, big jobs: water and life",
+    "notes": "START HERE\nExplain the link: structure -> interaction -> function. Water has polar O-H covalent bonds; its bent shape gives it partial charges. Hydrogen bonds can form BETWEEN water molecules. Their collective effects help explain cohesion, surface tension, and water's resistance to rapid temperature changes. Water's oxygen faces positive ions in hydration shells; its hydrogens face negative ions.\n\nBUILDING LIFE\nIn a simple condensation model, joining monomers releases water; hydrolysis uses water to split a bond. A linear chain of m monomers has m-1 links. Carbohydrate linkages affect shape and enzyme recognition. Starch and cellulose both contain glucose but have different linkages and biological roles. Lipids are not generally repeating-monomer polymers. Cis double bonds bend fatty-acid chains and hinder tight packing. Nucleotides contain sugar, phosphate, and a nitrogenous base. Protein amino-acid sequence influences folding; side-chain interactions and the environment affect the final shape.\n\nWORKED EVIDENCE: BINDING\nInvented results: equal amounts of purified protein P and a variant differing at one amino acid bind 80 and 28 signal units, respectively, in the same assay. The decrease is (80-28)/80 x 100 = 65%. A changed side chain could alter the binding surface or folding. The assay alone cannot locate the change in the folded protein. Repeat with independent preparations, a no-protein blank, and a range of ligand concentrations. Do not call the difference statistically significant without variability and an appropriate analysis.\n\nCOMMON MIX-UPS\nHydrogen bonding is not the same as the covalent O-H bond. A polar solvent does not dissolve every substance. Denaturation need not break peptide bonds or change amino-acid sequence. One changed amino acid does not guarantee total loss of function. Lipids and carbohydrates are different molecular groups.\n\nTRY A WRITTEN RESPONSE\nAn invented heat treatment lowers a purified protein's binding signal from 50 to 20 units. After cooling it gives 45 units. Amino-acid sequence and protein amount remain unchanged. Calculate the initial percent loss, propose a structural explanation, and give one controlled follow-up.\n\nMODEL SELF-CHECK\nThe initial loss is 30/50 x 100 = 60%. Heat could disrupt interactions maintaining the binding shape; partial recovery is consistent with some refolding. It does not prove full restoration or identify which interactions changed. Compare heated and unheated samples at the SAME final assay temperature, amount, and ligand concentration, with independent replicates. This is original practice, not an official AP scoring rubric.",
+    "cards": [
+      {
+        "id": "b071af0e-36a2-5261-a603-86194f53802a",
+        "question": "Why can water form hydrogen bonds with other water molecules?",
+        "answer": "Unequal electron sharing and a bent shape give water partial charges. A partially positive H on one molecule is attracted to a partially negative O on another."
+      },
+      {
+        "id": "fd762805-2592-50b7-8e61-7f097b6e2218",
+        "question": "Distinguish cohesion from adhesion in water.",
+        "answer": "Cohesion is attraction among water molecules. Adhesion is attraction to another compatible surface, such as a polar cell-wall surface. Both can involve hydrogen bonding."
+      },
+      {
+        "id": "eb6d726c-1497-575c-a98d-82834f2c30b1",
+        "question": "How does water help buffer rapid temperature changes?",
+        "answer": "Its high specific heat means much energy is needed for a given temperature rise. Hydrogen-bond interactions contribute; temperature can still change."
+      },
+      {
+        "id": "0d1b5384-047c-5063-b8f3-6ca59cda9804",
+        "question": "Which end of water points toward a dissolved positive ion?",
+        "answer": "The partially negative oxygen end. Attraction between the ion and polar water molecules helps stabilize a hydration shell."
+      },
+      {
+        "id": "540c9e96-9747-5608-b3a0-ef8683cfd66e",
+        "question": "What does hydrolysis do to a polymer linkage?",
+        "answer": "It uses water as a reactant to split a covalent linkage. The fragments receive an H and an OH from water in the simplified model."
+      },
+      {
+        "id": "3364b5b9-069a-502c-886e-46025e3cabde",
+        "question": "How many links connect nine monomers in a single unbranched chain?",
+        "answer": "Eight. A linear chain has one fewer link than monomers; complete separation into monomers requires cleavage of all eight links."
+      },
+      {
+        "id": "146fd66f-afbe-548c-be0a-9898834b13ca",
+        "question": "Why can glucose polymers have different functions?",
+        "answer": "Different bond orientations and branching produce different structures. Enzymes recognize particular linkages, so sharing a monomer does not mean identical digestibility or function."
+      },
+      {
+        "id": "b18b70cb-2407-5bad-86f4-6b942ab8967b",
+        "question": "What distinguishes a triglyceride from a polypeptide?",
+        "answer": "A triglyceride joins glycerol with three fatty acids; a polypeptide is a chain of amino acids joined by peptide bonds. Lipids are not generally repeating-monomer polymers."
+      },
+      {
+        "id": "cccf37d4-bd12-5229-a81f-0fd50ec65b64",
+        "question": "How can cis double bonds affect fatty-acid packing?",
+        "answer": "They introduce bends that hinder close packing compared with otherwise similar saturated chains. At comparable chain lengths this tends to lower melting temperature."
+      },
+      {
+        "id": "315c59a9-852f-5736-87f7-35395ef57bb5",
+        "question": "What are the three components of a DNA nucleotide?",
+        "answer": "A deoxyribose sugar, a phosphate group, and a nitrogenous base. Nucleotides form a strand with a sugar-phosphate backbone."
+      },
+      {
+        "id": "d83a6f05-3071-5e82-9de7-2517220a2414",
+        "question": "What is a protein's primary structure?",
+        "answer": "Its amino-acid sequence. Interactions involving that sequence help shape higher levels of structure, so a substitution can change folding or binding without necessarily destroying all function."
+      },
+      {
+        "id": "4c81374f-1751-5974-97fe-29efd063e2a3",
+        "question": "Does denaturation necessarily change a protein's amino-acid sequence?",
+        "answer": "No. Disruption of interactions that maintain folding can alter function while peptide bonds and the primary sequence remain intact. Refolding is possible for some proteins, not guaranteed."
+      }
+    ],
+    "questions": [
+      {
+        "id": "5c2d974d-89c3-50f3-b002-0d1b11249401",
+        "prompt": "In a water model, a dashed line connects the H of one water molecule to the O of another. What does that line most likely represent?",
+        "options": [
+          "An O-H covalent bond within one molecule.",
+          "An intermolecular hydrogen bond.",
+          "An ionic bond formed by complete electron transfer between the waters.",
+          "A peptide bond between the waters."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The line crosses between molecules and connects partial opposite charges. Each O-H bond within a water molecule is covalent; the dashed intermolecular link is a hydrogen bond."
+      },
+      {
+        "id": "4200fe51-06ab-5a67-a0f7-56d527513ceb",
+        "prompt": "Liquid water forms a bead on a water-repelling surface. Which interaction most directly helps hold the water molecules together?",
+        "options": [
+          "Covalent bonds joining all water molecules into one polymer.",
+          "Adhesive attraction that necessarily spreads water across the surface.",
+          "Repulsion between all hydrogen and oxygen atoms.",
+          "Cohesive attraction among water molecules."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Cohesion resists separation of water molecules and contributes to surface tension. Adhesion to the specified surface is relatively weak, allowing a bead."
+      },
+      {
+        "id": "01adcb67-3441-537a-8760-977138ce8a0a",
+        "prompt": "Equal masses of water and liquid X absorb the same heat with no phase change. Water warms by 2 degrees C and X by 8 degrees C. What follows?",
+        "options": [
+          "Water has four times the specific heat of X in this comparison.",
+          "Water has one-fourth the specific heat of X.",
+          "The specific heats are equal because the masses are equal.",
+          "Water has twice the specific heat of X."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "For equal heat and mass, specific heat is inversely proportional to temperature change: c_water/c_X = 8/2 = 4."
+      },
+      {
+        "id": "f9e79e3d-3433-5ea5-9839-815da2ccb87b",
+        "prompt": "Which water orientation best stabilizes a dissolved Na+ ion?",
+        "options": [
+          "Hydrogen ends tend to face the ion.",
+          "Either end is equally likely because a water molecule has no net charge.",
+          "Oxygen ends tend to face the ion.",
+          "Oxygen ends point away because oxygen and Na+ both carry positive charges."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Water oxygen has a partial negative charge and is attracted to Na+. Although water is neutral overall, its partial charges give it a preferred orientation near an ion."
+      },
+      {
+        "id": "208d429c-5803-533c-91cb-ea84ce71a577",
+        "prompt": "In a simplified condensation model, six separate glucose monomers form one linear chain. How many water molecules are released?",
+        "options": [
+          "6",
+          "12",
+          "5",
+          "1"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Six monomers require five new links. The stated model releases one water per link, so five waters are produced."
+      },
+      {
+        "id": "96015b56-ac25-5c51-95cd-f0e686d6b6d8",
+        "prompt": "Complete hydrolysis of a linear chain with seven monomers breaks every intermonomer link. How many water molecules does the simplified model consume?",
+        "options": [
+          "6",
+          "7",
+          "8",
+          "14"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "There are seven minus one, or six links. One water is consumed per hydrolyzed link in the specified model."
+      },
+      {
+        "id": "472a0f0a-3703-5eeb-a2d5-3adfbd0f0bf4",
+        "prompt": "An enzyme digests one glucose polymer but not another, even though both contain only glucose. What is the best molecular explanation?",
+        "options": [
+          "Any glucose polymer must have the same shape.",
+          "One polymer must contain amino acids instead of glucose.",
+          "An enzyme recognizes only elemental composition, not structure.",
+          "Different linkages can fit the enzyme differently."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Linkage orientation or branching can change structure and recognition. Identical monomers do not imply identical substrates."
+      },
+      {
+        "id": "cf6b5aa3-c8a6-53d3-b585-b51a8505ae54",
+        "prompt": "Compared with saturated fatty acids of the same chain length, chains with cis double bonds usually pack less tightly. Why?",
+        "options": [
+          "They allow free rotation about the double bonds, making chains straighter.",
+          "Cis double bonds introduce bends in the chains.",
+          "They remove all attractions between neighboring chains.",
+          "They force neighboring chains into a more regularly aligned arrangement."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The bent geometry prevents the close packing possible for otherwise comparable straight saturated chains."
+      },
+      {
+        "id": "90ff5c29-e493-501b-8b47-fd69680befa5",
+        "prompt": "A molecule contains deoxyribose, a phosphate group, and a nitrogenous base. Which building block is it?",
+        "options": [
+          "A DNA nucleotide.",
+          "An amino acid.",
+          "A triglyceride.",
+          "A glucose monosaccharide."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Those three components identify a DNA nucleotide. An amino acid has amino and carboxyl groups with a side chain; triglycerides and glucose have other structures."
+      },
+      {
+        "id": "80f56aad-d25c-57a4-91d2-9613e0e41b46",
+        "prompt": "A treatment unfolds a protein without chemically modifying its amino acids or breaking peptide bonds. Which level of structure must remain unchanged?",
+        "options": [
+          "Tertiary structure.",
+          "The three-dimensional binding pocket.",
+          "All secondary structure.",
+          "Primary structure."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "With peptide bonds intact and no sequence modification, amino-acid order remains. Folding and binding can change without destroying that order."
+      },
+      {
+        "id": "73eadf8c-df6b-580b-b8ee-2ef7c3b39d7f",
+        "prompt": "A protein variant gives 18 binding units while an equal amount of the original gives 60 in a matched assay. What is the percent decrease relative to the original?",
+        "options": [
+          "30%",
+          "70%",
+          "42%",
+          "233%"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The decrease is 60-18 = 42 units. Dividing by the original 60 gives 0.70, or 70%; 30% is the signal remaining."
+      },
+      {
+        "id": "ba01fd35-3f2f-56c3-89f3-d3fc6b6a07b5",
+        "prompt": "To test whether changing one protein side chain affects binding, which comparison is most informative?",
+        "options": [
+          "Different amounts of original and variant measured at different temperatures.",
+          "One variant measurement compared with a different protein family.",
+          "Equal purified amounts of original and variant, measured under matched conditions with independent preparations.",
+          "Equal samples tested with different ligand concentrations and no repeats."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Matched amounts and assay conditions reduce confounding. Independent preparations help assess reproducibility; a difference alone still does not identify the exact structural mechanism."
+      }
+    ]
+  }
+}

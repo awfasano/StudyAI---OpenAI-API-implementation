@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-civil-rights-social-change",
+  "courseID": "ap-us-history",
+  "summary": "Explore postwar rights movements with 12 cards, 12 original questions, policy comparisons, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Rights in action: movements and their limits",
+    "notes": "AP U.S. History: rights movements, 1945–1980\n\nTimeline: 1954 Brown decision; 1955–1956 Montgomery boycott; 1961 Freedom Rides; 1964 Civil Rights Act; 1965 Voting Rights Act and Delano grape strike; 1968 Fair Housing Act; 1969 Stonewall and Alcatraz occupation begins; 1972 Title IX and congressional passage of ERA; 1975 Indian Self-Determination Act.\n\nSeparate strategy, law, and lived outcome. Litigation challenged legal segregation; boycotts and direct action applied pressure; legislation created enforcement tools. A legal victory did not automatically remove resistance or economic inequality. Federal enforcement, local organizing, and repeated campaigns mattered.\n\nMovements shared tactics but differed in goals and membership. Black Power emphasized pride and community control in varied forms. Women’s campaigns addressed education and legal equality. Farmworker coalitions pursued labor rights; Native activists sought sovereignty and self-determination; gay liberation expanded after Stonewall, building on earlier activism.\n\nSource reasoning (invented practice): a 1966 organizer’s newsletter celebrates new voter registrations but reports local intimidation. It supports both gains and barriers in that locality, not the claim that a law either solved everything or changed nothing.\n\nShort response: Compare one achievement and one limit of postwar civil-rights reform. Model: the 1964 act prohibited discrimination in covered public accommodations and employment; persistent resistance and housing inequality showed that legal change did not ensure equal daily experience. Self-check: name a law, specify its scope, and explain the limit without erasing the achievement.\n\nCommon mistakes: Brown concerned public-school segregation; the 1965 act enforced voting rights rather than first granting them; Title IX is not the ERA; congressional passage is not constitutional ratification; no single leader or protest created every rights movement. Original focused practice, not an official exam or complete unit.\n\nReferences: https://www.archives.gov/milestone-documents/civil-rights-act; https://www.archives.gov/milestone-documents/voting-rights-act",
+    "cards": [
+      {
+        "id": "32c07f4a-aafa-5e66-9e14-39cd9e7aae01",
+        "question": "What did Brown v. Board of Education decide in 1954?",
+        "answer": "State-imposed racial segregation in public schools violated equal protection. Implementation faced resistance; the decision did not instantly integrate every school."
+      },
+      {
+        "id": "255db8fa-716a-5390-a9c7-12769f58dcca",
+        "question": "Why did the Montgomery bus boycott matter?",
+        "answer": "In 1955–1956, organized refusal to ride segregated city buses combined economic pressure, community networks, and legal action. Collective work sustained the campaign."
+      },
+      {
+        "id": "a6362a21-3dab-539a-9170-ad44dc9faeeb",
+        "question": "What did the 1961 Freedom Riders challenge?",
+        "answer": "They tested segregation on interstate buses and in related terminals despite existing federal rulings. Violent resistance exposed the gap between legal rights and enforcement."
+      },
+      {
+        "id": "da051152-a114-5233-99a4-87fd3b607423",
+        "question": "What did the Civil Rights Act of 1964 address?",
+        "answer": "It prohibited discrimination in covered public accommodations and employment, among other areas. Different titles had different coverage; it did not instantly end all inequality."
+      },
+      {
+        "id": "c69d5759-c34b-5c7a-897a-3092ca532ba0",
+        "question": "What was the Voting Rights Act of 1965 designed to do?",
+        "answer": "Strengthen federal enforcement against racial discrimination in voting, including tools targeting discriminatory tests and practices. It enforced rights long denied in practice."
+      },
+      {
+        "id": "d356a2a5-0a38-5d1b-86f5-5f3211765880",
+        "question": "What did the Fair Housing Act of 1968 change?",
+        "answer": "It prohibited specified discrimination in covered housing sales and rentals. Enactment did not immediately end residential segregation, unequal wealth, or enforcement problems."
+      },
+      {
+        "id": "70b2e8e2-eaaa-5fa0-a5ce-6b0b463d6210",
+        "question": "What did Black Power emphasize?",
+        "answer": "Many advocates stressed Black pride, political and economic control, and self-determination. Organizations differed; the term did not describe one uniform program or tactic."
+      },
+      {
+        "id": "ae2cf4dd-a024-5a35-90ac-2bf26c0cccc4",
+        "question": "What did Title IX of the 1972 Education Amendments address?",
+        "answer": "Sex discrimination in education programs or activities receiving federal financial assistance, subject to statutory exceptions. It reached beyond athletics alone."
+      },
+      {
+        "id": "9700022a-bdc3-5bc7-8d6a-704a0ae732ec",
+        "question": "What happened to the Equal Rights Amendment during the 1970s?",
+        "answer": "Congress proposed it in 1972, but it did not secure the required 38 state ratifications during that decade. Congressional approval alone did not amend the Constitution."
+      },
+      {
+        "id": "84678a91-6b22-5cc7-a24a-ec24a65711f5",
+        "question": "How did the Delano grape campaign build strength?",
+        "answer": "Filipino workers initiated the 1965 strike; Mexican and Mexican American workers joined. Leaders including Larry Itliong, César Chávez, and Dolores Huerta helped build collective pressure."
+      },
+      {
+        "id": "9007d3a8-737f-55f7-b4e6-5625f3e13948",
+        "question": "What did Native self-determination mean in this era?",
+        "answer": "Activists sought greater control over tribal affairs and protection of rights. The 1975 law enabled tribes to administer certain federally funded services, contrasting with termination policies."
+      },
+      {
+        "id": "84e27e47-6b3f-545d-826c-7361c875cc46",
+        "question": "Why was Stonewall a turning point rather than a beginning from nothing?",
+        "answer": "Resistance to a police raid in New York in 1969 energized gay liberation. Earlier organizations and protests already existed; activism and discrimination continued afterward."
+      }
+    ],
+    "questions": [
+      {
+        "id": "80267971-1a76-5c2c-99e1-efd7cdd83acc",
+        "prompt": "Which claim best states the significance and limit of Brown v. Board of Education?",
+        "options": [
+          "It immediately integrated every public and private school nationwide",
+          "It made segregated public schools lawful if funding was equal",
+          "It addressed only voting tests and left school segregation untouched",
+          "It invalidated state-imposed public-school segregation, but implementation faced resistance"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Brown changed constitutional doctrine for public schooling. The ruling and actual desegregation were distinct stages."
+      },
+      {
+        "id": "e755769f-d3a6-5984-b9c9-1dd83d45eb05",
+        "prompt": "An invented 1956 organizer’s log lists carpools, fundraising, and bus-ridership losses. Which inference is strongest?",
+        "options": [
+          "The campaign depended only on one person’s courtroom testimony",
+          "Community organization helped sustain an economic boycott",
+          "Participants sought to increase the bus company’s revenue",
+          "The boycott itself was a federal law replacing local transit rules"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Organizing and shared resources made prolonged nonparticipation possible. A movement cannot be reduced to a single famous individual."
+      },
+      {
+        "id": "a82a90c8-0b2e-594a-b6d4-b3829094765f",
+        "prompt": "Why are the Freedom Rides useful evidence about civil rights in 1961?",
+        "options": [
+          "They established that no federal transport ruling had ever addressed segregation",
+          "They sought to restore separate waiting rooms on interstate routes",
+          "They exposed resistance to implementing existing interstate desegregation rulings",
+          "They were organized to test the ratification of a constitutional amendment"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The rides challenged the gap between federal legal protections and local practices; they were not a constitutional ratification campaign."
+      },
+      {
+        "id": "2c3f8130-7610-5390-a69d-be31677a8cdd",
+        "prompt": "Which pairing correctly identifies a major target of the Civil Rights Act of 1964?",
+        "options": [
+          "Public accommodations and employment discrimination",
+          "Tribal administration of federal services",
+          "Sex discrimination specifically under the 1972 education amendments",
+          "Constitutional ratification of the Equal Rights Amendment"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The 1964 act addressed discrimination through multiple titles, including covered public accommodations and employment. Later laws had different scopes."
+      },
+      {
+        "id": "f3958561-c228-5d06-a756-acac99d66a6a",
+        "prompt": "What distinguishes the Voting Rights Act of 1965 from the Fifteenth Amendment?",
+        "options": [
+          "It first inserted a voting-rights protection into the Constitution",
+          "It added federal enforcement tools against discriminatory voting practices",
+          "It repealed the constitutional protection against racial voting discrimination",
+          "It transferred every state election permanently to private organizations"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The Fifteenth Amendment dated to 1870. The 1965 statute strengthened enforcement against practices that had defeated its promise."
+      },
+      {
+        "id": "5276674a-8739-5955-bdd4-75429aff62d3",
+        "prompt": "A researcher finds a housing-discrimination ban in 1968 and persistent segregation afterward. Which conclusion is most defensible?",
+        "options": [
+          "The law must have required residential segregation",
+          "The law guaranteed equal family wealth upon enactment",
+          "The continued inequality proves that no housing law was passed",
+          "A legal reform can coexist with continued barriers and unequal outcomes"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "A statute changes legal rules; compliance, enforcement, and accumulated inequality affect outcomes. Persistence does not erase enactment."
+      },
+      {
+        "id": "f2a97871-deea-581d-acb8-29281cdb6a5a",
+        "prompt": "An invented 1967 group advocates Black cultural pride and community control of local institutions. Which interpretation fits best?",
+        "options": [
+          "It expresses themes associated with Black Power",
+          "It proves all Black activists rejected political participation",
+          "It calls for restoring legal segregation as the sole national goal",
+          "It shows every civil-rights organization used an identical program"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Pride and control over community institutions were important themes. The evidence cannot turn varied organizations into one uniform movement."
+      },
+      {
+        "id": "eecd4205-1019-5acf-99b7-fe37b98fb381",
+        "prompt": "Which situation most directly falls within Title IX’s original education focus?",
+        "options": [
+          "Racial barriers to voter registration in a county office",
+          "A landlord’s refusal to rent based on race",
+          "Sex-based exclusion from a covered federally funded education program",
+          "State ratification of a proposed constitutional amendment"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Title IX concerned sex discrimination in federally assisted education, with statutory exceptions. Voting, housing, and amendments involve different rules."
+      },
+      {
+        "id": "17e3d7f1-476c-543f-95f9-72c2168539a8",
+        "prompt": "Why is congressional approval of the ERA in 1972 insufficient evidence that it became part of the Constitution in the 1970s?",
+        "options": [
+          "Any congressional resolution automatically amends the Constitution",
+          "Title IX eliminated the need for states to act on the ERA",
+          "A proposed amendment also needed the required state ratifications",
+          "A presidential signature alone could replace the ratification stage"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Proposal and ratification are separate steps. The ERA lacked the required 38 state approvals during the 1970s."
+      },
+      {
+        "id": "876be8f3-2a98-5d48-8bd0-f204ea1e5671",
+        "prompt": "An invented 1960s leaflet asks shoppers to avoid grapes to support striking farmworkers. What mechanism does it describe?",
+        "options": [
+          "Consumer pressure supporting a labor-organizing campaign",
+          "A federal order nationalizing every vineyard",
+          "A campaign to reduce workers’ bargaining power",
+          "An electoral rule changing voter-registration qualifications"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Boycotts extended pressure beyond the fields to consumers. Filipino and Mexican-origin workers built an important coalition."
+      },
+      {
+        "id": "1b3c3616-f527-5e5e-87ea-9fe35d35154c",
+        "prompt": "Which policy best reflects the 1970s shift toward Native self-determination?",
+        "options": [
+          "Ending tribal status to absorb all Native people into state systems",
+          "Allowing tribes to administer certain federally funded services",
+          "Making the Alcatraz occupation a transfer of every federal property",
+          "Requiring tribal governments to abandon their legal identities"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The 1975 law supported tribal administration. Self-determination differs from termination; activists’ demands were not all fully achieved."
+      },
+      {
+        "id": "d8df7b2d-ac1e-5906-a4c2-0939846911e4",
+        "prompt": "Which interpretation of the 1969 Stonewall uprising is best supported?",
+        "options": [
+          "It was the first time any American had organized for gay rights",
+          "It immediately ended nationwide discrimination by changing federal law",
+          "It occurred only after every state had already repealed anti-gay laws",
+          "It accelerated gay liberation while building on earlier rights activism"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Stonewall followed earlier organizing and helped energize new efforts. It was a turning point, not an instant nationwide legal settlement."
+      }
+    ]
+  }
+}

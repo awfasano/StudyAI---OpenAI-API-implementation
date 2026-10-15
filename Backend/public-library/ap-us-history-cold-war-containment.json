@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-cold-war-containment",
+  "courseID": "ap-us-history",
+  "summary": "Compare Cold War strategies with 12 cards, 12 original questions, a decision timeline, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Cold War choices: contain, compete, negotiate",
+    "notes": "AP U.S. History: containment and its consequences, 1945–1980\n\nTimeline: 1947 Truman Doctrine and loyalty program; 1948 Marshall Plan; 1949 NATO; 1950–1953 Korean War; 1962 Cuban missile crisis; 1964 Tonkin resolution; 1968 Tet Offensive; 1972 SALT I; 1973 War Powers Resolution; 1975 fall of South Vietnam.\n\nContainment aimed to limit communist expansion through different tools: aid, alliances, force, and diplomacy. Officials disagreed about priorities and methods. Local nationalism and civil conflicts mattered; countries were not simply pieces controlled by Washington or Moscow. The nuclear danger made escalation a central concern.\n\nAt home, loyalty investigations and accusations linked security fears to civil-liberties disputes. Overseas military commitments also raised questions about presidential authority, congressional oversight, and official credibility.\n\nReasoning example (invented practice): a 1968 student compares an optimistic official progress claim with news of coordinated attacks across South Vietnam. The contrast can explain increased skepticism; it does not establish that the attackers won every battle or that all Americans changed their minds.\n\nShort response: Compare one economic and one military method of containment. Model: Marshall aid sought European recovery and political stability; the U.S.-led UN intervention resisted North Korea’s invasion of South Korea. Both opposed communist expansion through different means. Self-check: name each policy, state its mechanism, and avoid treating aid as combat.\n\nCommon mistakes: containment is not identical to forcibly overthrowing every communist government; an armistice is not a peace treaty; McCarthy was a senator, not head of HUAC; a domino prediction is not a proven law; détente did not end the Cold War. Original focused practice, not an official exam or complete unit.\n\nReferences: https://history.state.gov/milestones/1945-1952/kennan; https://history.state.gov/milestones/1969-1976/salt",
+    "cards": [
+      {
+        "id": "5ca2fb0e-b83e-55ec-8e19-305362afed49",
+        "question": "What was containment?",
+        "answer": "A strategy to limit the spread of Soviet influence and communism. Administrations used economic, diplomatic, and military tools; they differed over where and how to act."
+      },
+      {
+        "id": "e0c9da54-15e2-5ea0-b2a1-ee65bdfca033",
+        "question": "What did the Truman Doctrine initially seek in 1947?",
+        "answer": "Economic and military aid for Greece and Turkey, framed as resisting coercion and communist expansion. It signaled broader U.S. responsibility beyond wartime alliances."
+      },
+      {
+        "id": "6addbfb9-16fa-5587-8a62-141c3031584e",
+        "question": "How could Marshall Plan aid serve containment?",
+        "answer": "European reconstruction could strengthen economies and political stability, reducing conditions seen as favorable to communist movements. Aid began under the 1948 program."
+      },
+      {
+        "id": "43c2cf33-c5b8-58cd-83da-d9d84546e1bb",
+        "question": "What distinguished NATO from the Marshall Plan?",
+        "answer": "NATO, created in 1949, was a collective-defense alliance. The Marshall Plan primarily supplied economic recovery assistance; the tools complemented one another."
+      },
+      {
+        "id": "458b1ff3-51d4-50cb-a931-a736957072e9",
+        "question": "What did the 1953 Korean armistice accomplish?",
+        "answer": "It stopped major hostilities and established a demilitarized zone. Korea remained divided; the agreement was not a peace treaty reunifying the peninsula."
+      },
+      {
+        "id": "b44d8535-abc3-5c11-86f2-33178a704dcd",
+        "question": "How did Cold War fears affect civil liberties at home?",
+        "answer": "Federal loyalty investigations and congressional inquiries could damage careers and chill dissent. Senator McCarthy’s investigations were distinct from the House committee, HUAC."
+      },
+      {
+        "id": "c43e2b35-82b9-5cc6-88f8-e0ef50404ce6",
+        "question": "How was the 1962 Cuban missile crisis resolved?",
+        "answer": "Soviet missiles left Cuba after negotiations: a U.S. noninvasion assurance and a private agreement to remove U.S. Jupiter missiles from Turkey were key terms."
+      },
+      {
+        "id": "9cb21639-49bf-5c7f-96d7-01ef580a6af5",
+        "question": "What did the domino theory predict?",
+        "answer": "A communist victory in one country could encourage neighboring countries to follow. Policymakers used the prediction to justify commitments; it was not an inevitable law."
+      },
+      {
+        "id": "d95c19b4-64ce-5101-b089-3d9e9eb11b47",
+        "question": "Why did the Gulf of Tonkin Resolution matter in 1964?",
+        "answer": "Congress gave Johnson broad authority to use force in Southeast Asia. It supported escalation without a formal declaration of war; reports of a second attack were disputed."
+      },
+      {
+        "id": "524519da-6cf7-5cfe-8c4e-1861f0308401",
+        "question": "Why was the Tet Offensive a political turning point in 1968?",
+        "answer": "U.S. and South Vietnamese forces repelled the attacks, but their scope undermined optimistic progress claims and intensified doubts about the war."
+      },
+      {
+        "id": "a79345c6-6d3f-5a2b-9f8b-12fd755e6377",
+        "question": "What was détente, and what did SALT I do?",
+        "answer": "Détente sought reduced U.S.-Soviet tensions. The 1972 SALT I agreements limited some nuclear systems; they did not abolish arsenals or end ideological rivalry."
+      },
+      {
+        "id": "183feed9-354d-552e-a6c5-a3ec71a74c41",
+        "question": "What was the aim of the 1973 War Powers Resolution?",
+        "answer": "Congress sought a stronger role in decisions about armed hostilities through consultation, reporting, and time limits. It passed over Nixon’s veto amid Vietnam-era concerns."
+      }
+    ],
+    "questions": [
+      {
+        "id": "62529144-5534-5583-a94c-d11a848b14b4",
+        "prompt": "Which policy most clearly reflects containment rather than rollback?",
+        "options": [
+          "Withdrawing from all political and economic activity abroad",
+          "Preventing further communist expansion while avoiding a war to overthrow every communist regime",
+          "Launching wars to replace all communist governments immediately",
+          "Accepting every territorial expansion to avoid diplomatic disputes"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Containment sought to block expansion. Its methods varied; it was neither total disengagement nor universal forced regime change."
+      },
+      {
+        "id": "924f3875-88e5-5085-a578-3fdb1dacc9c0",
+        "prompt": "An invented 1947 briefing requests aid to Greece and Turkey after Britain can no longer sustain support. Which policy fits?",
+        "options": [
+          "The Marshall Plan’s 1948 European recovery program",
+          "The 1949 North Atlantic Treaty",
+          "The 1972 SALT I agreements",
+          "The Truman Doctrine"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The initial Truman Doctrine request concerned Greece and Turkey. Similar anticommunist goals do not make different programs interchangeable."
+      },
+      {
+        "id": "aeafe36f-de6e-5fe7-b9f2-1662b9cd589a",
+        "prompt": "Which mechanism best links the Marshall Plan to containment?",
+        "options": [
+          "Economic recovery could strengthen political stability against communist influence",
+          "Aid legally enrolled every recipient in a military alliance",
+          "Recovery required replacing all European governments with U.S. governors",
+          "The plan prohibited European trade with the United States"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Recovery aid could address economic distress and support stable partners. It was not itself the NATO treaty or direct colonial administration."
+      },
+      {
+        "id": "3264e5a4-8b65-591a-b2e7-0841415c9f7c",
+        "prompt": "Which comparison is accurate?",
+        "options": [
+          "NATO provided only food aid; the Marshall Plan stationed combat units",
+          "Both were treaties requiring immediate war against the Soviet Union",
+          "NATO emphasized collective defense; the Marshall Plan emphasized recovery aid",
+          "Both were domestic programs unrelated to European security"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Different instruments served overlapping security goals. A defense alliance and an economic assistance program are distinct."
+      },
+      {
+        "id": "c4e5915f-dab2-5f37-89ab-297cfa3aa87e",
+        "prompt": "What was the outcome of the Korean War’s 1953 armistice?",
+        "options": [
+          "A peace treaty united Korea under the South Korean government",
+          "North Korea incorporated South Korea under a single government",
+          "All foreign interests in Korea ended through a reunification agreement",
+          "Fighting largely stopped while the peninsula remained divided"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The armistice established a ceasefire framework, not reunification or a final peace treaty. U.S.-led UN forces had defended South Korea after the 1950 invasion."
+      },
+      {
+        "id": "94f3ce77-b199-5ea9-806b-8dfdaac7bd48",
+        "prompt": "Which statement accurately connects the Red Scare to American institutions?",
+        "options": [
+          "McCarthy chaired the House Un-American Activities Committee",
+          "Loyalty investigations raised civil-liberties issues, and McCarthy served in the Senate",
+          "HUAC was a Supreme Court tribunal that tried espionage cases",
+          "Every person accused in a loyalty inquiry was convicted of espionage"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Separate executive and congressional investigations operated during the Red Scare. An accusation or employment penalty is not a criminal conviction."
+      },
+      {
+        "id": "297dd489-9a4e-57a9-861b-9ee2c6aaecc5",
+        "prompt": "What best explains the outcome of the Cuban missile crisis?",
+        "options": [
+          "The United States invaded Cuba and overthrew its government",
+          "The Soviet Union permanently retained the missiles discovered in Cuba",
+          "Pressure and negotiated concessions helped avoid direct U.S.-Soviet war",
+          "Both countries eliminated their entire nuclear arsenals"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "A naval quarantine and diplomacy were followed by Soviet withdrawal, a U.S. noninvasion assurance, and a private Turkey-missile agreement."
+      },
+      {
+        "id": "e3ee26c4-4188-591d-b9d1-4b5579ff731f",
+        "prompt": "An invented 1950s official warns that losing one Southeast Asian country will endanger its neighbors. What is the main reasoning?",
+        "options": [
+          "A domino-style prediction of regional communist expansion",
+          "A promise that nationalism cannot affect Cold War conflicts",
+          "An argument that military alliances have no political effects",
+          "A claim that communist states always oppose one another"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The warning links one outcome to possible regional consequences. Identifying that argument does not prove the prediction inevitable."
+      },
+      {
+        "id": "fb95ebf5-477e-5e7e-b3ca-6ea3ca4d16c4",
+        "prompt": "What was a major effect of the Gulf of Tonkin Resolution?",
+        "options": [
+          "It required immediate withdrawal of all U.S. advisers from Vietnam",
+          "It expanded presidential authority for military action in Southeast Asia",
+          "It formally declared war on every communist government",
+          "It negotiated a permanent partition accepted by all Vietnamese factions"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Congress supplied broad authorization used for escalation. The resolution was not a formal declaration of war or a peace settlement."
+      },
+      {
+        "id": "2ca5a463-f895-5cab-9c38-d26282a57e88",
+        "prompt": "An invented 1968 news comparison contrasts official optimism with widespread Tet attacks. What inference is best supported?",
+        "options": [
+          "Events could weaken public confidence in official progress reports",
+          "The attacks prove U.S. forces lost every military engagement",
+          "The attacks immediately ended all U.S. participation in Vietnam",
+          "The comparison measures the opinion of every American voter"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The surprise and reach of Tet challenged credibility despite communist battlefield losses. A source comparison cannot establish universal opinion."
+      },
+      {
+        "id": "6dcb64dd-ed32-5af8-aec4-9be5637572ea",
+        "prompt": "Which statement best describes détente and SALT I in 1972?",
+        "options": [
+          "Both sides abolished nuclear weapons and dissolved their alliances",
+          "The Soviet Union joined NATO as part of the arms agreements",
+          "SALT I ended all U.S. involvement in conflicts beyond Europe",
+          "Negotiation limited some weapons systems while strategic competition continued"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Arms limits were an effort to manage rivalry. They were partial, not disarmament or the end of the Cold War."
+      },
+      {
+        "id": "27489f60-d1e5-524f-9c82-4ee8b8090fa7",
+        "prompt": "Why did Congress pass the War Powers Resolution in 1973?",
+        "options": [
+          "To transfer the constitutional power to declare war solely to the president",
+          "To approve the initial deployment of U.S. troops to Korea",
+          "To reassert congressional oversight of presidential military commitments",
+          "To make every foreign deployment exempt from reporting requirements"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Vietnam-era concern about executive power helped drive consultation, reporting, and time-limit provisions. Congress overrode Nixon’s veto."
+      }
+    ]
+  }
+}

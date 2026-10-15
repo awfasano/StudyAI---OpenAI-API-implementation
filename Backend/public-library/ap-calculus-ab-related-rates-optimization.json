@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-related-rates-optimization",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Units 4–5 practice: 12 cards and 12 questions on related rates, geometric models, feasible domains, and justified optimization.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Change makers: rates and best-fit designs",
+    "notes": "AP Calculus AB • Applied derivatives from Units 4 and 5\n\nMODEL BEFORE DIFFERENTIATING\nDefine variables with units, draw or describe the geometry, and state what stays fixed. In related rates, every changing quantity is a function of the same time t. Differentiate the relationship before inserting the instantaneous measurements. Increasing quantities have positive rates; decreasing quantities have negative rates.\n\nWORKED RATE EXAMPLE\nA vertical conical tank with its vertex at the bottom and horizontal top has fixed height 8 m and top radius 4 m. Water of depth h forms a similar cone, so its surface radius is r=h/2. Thus V=(pi/3)r^2h=pi*h^3/12, and dV/dt=(pi*h^2/4)(dh/dt). At h=2 m with inflow dV/dt=3pi m^3/min, 3pi=pi*(dh/dt), so dh/dt=3 m/min. The tank dimensions are fixed, but the water radius changes.\n\nOPTIMIZATION IS A DOMAIN PROBLEM\nWrite the quantity to maximize or minimize as one function of one variable. State the feasible domain, find interior critical points, and justify the global answer with signs, endpoints, or boundary limits as appropriate. A point outside the domain is not a candidate. On an open domain, simply invoking the Extreme Value Theorem is invalid.\n\nFor a box made by cutting squares of side x from each corner of an L-by-W sheet, with L≥W, the volume is x(L-2x)(W-2x), with 0 < x < W/2. The endpoints represent degenerate boxes and are not usable designs, though their limiting volumes help compare candidates.\n\nFor a closest-point problem, minimize squared distance when distance is nonnegative: squaring preserves its order and usually simplifies derivatives. For profit, subtract cost from revenue before optimizing; maximum revenue need not mean maximum profit.\n\nMINI WRITTEN RESPONSE\nAn open-top cylinder must hold 16pi cm^3. Its base and side use the same material. Express surface area using radius r > 0, find the radius and height using the least material, and justify a global minimum.\nSelf-check: h=16/r^2 and S=pi*r^2+2pi*r*h=pi*r^2+32pi/r. S′=2pi*r-32pi/r^2=2pi(r^3-16)/r^2. It is negative before r=cube_root(16) and positive after, giving a global minimum. h=16/r^2=r at that radius. The open top is why there is only one circular base.\n\nCOMMON MISTAKES\nDo not freeze a changing dimension too early. Distinguish a shadow’s length from the position of its tip. Include units in rates. Respect positive lengths, angle conventions, and domain restrictions. Distinguish open-top from closed containers.\n\nScope: https://apcentral.collegeboard.org/courses/ap-calculus-ab (checked October 15, 2026). Original AIcademy practice, not official AP questions, a complete unit, or a predicted score.",
+    "cards": [
+      {
+        "id": "234ee7b3-87ff-5204-b69c-9c7eff752eab",
+        "question": "For a fixed-length ladder against a perpendicular wall, how do x and y relate?",
+        "answer": "If x is its base distance and y its top height, x^2+y^2=L^2. Differentiating gives x*x′+y*y′=0 because L is constant."
+      },
+      {
+        "id": "72f9da99-9ce3-58fb-a338-f691d9c7367c",
+        "question": "Why should instantaneous measurements usually be inserted after differentiating a related-rates equation?",
+        "answer": "Inserting a changing measurement as a constant too early can erase its rate. First differentiate the full relationship with respect to time."
+      },
+      {
+        "id": "07fbb374-f820-5ad0-8563-a15dfc1dcf27",
+        "question": "How does a cone’s geometry link water-surface radius and depth?",
+        "answer": "In a fixed vertical cone with its vertex at the bottom and horizontal top with top radius R and height H, similarity gives r/h=R/H while water is inside the cone."
+      },
+      {
+        "id": "90d9226e-5a28-5c45-91d6-0b3abe61ab40",
+        "question": "If both dimensions of a rectangle change, what is its area rate?",
+        "answer": "For A=LW, A′=L′W+LW′. Both changing dimensions contribute; multiplying their rates is incorrect."
+      },
+      {
+        "id": "8602281c-296c-57f6-97c0-f655020b1d35",
+        "question": "How can the distance rate between two travelers on perpendicular roads be found?",
+        "answer": "Use d^2=x^2+y^2, so d′=(xx′+yy′)/d for d > 0. Signs depend on whether each distance from the intersection increases or decreases."
+      },
+      {
+        "id": "d46c91dd-e5b3-5499-a0fc-d4b5263ec804",
+        "question": "For a lamp of height H and person of height h < H, how do distance x and shadow length s relate on level ground?",
+        "answer": "Similar triangles give H/(x+s)=h/s, hence (H-h)s=hx. The shadow tip is at x+s, not at s alone."
+      },
+      {
+        "id": "b6b1679c-278c-5743-b934-72b734ffed80",
+        "question": "For an open box cut from a 14-by-10 sheet, what domain is physically feasible for the cut size x?",
+        "answer": "0 < x < 5. Height x and base dimensions 14-2x and 10-2x must all be positive."
+      },
+      {
+        "id": "427a108f-f73a-5f1e-9d96-6fd71a3b1e08",
+        "question": "A closed cylinder has volume V fixed. How can its area depend only on radius?",
+        "answer": "With r > 0, h=V/(pi*r^2). Area S=2pi*r^2+2pi*r*h becomes S=2pi*r^2+2V/r."
+      },
+      {
+        "id": "020ad753-6e2b-5085-9cbb-7e27944c3ccf",
+        "question": "Why can squared distance replace distance in a minimum problem?",
+        "answer": "Distance is nonnegative and squaring is strictly increasing on nonnegative numbers, so both have the same minimizing points."
+      },
+      {
+        "id": "e3c13948-8789-511a-9a26-1d3851157024",
+        "question": "What distinguishes profit maximization from revenue maximization?",
+        "answer": "Profit is revenue minus cost. If cost varies with output, its derivative changes the maximizing quantity."
+      },
+      {
+        "id": "1c8e8e9e-87b8-52f3-b3fd-c5324f7b472f",
+        "question": "What proves a critical point is a global minimum over its entire domain?",
+        "answer": "If f is continuous on an interval and differentiable except possibly at an interior candidate c, then f′<0 everywhere before c and f′>0 everywhere after c prove a global minimum at c."
+      },
+      {
+        "id": "2780a34e-ee6f-5f32-9075-f99dbb9ceb4f",
+        "question": "A beam hits a straight wall at x=d tan θ from the nearest point. What is x′ if d is fixed?",
+        "answer": "x′=d sec^2(θ)θ′, with θ in radians and measured from the perpendicular to the wall. The sign follows θ′."
+      }
+    ],
+    "questions": [
+      {
+        "id": "b1d4028b-7f7d-5092-8509-32a5b5e1f372",
+        "prompt": "A 13 m ladder touches a vertical wall and level ground. Its base is 5 m from the wall and moves away at 2 m/s. What is the top’s signed vertical rate then?",
+        "options": [
+          "5/6 m/s",
+          "-12/5 m/s",
+          "-2 m/s",
+          "-5/6 m/s"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The top height is sqrt(13^2-5^2)=12 m. From x*x′+y*y′=0, y′=-(5*2)/12=-5/6 m/s, so the top descends."
+      },
+      {
+        "id": "bac65943-24de-5ab4-b079-5b4ec39eee34",
+        "prompt": "A spherical balloon has radius 3 cm and volume increasing at 36pi cm^3/s. Using V=(4/3)pi*r^3, what is dr/dt then?",
+        "options": [
+          "3 cm/s",
+          "1 cm/s",
+          "4 cm/s",
+          "1/3 cm/s"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Differentiate to get V′=4pi*r^2*r′. At r=3, 36pi=36pi*r′, so r′=1 cm/s."
+      },
+      {
+        "id": "8ee0a944-7116-571f-85a6-f7d6fff0fee9",
+        "prompt": "A vertical conical tank with its vertex at the bottom and horizontal top has height 12 m and top radius 4 m. Water enters at 4pi m^3/min. At water depth 6 m, what is the depth’s rate of increase?",
+        "options": [
+          "1 m/min",
+          "3 m/min",
+          "1/3 m/min",
+          "4 m/min"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Similarity gives r=h/3, hence V=pi*h^3/27 and V′=(pi*h^2/9)h′. At h=6, 4pi=4pi*h′, so h′=1 m/min."
+      },
+      {
+        "id": "148fea23-7d3c-58e6-b14d-15c530e6af96",
+        "prompt": "A rectangle is 6 cm long and 4 cm wide. Its length decreases at 1 cm/s while its width increases at 2 cm/s. What is its signed area rate?",
+        "options": [
+          "-2 cm^2/s",
+          "16 cm^2/s",
+          "8 cm^2/s",
+          "-8 cm^2/s"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "A′=L′W+LW′=(-1)(4)+(6)(2)=8 cm^2/s. Both dimensions vary, and the length rate is negative."
+      },
+      {
+        "id": "28aba49c-571d-5cdb-94f4-3e3e1770bd35",
+        "prompt": "Two cars move away from the same intersection along perpendicular roads. One is 3 km away at 40 km/h; the other is 4 km away at 30 km/h. How fast is their separation increasing?",
+        "options": [
+          "70 km/h",
+          "48 km/h",
+          "50 km/h",
+          "24 km/h"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Their separation is sqrt(3^2+4^2)=5 km. Differentiating d^2=x^2+y^2 gives d′=(3*40+4*30)/5=48 km/h."
+      },
+      {
+        "id": "36d4c4e1-7fed-573a-b65c-4172eb0202ef",
+        "prompt": "A 2 m tall person walks directly away from a 6 m lamp at 3 m/s on level ground. How fast does the length of the person’s shadow increase?",
+        "options": [
+          "3 m/s",
+          "4.5 m/s",
+          "9 m/s",
+          "1.5 m/s"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "For distance x from the lamp and shadow length s, similarity gives 6/(x+s)=2/s, so s=x/2 and s′=1.5 m/s. The tip moves at x′+s′=4.5 m/s."
+      },
+      {
+        "id": "a5ddbbd0-f906-54ce-8b98-44388029e80b",
+        "prompt": "A rectangular pen borders a straight river, so only the other three sides need fencing. With 60 m of fence and positive dimensions, what is its greatest area?",
+        "options": [
+          "900 m^2",
+          "225 m^2",
+          "450 m^2",
+          "400 m^2"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Let x be either side perpendicular to the river. Then y=60-2x and A=x(60-2x), 0 < x < 30. A′=60-4x changes from positive to negative at x=15; y=30 and A=450."
+      },
+      {
+        "id": "914b9e90-2a70-5444-b656-d2d12c771c03",
+        "prompt": "An open box is made by cutting equal squares of side x from an 18 cm by 12 cm sheet and folding up the sides. Which x gives the greatest volume?",
+        "options": [
+          "5-sqrt(7) cm",
+          "5+sqrt(7) cm",
+          "3 cm",
+          "6 cm"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "V=x(18-2x)(12-2x), with 0 < x < 6. V′=12(x^2-10x+18) vanishes at 5±sqrt(7). Only the smaller root is feasible; V′ changes from positive to negative there."
+      },
+      {
+        "id": "03710ec4-5d49-59ff-b1a3-3ce52f118287",
+        "prompt": "A closed cylinder must hold 54pi cm^3. Base, lid, and side use the same material. What radius minimizes its surface area?",
+        "options": [
+          "6 cm",
+          "sqrt(3) cm",
+          "3 cm",
+          "9 cm"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "h=54/r^2, so S=2pi*r^2+108pi/r for r > 0. S′=4pi(r^3-27)/r^2 is negative for r < 3 and positive for r > 3, giving the global minimum at r=3."
+      },
+      {
+        "id": "a4dd2de0-6478-5d3e-aee8-d5df07ae37b7",
+        "prompt": "For all points (x,x^2) on y=x^2, what is the minimum squared distance to (0,3)?",
+        "options": [
+          "11/4",
+          "9",
+          "5/2",
+          "3"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Squared distance is D^2=x^2+(x^2-3)^2=(x^2-5/2)^2+11/4. It is minimized when x^2=5/2, so the minimum is 11/4 at two points."
+      },
+      {
+        "id": "bf74280a-8dfd-56fe-95ba-79d0f9a9e893",
+        "prompt": "A continuous production model sells q units at price 50-q/2 dollars per unit for 0≤q≤100. Cost is 100+10q dollars. Which q maximizes profit?",
+        "options": [
+          "50",
+          "100",
+          "20",
+          "40"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Profit is q(50-q/2)-(100+10q)=40q-q^2/2-100. Its derivative 40-q is positive before 40 and negative after, so q=40 gives the absolute maximum on the stated domain."
+      },
+      {
+        "id": "ded216db-fd54-5d80-b0ba-cd25617d78e5",
+        "prompt": "A spotlight is 10 m from a straight wall. Its angle θ is measured from the perpendicular toward a spot with coordinate x=10 tan θ. If θ increases at 0.2 rad/s, what is x′ at θ=pi/4?",
+        "options": [
+          "2 m/s",
+          "4 m/s",
+          "1 m/s",
+          "20 m/s"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Differentiate using radians: x′=10 sec^2(θ)θ′. At pi/4, sec^2 θ=2, so x′=10*2*0.2=4 m/s."
+      }
+    ]
+  }
+}

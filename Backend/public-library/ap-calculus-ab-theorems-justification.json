@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-theorems-justification",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Units 1 and 5 practice: 12 cards and 12 questions on theorem conditions, existence versus uniqueness, derivative bounds, and counterexamples.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Can you prove it? Calculus theorem lab",
+    "notes": "AP Calculus AB • Theorem reasoning from Units 1 and 5\n\nCHECK CONDITIONS, THEN CLAIM ONLY THE CONCLUSION\nThe Intermediate Value Theorem (IVT) applies to a continuous function on [a,b]. A value strictly between f(a) and f(b) is reached at some interior point. Existence alone does not establish uniqueness or locate the point.\n\nThe Extreme Value Theorem (EVT) says a continuous function on a closed, bounded interval attains a maximum and minimum. Neither differentiability nor distinct extrema locations is required. Missing a condition removes the guarantee; it does not prove extrema are absent. For example, a constant function on an open interval still has extrema.\n\nThe Mean Value Theorem (MVT) requires continuity on [a,b] and differentiability on (a,b). Some interior derivative equals the endpoint secant slope. Endpoint differentiability is unnecessary. When endpoint values agree, the secant slope is zero; this equal-endpoint case is called Rolle’s theorem. The number of qualifying points need not be one.\n\nWORKED JUSTIFICATION\nLet f be continuous on [1,4], differentiable on (1,4), with f(1)=2 and f(4)=11. The hypotheses give an interior c with f′(c)=(11-2)/(4-1)=3. They do not say c=2.5, that f′ is always 3, or that f takes the value 3 at c. For comparison, IVT guarantees an interior point where f=5, a claim about a function value rather than a derivative.\n\nCOUNTEREXAMPLES AND BOUNDS\nFor |x| on [-1,1], equal endpoint values do not force a horizontal tangent: the corner at 0 violates differentiability. For 1/x on (0,1], continuity does not force a maximum because the interval omits 0 and the function is unbounded above.\n\nIf f′≥m on (a,b), and the MVT hypotheses hold, then f(b)-f(a)≥m(b-a). A strictly positive derivative throughout an interval gives strict increase, which can combine with IVT to prove exactly one root. A zero derivative throughout an interval makes the function constant there by MVT.\n\nMINI WRITTEN RESPONSE\nA function is continuous on [-2,3], differentiable on (-2,3), with f(-2)=-4, f(3)=6, and f′(x)>0 throughout the open interval. Explain why exactly one root lies in (-2,3), and why f′(c)=2 somewhere there.\nSelf-check: IVT gives at least one root because 0 lies between the endpoint values. Positivity of f′ gives strict increase, so there cannot be two roots. MVT gives f′(c)=[6-(-4)]/[3-(-2)]=2. The root and c need not be the same point.\n\nCOMMON MISTAKES\nDo not replace “some interior point” with the midpoint. A theorem whose hypotheses fail is inconclusive. Endpoints can attain absolute extrema with nonzero derivatives; the stationary-point rule applies to differentiable interior extrema.\n\nScope: https://apcentral.collegeboard.org/courses/ap-calculus-ab (checked October 15, 2026). Original AIcademy practice, not official AP questions, a complete unit, or a predicted score.",
+    "cards": [
+      {
+        "id": "1c0aaa2f-7aa4-56eb-8bcd-381645409a18",
+        "question": "How can signs at three inputs guarantee two distinct roots?",
+        "answer": "If f is continuous from a to c and f(a), f(b), f(c) alternate signs for a<b<c, IVT gives one root in (a,b) and another in (b,c)."
+      },
+      {
+        "id": "33c46283-11d6-5bc7-bab3-b7ef6664cce4",
+        "question": "Why do opposite endpoint signs alone fail to guarantee a zero?",
+        "answer": "A discontinuous function can jump from negative to positive without taking the value zero. Continuity on the whole interval is needed for IVT."
+      },
+      {
+        "id": "cd6bc90d-7115-5054-8d7f-bc7bd8e18a36",
+        "question": "Must a function be differentiable to use the Extreme Value Theorem?",
+        "answer": "No. Continuity on a closed, bounded interval is enough, even if the graph has a corner."
+      },
+      {
+        "id": "9dde15af-9085-5166-84f4-b50537a53cbf",
+        "question": "If an interval is open, does that prove its continuous functions lack extrema?",
+        "answer": "No. EVT gives no general guarantee there, but extrema can still occur; a constant function attains both everywhere."
+      },
+      {
+        "id": "44a83df5-be85-586e-9290-3b0f2f361b95",
+        "question": "Does the Mean Value Theorem require derivatives at the endpoints?",
+        "answer": "No. It requires continuity on the closed interval and differentiability only in its interior."
+      },
+      {
+        "id": "c8e1de8b-2110-5a20-b49c-fdf06717077b",
+        "question": "How is Rolle’s theorem the equal-endpoint case of MVT?",
+        "answer": "When f(a)=f(b), the secant slope is zero. Under the MVT hypotheses, f′(c)=0 for at least one c strictly between a and b."
+      },
+      {
+        "id": "10ca16a8-0ee4-5255-81e6-71e4a2b9c738",
+        "question": "Why does |x| on [-1,1] not satisfy Rolle’s hypotheses?",
+        "answer": "It is not differentiable at the interior point 0. Its equal endpoint values therefore do not establish an interior zero derivative."
+      },
+      {
+        "id": "4f35b1bd-7491-59f6-9b02-b0f6522838f8",
+        "question": "Does MVT identify the midpoint as its guaranteed point?",
+        "answer": "No. It guarantees at least one interior point whose tangent slope equals the secant slope, without fixing its location or uniqueness."
+      },
+      {
+        "id": "80fe4612-27b0-510a-b2e3-2863827d91ed",
+        "question": "How can an upper derivative bound f′≤M bound a total change?",
+        "answer": "Under the MVT hypotheses on [a,b], f(b)-f(a)≤M(b-a), since the total change is f′(c)(b-a) for an interior c."
+      },
+      {
+        "id": "2d1de588-36b5-5363-b5ed-d8c2bb0f791e",
+        "question": "What extra fact can turn an IVT root-existence argument into a uniqueness argument?",
+        "answer": "Strict increase or strict decrease on the interval. A strictly monotone function cannot take the same value at two different inputs."
+      },
+      {
+        "id": "2fb37fc6-70ef-5dcc-9224-d6c49e0af264",
+        "question": "If f′=0 everywhere on an open interval, what does MVT imply about f?",
+        "answer": "Any two interior inputs have zero secant slope, so the function has the same value throughout that interval."
+      },
+      {
+        "id": "91f6bb20-3f36-516a-8ced-d1acb8410b2f",
+        "question": "Why can an absolute maximum at a domain endpoint have nonzero derivative?",
+        "answer": "The usual zero-derivative necessity is for differentiable interior local extrema. For example, f(x)=x on [0,1] is largest at 1 although its derivative is 1."
+      }
+    ],
+    "questions": [
+      {
+        "id": "290923f9-199a-5327-89bb-c670142496e3",
+        "prompt": "f is continuous on [-2,4], with f(-2)=5, f(1)=-3, and f(4)=2. What is guaranteed?",
+        "options": [
+          "Exactly one zero in (-2,4).",
+          "At least two distinct zeros: one in (-2,1) and one in (1,4).",
+          "A zero at x=1.",
+          "Exactly two zeros, with no others possible."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "IVT applies separately across each sign change. The open intervals do not overlap, so their roots are distinct. More roots are possible."
+      },
+      {
+        "id": "e93a9449-dbff-56b5-bc71-5222829bb455",
+        "prompt": "Let f(x)=-1 for x<0 and f(x)=1 for x≥0 on [-1,1]. Why is an IVT claim of a zero invalid?",
+        "options": [
+          "The endpoints have the same sign.",
+          "The interval is not closed.",
+          "IVT requires differentiability at every point.",
+          "The function is discontinuous at 0 and never equals zero."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The one-sided limits at 0 are -1 and 1. This jump breaks continuity and the function takes only -1 or 1, so neither value is zero."
+      },
+      {
+        "id": "e927abb4-c913-5752-9906-3935d159bdef",
+        "prompt": "A function is continuous on [0,4] but not differentiable at 2. Which theorem conclusion is guaranteed from these facts?",
+        "options": [
+          "It attains an absolute maximum and an absolute minimum on [0,4].",
+          "Its derivative equals its endpoint secant slope somewhere in (0,4).",
+          "It has a zero in (0,4).",
+          "It attains its maximum at a point with derivative zero."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "EVT requires only continuity on the closed bounded interval. MVT lacks an interior differentiability hypothesis, and endpoint values or locations of extrema are not supplied."
+      },
+      {
+        "id": "08716b72-e8bc-5452-b334-28efeb6eb6de",
+        "prompt": "For f(x)=1/x on (0,2], which statement about absolute extrema is true?",
+        "options": [
+          "Its maximum is 1/2 at 2; it has no minimum.",
+          "It has both extrema because its domain is bounded.",
+          "Its minimum is 1/2 at 2; it has no maximum.",
+          "It has neither extremum because its domain is not closed."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "For 0<x≤2, 1/x≥1/2 with equality at 2. As x→0 from the right the function is unbounded above, so no maximum is attained."
+      },
+      {
+        "id": "3edc1289-c1b2-53b3-bd67-9079826d0ed9",
+        "prompt": "For f(x)=x^3-x on [-1,2], which set lists all c in (-1,2) satisfying the MVT conclusion?",
+        "options": [
+          "{-1,1}",
+          "{0}",
+          "{sqrt(3)}",
+          "{1}"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The secant slope is [f(2)-f(-1)]/3=(6-0)/3=2. Solve 3c^2-1=2 to get ±1; -1 is an endpoint and is excluded."
+      },
+      {
+        "id": "f80e5962-3aa6-5d30-a782-bb93fc5d0628",
+        "prompt": "For f(x)=sqrt(x) on [0,9], which statement is correct?",
+        "options": [
+          "MVT fails because f′(0) is not finite.",
+          "MVT applies and its derivative equals the secant slope at c=9/4.",
+          "MVT applies with c=3.",
+          "MVT fails because f is not differentiable at 9."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The function is continuous on [0,9] and differentiable on (0,9). Its secant slope is 1/3; 1/(2sqrt(c))=1/3 gives c=9/4."
+      },
+      {
+        "id": "2237a4e6-57fe-5ee6-9bf5-259477d17929",
+        "prompt": "For f(x)=|x| on [-1,1], which statement explains what happens to the equal-endpoint MVT conclusion?",
+        "options": [
+          "The derivative is zero at 0 by symmetry.",
+          "Rolle’s theorem gives a zero derivative because continuity is sufficient.",
+          "There is no interior point with derivative zero, and differentiability fails at 0.",
+          "Rolle’s theorem fails because the endpoint values differ."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The derivative is -1 on (-1,0) and 1 on (0,1), and is undefined at 0. The function has equal endpoint values but an interior corner."
+      },
+      {
+        "id": "74dd4162-1618-50f7-8c43-cd64a61becbd",
+        "prompt": "For f(x)=x^3-3x on [-sqrt(3),sqrt(3)], which points satisfy the zero-derivative conclusion of Rolle’s theorem?",
+        "options": [
+          "Both c=-1 and c=1.",
+          "Only c=0.",
+          "Only c=1.",
+          "Only the two endpoints."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The polynomial meets the hypotheses and both endpoint values are 0. Solving f′(c)=3c^2-3=0 gives -1 and 1, both strictly inside the interval."
+      },
+      {
+        "id": "99e321d9-6566-57b0-a525-2ef23e3c505b",
+        "prompt": "f is continuous on [1,4], differentiable on (1,4), f(1)=3, and f′(x)≥2 throughout (1,4). What is guaranteed?",
+        "options": [
+          "f(4)≥9.",
+          "f(4)=9.",
+          "f(4)≥5.5, but it may be less than 9.",
+          "f(4)≤9."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "MVT gives f(4)-f(1)=3f′(c)≥6. Therefore f(4)≥9, with equality possible but not required."
+      },
+      {
+        "id": "452c2563-bd66-5673-9435-61c94191eb55",
+        "prompt": "f is differentiable on the real line, f(-2)=-1, f(5)=8, and f′(x)>0 for -2<x<5. How many zeros does f have in (-2,5)?",
+        "options": [
+          "None.",
+          "At least two.",
+          "Exactly one.",
+          "At least one, but uniqueness cannot be proved."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Differentiability supplies continuity, so IVT gives a zero. Positive derivative gives strict increase by MVT, ruling out two different zeros."
+      },
+      {
+        "id": "17972499-0e50-5345-9fba-edf6276084fa",
+        "prompt": "For f(x)=2x+1 restricted to [0,2], what shows why checking only f′=0 can miss an absolute extremum?",
+        "options": [
+          "The absolute maximum is 1 at 0.",
+          "The absolute maximum is 5 at the endpoint 2, where the formula has derivative 2.",
+          "The derivative is zero at 2 because it is an endpoint.",
+          "There is no absolute maximum because f′ never vanishes."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The function is increasing and reaches 5 at x=2. The zero-derivative condition is for differentiable interior extrema, not endpoint extrema."
+      },
+      {
+        "id": "ac3ce760-3aec-5f46-a129-16fc38634e22",
+        "prompt": "f is differentiable on (1,4), with f′(x)=0 everywhere there and f(2)=7. What is f(3)?",
+        "options": [
+          "0",
+          "1",
+          "It cannot be determined.",
+          "7"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Apply MVT on [2,3], where differentiability gives continuity. f(3)-f(2)=f′(c)(3-2)=0, so f(3)=7."
+      }
+    ]
+  }
+}

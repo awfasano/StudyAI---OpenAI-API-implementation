@@ -1,0 +1,218 @@
+{
+  "id": "ap-us-history-world-wars-global-role",
+  "courseID": "ap-us-history",
+  "summary": "Trace U.S. global choices, 1898–1945, with 12 cards, 12 original questions, a timeline, and a short writing self-check.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "On the world stage: empire to world wars",
+    "notes": "AP U.S. History: global role, 1898–1945\n\nTimeline: 1898 war with Spain; 1899 Philippine-American War begins; 1904 Roosevelt Corollary; 1917 U.S. entry into WWI; 1919–1920 Senate rejects Versailles treaty; 1935 first Neutrality Act; March 1941 Lend-Lease; December 1941 Pearl Harbor and U.S. entry into WWII; 1942 Executive Order 9066; 1945 United Nations charter.\n\nTrack three questions: What goal? What method? What cost? Overseas possessions and Caribbean interventions increased U.S. power while provoking resistance. Open Door diplomacy sought trade access in China. During the world wars, Americans debated aid, intervention, international cooperation, and rights at home. Neutrality did not mean zero foreign trade or diplomacy.\n\nSource reasoning (invented practice): a 1941 leaflet urges sending equipment to Britain while keeping U.S. soldiers out of combat. This supports aid before formal entry, not a declaration of war or evidence that all Americans agreed. Author, audience, date, and purpose limit an inference.\n\nShort response: Explain one change and one continuity in U.S. policy between the aftermaths of WWI and WWII. Model: U.S. membership in the UN contrasted with nonmembership in the League; both debates involved hopes for collective security and concerns about national commitments. Self-check: name both organizations, identify a change, and explain a continuing concern with evidence.\n\nCommon mistakes: Cuba was not annexed with Puerto Rico; the Open Door concerned commerce, not open U.S. immigration; the Lusitania sank in 1915, before U.S. entry in 1917; Lend-Lease preceded Pearl Harbor; wartime incarceration was not proof of individual disloyalty. Original focused practice, not an official exam or complete unit.\n\nReferences: https://history.state.gov/milestones/1914-1920/wwi; https://www.archives.gov/milestone-documents/lend-lease-act",
+    "cards": [
+      {
+        "id": "91ad6723-d474-58f9-823e-bf13b560bd22",
+        "question": "What changed after the Spanish-American War of 1898?",
+        "answer": "Spain ceded Puerto Rico, Guam, and the Philippines to the United States and gave up its claim to Cuba. This expanded U.S. overseas power; Cuba was not annexed."
+      },
+      {
+        "id": "591cb701-f1da-5fd5-954a-5368d196107c",
+        "question": "Why did Filipino nationalists fight U.S. forces in 1899?",
+        "answer": "They sought independence rather than replacement of Spanish rule by American rule. U.S. annexation also sparked domestic debate over empire and self-government."
+      },
+      {
+        "id": "ecf1993d-e736-5721-871f-390d9a6a13c3",
+        "question": "What did the Roosevelt Corollary claim in 1904?",
+        "answer": "A U.S. right to intervene in Latin American nations under certain conditions, presented as preventing European intervention. It expanded a regional policing role."
+      },
+      {
+        "id": "8832ab47-6615-5547-a91d-2ce747d78c6c",
+        "question": "What was the Open Door policy toward China?",
+        "answer": "U.S. diplomacy in 1899–1900 sought equal commercial access for foreign powers and preservation of China’s territorial integrity. It was not an immigration policy."
+      },
+      {
+        "id": "fd07dd85-e883-51b5-934e-a53f74e4d2fe",
+        "question": "Why did the United States enter WWI in 1917?",
+        "answer": "Renewed unrestricted German submarine warfare and the Zimmermann Telegram helped move Wilson and Congress toward war. U.S. entry came years after the war began."
+      },
+      {
+        "id": "7ea350e2-c651-5b7e-8567-e4986956bd90",
+        "question": "How did WWI strain freedom of speech?",
+        "answer": "The Espionage Act of 1917 and Sedition Act of 1918 supported prosecutions of antiwar dissent. National security arguments conflicted with claims to civil liberties."
+      },
+      {
+        "id": "cb9d776a-5194-5d44-9b5d-42e908e318c3",
+        "question": "Why did the United States remain outside the League of Nations?",
+        "answer": "The Senate did not approve the Versailles treaty. Disputes included collective-security obligations and congressional war powers; opponents did not all share one position."
+      },
+      {
+        "id": "58361dce-85f3-5554-8969-409bc486a657",
+        "question": "What did the 1930s Neutrality Acts try to prevent?",
+        "answer": "They restricted dealings with nations at war to reduce the risk of U.S. involvement. Their provisions changed over time; they did not end every international connection."
+      },
+      {
+        "id": "cf8c436b-e08c-53b8-9d09-82893e9edcb8",
+        "question": "How did Lend-Lease change policy in March 1941?",
+        "answer": "It authorized war supplies for countries considered important to U.S. defense, aiding opponents of the Axis before formal U.S. entry into WWII."
+      },
+      {
+        "id": "9451730e-45f9-5bdf-911c-c9180b8ac467",
+        "question": "What immediately prompted the U.S. declaration of war on Japan?",
+        "answer": "Japan attacked Pearl Harbor on December 7, 1941. Roosevelt requested and Congress approved war on December 8; Lend-Lease was already operating."
+      },
+      {
+        "id": "1d30c4af-4049-5019-8475-acea8afe0d32",
+        "question": "What followed Executive Order 9066 in 1942?",
+        "answer": "Military exclusion orders led to forced removal and incarceration of Japanese Americans, including citizens. Ancestry-based mass confinement did not establish individual guilt."
+      },
+      {
+        "id": "659d8379-4e45-5d71-93d1-b38b6890ee59",
+        "question": "How did the UN represent a shift from the League experience?",
+        "answer": "The United States became a founding UN member in 1945. It accepted a continuing role in a collective-security organization, although cooperation could still fail."
+      }
+    ],
+    "questions": [
+      {
+        "id": "4a64eaae-a2b7-5705-a9b6-4851ee50df8b",
+        "prompt": "Which result of the 1898 war best demonstrates expanded U.S. overseas control?",
+        "options": [
+          "Annexation of Cuba as a U.S. state",
+          "Immediate independence for the Philippines",
+          "Acquisition of Puerto Rico, Guam, and the Philippines",
+          "Restoration of Spanish sovereignty over Puerto Rico"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The peace settlement transferred several Spanish possessions. Spain relinquished Cuba, but Cuba was not annexed as a U.S. possession."
+      },
+      {
+        "id": "fe3ff7d8-14ea-5c7a-8ad7-aaadc0419a92",
+        "prompt": "An invented 1899 editorial argues that ruling Filipinos without their consent contradicts American self-government. Which position does it express?",
+        "options": [
+          "An anti-imperialist objection to colonial rule",
+          "Support for annexation to expand Asian trade",
+          "Support for replacing Spain with permanent U.S. rule",
+          "A claim that Filipino independence required U.S. statehood"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "This particular objection applies consent-of-the-governed principles to empire. It does not represent every anti-imperialist’s motives."
+      },
+      {
+        "id": "0d9a1ada-a4d2-579e-8f8e-a13096bbeed3",
+        "prompt": "Which action most closely fits the Roosevelt Corollary?",
+        "options": [
+          "A pledge never to intervene in Latin America",
+          "Transfer of Caribbean policing duties to European creditors",
+          "Restriction of U.S. policy to opposing new European colonies",
+          "Intervention in a Caribbean nation justified by disorder and foreign-debt concerns"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The corollary asserted an active U.S. intervention role, beyond the earlier warning against European expansion."
+      },
+      {
+        "id": "78c4a85f-1a98-5d6a-8798-a1185853e0da",
+        "prompt": "An invented merchant in 1900 wants access to markets within other powers’ Chinese spheres of influence. Which policy best serves that goal?",
+        "options": [
+          "The Chinese Exclusion Act",
+          "The Open Door policy",
+          "The Roosevelt Corollary",
+          "The annexation of Puerto Rico"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The Open Door addressed commercial access in China. It did not repeal U.S. restrictions on Chinese immigration."
+      },
+      {
+        "id": "03004c82-7fd7-556a-8153-8ec1513e4f51",
+        "prompt": "Which development most directly helps explain the timing of U.S. entry into WWI?",
+        "options": [
+          "Germany’s renewed unrestricted submarine warfare in 1917",
+          "The assassination of Archduke Franz Ferdinand in 1914",
+          "The sinking of the Lusitania in 1915",
+          "The Senate’s rejection of the Versailles treaty after the war"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The 1917 submarine campaign helps explain why entry occurred then. The European war began in 1914 and the Lusitania sank in 1915, while treaty rejection came later."
+      },
+      {
+        "id": "846479d0-5288-5c44-a69c-a0dc5a822ff4",
+        "prompt": "Prosecution of antiwar speakers under WWI-era laws most directly illustrates which tension?",
+        "options": [
+          "Federal relief versus balanced budgets",
+          "Collective security versus tariff protection",
+          "Wartime security goals versus freedom of expression",
+          "Overseas annexation versus territorial statehood"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Espionage and sedition enforcement extended to dissent. A prosecution proves government action, not that every criticism was espionage."
+      },
+      {
+        "id": "7fa52b2f-cde3-5fb2-b2ec-0fe93b806e47",
+        "prompt": "What best explains the U.S. failure to join the League of Nations?",
+        "options": [
+          "Wilson refused to support any international peace organization",
+          "The Senate withheld approval amid disputes over treaty obligations",
+          "The League charter prohibited U.S. membership",
+          "The House alone had constitutional power to ratify the treaty"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Treaty approval required Senate consent. Opposition included different views about obligations, reservations, and U.S. independence of action."
+      },
+      {
+        "id": "04f42a75-8ee5-5c35-80a3-1e97fc5336b4",
+        "prompt": "What was a major aim of the early Neutrality Acts of the 1930s?",
+        "options": [
+          "Guarantee military support for every state attacked in Europe",
+          "Create a permanent military alliance with Britain and France",
+          "Transfer control of U.S. foreign policy to the League",
+          "Limit transactions that might draw the United States into another war"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Restrictions reflected fear that trade and loans could entangle the country in war. They did not eliminate every foreign relationship."
+      },
+      {
+        "id": "6850f131-8b64-553e-96fd-831fc730c4a3",
+        "prompt": "An invented March 1941 leaflet supports supplying Britain but opposes sending U.S. troops into combat. Which inference is strongest?",
+        "options": [
+          "Support for aid necessarily meant demanding an immediate declaration of war",
+          "All Americans favored identical neutrality restrictions",
+          "Support for foreign military aid could coexist with opposition to formal war entry",
+          "The leaflet proves Congress had already declared war on Japan"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Lend-Lease illustrates aid before formal entry. One leaflet cannot establish unanimous opinion or a declaration of war."
+      },
+      {
+        "id": "73cf6a80-70d8-5460-bbac-e2ba8809eb62",
+        "prompt": "Which sequence correctly places the transition to war with Japan?",
+        "options": [
+          "Pearl Harbor attack, Lend-Lease, U.S. declaration of war on Japan",
+          "U.S. declaration of war on Japan, Pearl Harbor attack, Lend-Lease",
+          "Lend-Lease, U.S. declaration of war on Japan, Pearl Harbor attack",
+          "Lend-Lease, Pearl Harbor attack, U.S. declaration of war on Japan"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Lend-Lease became law in March 1941; Pearl Harbor was attacked December 7; Congress declared war on Japan December 8."
+      },
+      {
+        "id": "e32346d3-eb6c-5a98-8e8d-5c450a9125e9",
+        "prompt": "Which conclusion about Japanese American incarceration is best supported?",
+        "options": [
+          "Wartime federal power imposed mass restrictions on people including U.S. citizens",
+          "Confinement followed criminal convictions for each person affected",
+          "Executive Order 9066 applied only to visiting Japanese diplomats",
+          "Citizenship exempted every Japanese American from removal"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Exclusion and incarceration included citizens and did not depend on individual criminal convictions. Security claims do not demonstrate personal guilt."
+      },
+      {
+        "id": "f6424fa8-6ada-5906-bb9d-db93ca69047f",
+        "prompt": "Which comparison of the League of Nations and United Nations is accurate?",
+        "options": [
+          "The United States joined both immediately after their creation",
+          "The United States joined the UN after remaining outside the League",
+          "The United States rejected both because they were military empires",
+          "The United States joined the League but refused the UN"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "U.S. participation changed in 1945. Membership in the UN did not guarantee the end of conflict or agreement among major powers."
+      }
+    ]
+  }
+}

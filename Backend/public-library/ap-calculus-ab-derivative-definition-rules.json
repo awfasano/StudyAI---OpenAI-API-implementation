@@ -1,0 +1,218 @@
+{
+  "id": "ap-calculus-ab-derivative-definition-rules",
+  "courseID": "ap-calculus-ab",
+  "summary": "Original Unit 2 practice: 12 cards and 12 questions on derivative limits, differentiability, product and quotient rules, and trigonometric derivatives.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Slope lab: definitions, rules, and tables",
+    "notes": "AP Calculus AB • Focused Unit 2 practice\n\nBUILD A SLOPE FROM A LIMIT\nThe derivative f′(a) is the finite two-sided limit of [f(a+h)-f(a)]/h as h approaches 0. Equivalently, let x approach a in [f(x)-f(a)]/(x-a). The numerator measures output change and the denominator measures input change. A scaled input matters: [f(a+kh)-f(a)]/h tends to k*f′(a) when f is differentiable.\n\nDifferentiability at an interior point implies continuity there. Continuity alone does not guarantee a derivative: a corner can have different one-sided slopes, and a vertical tangent has no finite slope. Check both value matching and slope matching in piecewise definitions.\n\nRULES THAT KEEP BOTH FUNCTIONS\nFor differentiable u and v, (uv)′ = u′v + uv′. For v nonzero, (u/v)′ = (u′v - uv′)/v^2. The product of derivatives is usually wrong, as is the quotient of derivatives. Tables can supply the four values needed at a point without giving formulas.\n\nWORKED TABLE EXAMPLE\nAt x=2, suppose u=4, u′=3, v=2, and v′=-1. Then (uv)′=3*2+4*(-1)=2. For u/v, the derivative is [3*2-4*(-1)]/2^2=10/4=5/2. Preserve the subtraction order and square the original denominator.\n\nTRIG AND LOG CHECKS\nAngles are in radians. The derivatives of sin x, cos x, tan x, and sec x are cos x, -sin x, sec^2 x, and sec x*tan x, respectively, where the functions are defined. For real ln x, require x>0 and use derivative 1/x. Combine rules when needed: (x sin x)′=sin x+x cos x.\n\nMINI WRITTEN RESPONSE\nDefine F(x)=x^2+2x for x≤0 and F(x)=ax+b for x>0. Find a and b so that F is differentiable at 0. Then evaluate the limit of [F(3h)-F(0)]/h as h approaches 0. Justify each step.\nSelf-check: Continuity requires b=0. The left slope is 2, so slope matching gives a=2. The final denominator is h, while the input change is 3h; the limit is 3F′(0)=6. Both branches give the same limit.\n\nCOMMON MISTAKES\nDo not substitute h=0 into an unreduced difference quotient. An infinite slope is not a finite derivative. A table of nearby values only estimates a derivative unless an exact relationship is supplied. Keep radian conventions and denominators visible.\n\nScope: https://apcentral.collegeboard.org/courses/ap-calculus-ab (checked October 15, 2026). Original AIcademy practice, not official AP questions, a complete unit, or a predicted score.",
+    "cards": [
+      {
+        "id": "737ffa78-bfb0-591a-958d-c7dbc8a1fe99",
+        "question": "What is the difference-quotient definition of f′(a)?",
+        "answer": "It is lim as h→0 of [f(a+h)-f(a)]/h, provided this two-sided limit exists as a finite number."
+      },
+      {
+        "id": "c7e6e95c-9153-5bd3-9ed5-21a76f57088a",
+        "question": "If f′(a) exists, what does [f(a+4h)-f(a)]/h approach as h→0?",
+        "answer": "4f′(a). Divide by the actual input change 4h, then multiply by 4."
+      },
+      {
+        "id": "c1d42925-e666-5a97-9524-d3830fdc617a",
+        "question": "A continuous graph has left slope 2 and right slope -1 at a join. Does it have a derivative there?",
+        "answer": "No. Differentiability requires equal finite one-sided slopes, not just matching function values."
+      },
+      {
+        "id": "f1e10097-f22f-5315-99e7-34051b865d04",
+        "question": "Why does y=x^(1/3) have no finite derivative at x=0?",
+        "answer": "Its difference quotient there is h^(-2/3), which grows without bound from both sides. The graph is continuous and has a vertical tangent."
+      },
+      {
+        "id": "30e97212-3335-5781-8f48-1d25f8bda983",
+        "question": "Does a finite derivative at an interior point guarantee continuity?",
+        "answer": "Yes. Differentiability implies continuity at that point; continuity alone does not imply differentiability."
+      },
+      {
+        "id": "afd04a27-ad8f-5822-a871-e38184a3124b",
+        "question": "What two terms make up the product rule?",
+        "answer": "For u(x)v(x), use u′v + uv′. Each term differentiates one factor and keeps the other unchanged."
+      },
+      {
+        "id": "d9d15e32-be92-5316-9be0-ff98142358d7",
+        "question": "Why must the denominator be checked before using the quotient rule?",
+        "answer": "For (u/v)′=(u′v-uv′)/v^2, v must be nonzero at the point. A zero denominator may mean the quotient is not defined there."
+      },
+      {
+        "id": "8c813c4a-c33c-5293-8e33-8fcdcd9ba378",
+        "question": "A table gives u(a), u′(a), v(a), and v′(a). How do you find the slope of uv at a?",
+        "answer": "Compute u′(a)v(a)+u(a)v′(a). No full formula for either function is required."
+      },
+      {
+        "id": "e6b2e7bc-c4fa-5551-a787-cb238cec61cf",
+        "question": "What radian-based derivative formulas connect tan x and sec x?",
+        "answer": "(tan x)′=sec^2 x and (sec x)′=sec x*tan x, wherever cos x is nonzero."
+      },
+      {
+        "id": "f9c30386-39b7-5e7c-b588-cf0a4a54b72f",
+        "question": "Differentiate x cos x, with x in radians.",
+        "answer": "cos x-x sin x, using the product rule. Differentiating both factors and multiplying would lose a term."
+      },
+      {
+        "id": "d2cb0dde-cc96-56da-b4b0-480594dcd903",
+        "question": "What must match across a piecewise join to make the function differentiable there?",
+        "answer": "The function values must match for continuity, and the finite left and right derivatives must match."
+      },
+      {
+        "id": "ac9699d6-dce5-5f90-a603-256668448e99",
+        "question": "Can two nearby function values give an exact derivative without more assumptions?",
+        "answer": "Not generally. Their secant slope estimates the derivative; a function can pass through both points with a different tangent slope."
+      }
+    ],
+    "questions": [
+      {
+        "id": "4647a200-0f1c-5bc2-b34b-17c1c5a584e2",
+        "prompt": "What is lim as h→0 of [(2+h)^3-8]/h?",
+        "options": [
+          "8",
+          "6",
+          "12",
+          "0"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Expanding gives (12h+6h^2+h^3)/h=12+6h+h^2 for h≠0. The limit is 12, the derivative of x^3 at 2."
+      },
+      {
+        "id": "be36785f-0353-58b5-94c5-fab2ab02d2d1",
+        "prompt": "With angles in radians, what is lim as h→0 of [sin(pi/6+h)-1/2]/h?",
+        "options": [
+          "sqrt(3)/2",
+          "1/2",
+          "-sqrt(3)/2",
+          "1"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "This is the defining difference quotient for sin x at pi/6. Its limit is cos(pi/6)=sqrt(3)/2."
+      },
+      {
+        "id": "7cd3b663-dc6c-5456-933e-ee4655fafde9",
+        "prompt": "A function is differentiable at 3 and f′(3)=-4. What is lim as h→0 of [f(3+2h)-f(3)]/h?",
+        "options": [
+          "-4",
+          "-2",
+          "8",
+          "-8"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Rewrite the expression as 2*[f(3+2h)-f(3)]/(2h). The bracket tends to f′(3)=-4, giving -8."
+      },
+      {
+        "id": "68e18e8b-4f10-5845-8b42-f05638511536",
+        "prompt": "Let f(x)=x^2 for x≤1 and f(x)=ax+b for x>1. Which pair makes f differentiable at 1?",
+        "options": [
+          "a=1, b=0",
+          "a=2, b=-1",
+          "a=2, b=1",
+          "a=0, b=1"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Continuity requires a+b=1. The left derivative is 2 and the right derivative is a, so a=2 and b=-1."
+      },
+      {
+        "id": "e3891469-a596-5d11-b2fe-6149df796b51",
+        "prompt": "Which statement correctly describes f(x)=|x-2| at x=2?",
+        "options": [
+          "It is continuous, but its left and right derivatives differ.",
+          "It is discontinuous because its derivative is undefined.",
+          "It is differentiable with derivative 0.",
+          "It has an infinite two-sided derivative."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Both sides approach f(2)=0, but the left slope is -1 and the right slope is 1. This is a corner, not a vertical tangent."
+      },
+      {
+        "id": "f7eddd6f-813a-5e1c-940b-0cdaf4c53fa9",
+        "prompt": "For real f(x)=x^(1/3), why does the usual finite derivative fail at x=0?",
+        "options": [
+          "The function has unequal one-sided limits.",
+          "Its left and right derivatives are -1 and 1.",
+          "Its difference quotient grows without bound from both sides.",
+          "The function is not defined at 0."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "[f(h)-f(0)]/h=h^(-2/3)>0 for h≠0. It tends to positive infinity as h→0, so no finite derivative exists although f is continuous."
+      },
+      {
+        "id": "ab0c41cb-d008-5422-9997-1348c6ca3b9e",
+        "prompt": "Differentiable functions satisfy f(1)=3, f′(1)=-2, g(1)=-4, g′(1)=5. For H=fg, what is H′(1)?",
+        "options": [
+          "-10",
+          "23",
+          "7",
+          "-23"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The product rule gives (-2)(-4)+(3)(5)=8+15=23. Multiplying the two derivatives would give the incorrect -10."
+      },
+      {
+        "id": "fbe0eff9-248a-5b9e-94c3-67dd15fc5723",
+        "prompt": "Differentiable functions satisfy f(0)=-1, f′(0)=6, g(0)=2, g′(0)=-3. What is (f/g)′(0)?",
+        "options": [
+          "15/4",
+          "-9/4",
+          "-2",
+          "9/4"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The quotient rule gives [6*2-(-1)(-3)]/2^2=(12-3)/4=9/4. The denominator g(0) is nonzero."
+      },
+      {
+        "id": "049c27d2-5abe-5dcb-896c-9101739088d3",
+        "prompt": "For p(x)=x cos x with angles in radians, what is p′(pi/2)?",
+        "options": [
+          "0",
+          "pi/2",
+          "-pi/2",
+          "-1"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "p′(x)=cos x-x sin x. At pi/2, cos x=0 and sin x=1, so p′=-pi/2."
+      },
+      {
+        "id": "2f8fd3f2-656f-5c6d-880d-555a44c4f30b",
+        "prompt": "With x in radians, what is the derivative of tan x+x at x=pi/4?",
+        "options": [
+          "1",
+          "3",
+          "2",
+          "0"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The derivative is sec^2 x+1. Since cos(pi/4)=sqrt(2)/2, sec^2(pi/4)=2 and the result is 3."
+      },
+      {
+        "id": "e4f251d4-ba23-5223-b7af-e1381d0fc918",
+        "prompt": "On x>0, let q(x)=(ln x)/x. What is q′(e)?",
+        "options": [
+          "1/e",
+          "1/e^2",
+          "-1/e^2",
+          "0"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "q′(x)=[(1/x)x-ln x]/x^2=(1-ln x)/x^2. At x=e, ln e=1, so the numerator is zero."
+      },
+      {
+        "id": "eb19ca8e-7b33-5520-adbf-4b4c8fdb1ad0",
+        "prompt": "With angles in radians, what is the derivative of sec x at x=pi/3?",
+        "options": [
+          "2sqrt(3)",
+          "sqrt(3)",
+          "4",
+          "-2sqrt(3)"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "(sec x)′=sec x*tan x. At pi/3 these factors are 2 and sqrt(3), giving 2sqrt(3)."
+      }
+    ]
+  }
+}

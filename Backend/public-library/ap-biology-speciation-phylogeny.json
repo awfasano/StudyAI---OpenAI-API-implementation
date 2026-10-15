@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-speciation-phylogeny",
+  "courseID": "ap-biology",
+  "summary": "Explore reproductive barriers and read evolutionary trees with 12 cards, 12 original questions, a trait-mapping example, and a written self-check. Selected Unit 7 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Branch detectives: species and family trees",
+    "notes": "START HERE\nThe biological species concept emphasizes reproductive exchange within groups and isolation between groups. It is harder to apply to fossils or asexual lineages. Prezygotic barriers act before a zygote forms; postzygotic barriers act after fertilization. Geographic separation can reduce gene flow, but a new barrier alone does not prove speciation. Allopatric speciation involves geographic separation; sympatric speciation develops with geographic overlap.\n\nREAD A TREE\nCompare when lineages share ancestors, not distances between printed names. Rotating branches preserves ancestry. A clade contains an ancestor and ALL its descendants. A living tip is not automatically another tip's ancestor. Branch length has no quantitative meaning without a stated scale. Similar functions can evolve independently, so resemblance alone is not decisive.\n\nWORKED TRAIT MAP\nInvented rooted tree: D splits first; C splits next; A and B split last. All are living lineages. A and B are sisters; C is equally related to A and B. A group containing A, B, and their ancestor is a clade. A group containing A and C but excluding B is not.\nA marker is present in A and B but absent in C and D. Assume ancestral absence, no losses, and the fewest gains. One gain on the A-B ancestral branch explains it. Convergence or losses could require a different model; test with independent characters and sequences. A tree is a revisable hypothesis.\n\nCOMMON MIX-UPS\nA hybrid existing does not show it is fertile. An earlier split does not mean a living organism is 'less evolved.' Similarity alone cannot show whether a trait was inherited or evolved independently.\n\nTRY A WRITTEN RESPONSE\nInvented garden study: group P releases pollen only in weeks 1-3; Q only in weeks 6-8. Each group's receptive flower period matches its own pollen period. Controlled crosses using stored pollen produce viable, fertile offspring. Explain and classify a barrier that could reduce natural crossing, propose a test, and state a limit of the evidence.\n\nMODEL SELF-CHECK\nNonoverlapping reproductive periods can prevent fertilization: a temporal prezygotic barrier. Synchronize flowering and compare cross-group fertilization with unsynchronized and within-group controls, using multiple plants. Fertile controlled hybrids weaken a claim of complete hybrid sterility under those conditions. They do not establish frequent natural gene flow or rule out other barriers. Original practice, not an official AP rubric.",
+    "cards": [
+      {
+        "id": "15dfa7b4-88bb-5c90-b40b-95d667d056c8",
+        "question": "What does the biological species concept emphasize?",
+        "answer": "Actual or potential reproductive exchange among natural populations, with reproductive isolation from other groups. Appearance alone is not the defining test."
+      },
+      {
+        "id": "e7c09608-fe70-5e5d-8c92-c5dd98748e08",
+        "question": "Why is the biological species concept difficult to apply to fossils?",
+        "answer": "Researchers cannot directly test whether extinct individuals could interbreed and produce viable, fertile offspring. Other evidence and species concepts can still be used."
+      },
+      {
+        "id": "dea890d4-6b8b-5da6-a75c-8ea3cfd14283",
+        "question": "How do prezygotic and postzygotic barriers differ?",
+        "answer": "Prezygotic barriers reduce mating or fertilization before a zygote forms. Postzygotic barriers reduce hybrid success after fertilization, such as through low viability or fertility."
+      },
+      {
+        "id": "2aaa66b1-ee49-58f2-8059-7b074757e27e",
+        "question": "Why does a newly formed canyon not by itself prove speciation?",
+        "answer": "It may reduce gene flow, but separated populations can remain reproductively compatible. Persistent reproductive divergence must be assessed rather than assumed."
+      },
+      {
+        "id": "06469d85-8db4-5071-975d-feb022488afb",
+        "question": "What distinguishes sympatric from allopatric speciation?",
+        "answer": "Sympatric speciation develops with geographic overlap; allopatric speciation involves geographic isolation. Geographic location describes the setting, not every reproductive mechanism."
+      },
+      {
+        "id": "3831f415-600e-580a-89bd-5c6da914d936",
+        "question": "How can a chromosome-set change contribute to plant speciation?",
+        "answer": "A polyploid lineage may reproduce successfully within its own chromosome group but have reduced fertility with the original group. Establishment and reproductive isolation are necessary; not every polyploid individual founds a species."
+      },
+      {
+        "id": "f29d55ed-047b-5056-89ec-c019e173a731",
+        "question": "What does an internal branching point represent on a rooted evolutionary tree?",
+        "answer": "A common ancestor of the descendant lineages. It does not necessarily represent a known fossil or any of the living species at the tips."
+      },
+      {
+        "id": "ce2fe2e5-c258-5938-b5f5-8bde6e06d2f1",
+        "question": "How do you decide which two tips are more closely related?",
+        "answer": "Find their most recent common ancestor. A more recent shared ancestor indicates closer relationship; physical distance between the printed labels does not."
+      },
+      {
+        "id": "47ba88e3-a0e7-58fc-9da6-837c8d957879",
+        "question": "Does rotating branches at a node change a tree's relationships?",
+        "answer": "No, if all ancestral connections are preserved. Left-to-right tip order can change while the same lineages still share the same ancestors."
+      },
+      {
+        "id": "57c23624-59e8-5b3f-8b45-b087b913e425",
+        "question": "What must a clade include?",
+        "answer": "A common ancestor and all its descendants. Leaving out one descendant creates a grouping that is not that complete clade."
+      },
+      {
+        "id": "9efacc0f-5871-57fd-b038-35f643dafbd0",
+        "question": "Can a branch's drawn length always be read as elapsed time?",
+        "answer": "No. A stated scale and tree type are needed. In a topology-only diagram, connections show ancestry but branch lengths have no specified quantitative meaning."
+      },
+      {
+        "id": "ce28ee60-c602-5edd-86e6-66326f6fb989",
+        "question": "Why combine several lines of evidence when inferring a tree?",
+        "answer": "One trait can be similar through convergence or altered by losses. Multiple independent characters, sequences, and fossils can test a hypothesis and reveal conflicts."
+      }
+    ],
+    "questions": [
+      {
+        "id": "e01022b0-eec0-52e1-96ff-2f4bc2698b0d",
+        "prompt": "Two insect populations occupy the same habitat but mate in different months. Which barrier is most directly described?",
+        "options": [
+          "A postzygotic barrier caused by sterile hybrids.",
+          "A barrier caused by hybrid embryo death.",
+          "A temporal prezygotic barrier.",
+          "A geographic barrier with no habitat overlap."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Different mating times can prevent fertilization before any zygote forms. No hybrid survival or fertility result is given."
+      },
+      {
+        "id": "230fcf1e-9a19-52c9-ac14-424382cea1a2",
+        "prompt": "Two groups mate and produce healthy adult hybrids, but the hybrids cannot make functional gametes. What barrier is demonstrated?",
+        "options": [
+          "A postzygotic barrier due to reduced hybrid fertility.",
+          "A prezygotic barrier due to different courtship.",
+          "A prezygotic barrier preventing sperm-egg fusion.",
+          "Complete absence of mating between the parent groups."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Fertilization and development occurred. The reduction in reproductive success happens in the resulting hybrid, making it postzygotic."
+      },
+      {
+        "id": "bbee5948-0a34-54f8-a1f0-063356964629",
+        "prompt": "A river newly separates a population of small mammals. Which conclusion is justified immediately?",
+        "options": [
+          "Two biological species must now exist.",
+          "Every allele must immediately differ across the river.",
+          "Natural selection must stop on both riverbanks.",
+          "Gene flow may be reduced; reproductive isolation has not yet been established by this observation."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "A physical barrier can start an allopatric divergence process, but it does not instantly establish genetic incompatibility or two species."
+      },
+      {
+        "id": "965e2fae-1a5d-5217-8044-445f2e824fa0",
+        "prompt": "In one meadow, a chromosome-doubled plant lineage becomes established, reproduces within that lineage, and is reproductively isolated from the original plants. Which description fits?",
+        "options": [
+          "Allopatric speciation requiring a new ocean barrier.",
+          "Sympatric speciation associated with polyploidy.",
+          "No speciation because geographic overlap prevents isolation.",
+          "A mere seasonal change with no reproductive consequence."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The groups overlap geographically, while the stated chromosome and reproductive differences establish isolation. The scenario supplies establishment, rather than assuming one polyploid plant is a new species."
+      },
+      {
+        "id": "02620708-d30b-5a18-a55d-f93b4f973837",
+        "prompt": "A rooted tree has D splitting first, then C, with A and B sharing the most recent split. Which pair are sister lineages?",
+        "options": [
+          "A and B.",
+          "A and D.",
+          "B and D.",
+          "C and D."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A and B meet at the most recent shared node in the described branching pattern. Tip labels need no particular left-to-right order."
+      },
+      {
+        "id": "2ae24e6e-f353-5190-9a72-673727d0adc2",
+        "prompt": "In a rooted tree, D splits first, then C, and finally A and B split. How is C related to A and B?",
+        "options": [
+          "C is closer to A solely because A is named first.",
+          "C is closer to B solely because B is named last.",
+          "C is equally closely related to A and B.",
+          "C cannot share an ancestor with either A or B."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The most recent common ancestor of C with A is the same as the one of C with B. The later A-B split does not make C closer to one member."
+      },
+      {
+        "id": "d0f2436f-162f-55b7-aa0d-54cd81b9a049",
+        "prompt": "A rooted tree first splits into two branches: one later splits into M and N, the other into P and Q. Which listed tip group can include its common ancestor and ALL descendants without adding a tip?",
+        "options": [
+          "M and P.",
+          "M and N.",
+          "N and P.",
+          "M and Q."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The ancestor of M and N has only those two listed descendants. A common ancestor shared across the two main branches also includes all four tips, so the other pairs leave descendants out."
+      },
+      {
+        "id": "aea6d365-3dfa-54b3-b3a1-a163515ab889",
+        "prompt": "Branches are rotated around one internal node, and every ancestral connection remains unchanged. What changes?",
+        "options": [
+          "The common ancestors necessarily change.",
+          "The number of evolutionary splits necessarily increases.",
+          "Each living tip becomes the ancestor of its neighbor.",
+          "The displayed tip order can change, while relatedness stays the same."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Node rotation redraws the same topology. The connections, not page position, determine the ancestral relationships."
+      },
+      {
+        "id": "99aabff7-66f0-5898-b0a3-5d054303f85a",
+        "prompt": "A topology-only tree has no time or genetic-change scale. One branch is drawn twice as long as another. What can be inferred from that length ratio alone?",
+        "options": [
+          "Exactly twice the elapsed time.",
+          "Exactly twice the number of mutations.",
+          "Neither twice the elapsed time nor twice the genetic change is established.",
+          "Exactly twice the reproductive success."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Without a defined branch-length scale, drawing length is not quantitative evidence for time, change, or fitness."
+      },
+      {
+        "id": "ec7d992c-9104-5211-bfad-63732b82e10e",
+        "prompt": "Two distantly related aquatic lineages independently evolve streamlined bodies. What does this similarity illustrate?",
+        "options": [
+          "Proof they are each other's closest living relatives.",
+          "Convergent evolution.",
+          "Proof one living lineage directly produced the other.",
+          "A shared recent ancestor established solely by body shape."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Similar selective environments can favor similar shapes independently. The stated independent origins mean this trait alone does not establish a recent shared origin."
+      },
+      {
+        "id": "26fb6e84-d184-53da-a6f2-62af410ea0c0",
+        "prompt": "An invented marker is present in A and B but absent in C and outgroup D. Assume ancestral absence, no losses, and the fewest gains. Which grouping requires only one gain?",
+        "options": [
+          "A and C as a clade, with separate gains in A and B.",
+          "B and C as a clade, with separate gains in A and B.",
+          "A and D as a clade, with separate gains in A and B.",
+          "A and B as a clade, with the gain on their ancestral branch."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "A single gain before A and B split explains both presences without requiring a loss. The inference depends on the supplied model, not a guarantee that real traits never converge."
+      },
+      {
+        "id": "19b58bf0-e0d7-51ad-a687-5ba7845bb130",
+        "prompt": "Several well-sampled, independent DNA regions conflict with an existing tree based on one body-shape trait. What is the most scientific response?",
+        "options": [
+          "Reevaluate the tree and possible convergence or gene-history differences using the combined evidence.",
+          "Discard every DNA result because the first tree is final.",
+          "Declare every similar shape proof of identical ancestry.",
+          "Keep only whichever one DNA region matches the old tree."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Trees are testable hypotheses. Conflicting evidence calls for checking data and models, including convergence and differences among gene histories, rather than choosing only confirming observations."
+      }
+    ]
+  }
+}

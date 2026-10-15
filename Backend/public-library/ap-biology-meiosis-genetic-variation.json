@@ -1,0 +1,218 @@
+{
+  "id": "ap-biology-meiosis-genetic-variation",
+  "courseID": "ap-biology",
+  "summary": "Track chromosomes, DNA, and variation through meiosis with 12 cards, 12 original questions, a count-through example, and a written self-check. Selected Unit 5 topics.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Chromosome shuffle: meiosis and variation",
+    "notes": "START HERE\nCount chromosomes by joined centromere units before sisters separate. A replicated chromosome has two sister chromatids but is still one chromosome. Homologs carry corresponding genes and may have different alleles. Meiosis begins after one DNA replication, followed by two divisions. Homologs pair in prophase I, and crossing over can exchange corresponding DNA between nonsister chromatids. Homologs separate in division I; sisters separate in division II. There is no normal round of DNA replication between those divisions.\n\nWORKED COUNT-THROUGH\nInvented species: 2n = 10. Before S phase a cell has 10 chromosomes. After S phase it has 10 chromosomes and 20 chromatids. After normal meiosis I and cytokinesis, EACH cell has 5 chromosomes, still duplicated, and 10 chromatids. After meiosis II, EACH of the four products has 5 unduplicated chromosomes. DNA per cell changes from 2C before S to 4C after S, 2C after I, and 1C after II; C is the amount in one unreplicated haploid set. Haploid describes sets, not whether chromosomes are duplicated.\n\nMAKING NEW COMBINATIONS\nFor n independently orienting homolog pairs, 2^n parental-origin combinations are possible across many meioses if crossing over is ignored. This is not the number of products of one meiosis. Crossing over reshuffles linked alleles; mutation is the source of new sequence variants. Fertilization combines two gametes and restores two sets in the standard diploid cycle.\n\nCOMMON MIX-UPS\nA tetrad has two chromosomes and four chromatids. S phase doubles DNA, not ploidy. One crossover involving two nonsister chromatids need not change the other two. In a simple one-pair nondisjunction model, an error in I makes all four products abnormal for that pair; an error in II in one cell gives two normal products, one extra-copy product, and one missing-copy product. These are chromosome counts, not survival predictions.\n\nTRY A WRITTEN RESPONSE\nIn an invented species with 2n = 8, all four products of one completed meiosis have chromosome counts 5, 5, 3, and 3. Only one homolog pair is affected, and there is no chromosome loss, breakage, or later division error. Identify the most likely division with nondisjunction, explain the pattern, and suggest an observation to test the explanation.\n\nMODEL SELF-CHECK\nNormal products have n = 4. Failure of that homolog pair to separate in meiosis I sends both homologs to one first-division cell and neither to the other. Normal II then makes two products with 5 and two with 3. Observe labeled homologs in anaphase I to test whether both move to one pole. Counts support this specified model; without its restrictions, counts alone need not uniquely identify every mechanism. Original practice, not an official AP rubric.",
+    "cards": [
+      {
+        "id": "1aedd256-7245-566c-b92c-ac993dd37877",
+        "question": "How do homologous chromosomes differ from sister chromatids?",
+        "answer": "Homologs are the two parental members of a chromosome pair with corresponding gene locations. Sisters are copies produced by replication of one chromosome; crossing over can later make their sequences differ."
+      },
+      {
+        "id": "31b0804d-6fbf-5784-ae01-405e681dd2d6",
+        "question": "What is present in one meiotic tetrad?",
+        "answer": "Two replicated homologous chromosomes, totaling four chromatids. It is not four homologous chromosomes."
+      },
+      {
+        "id": "c575b9a7-0e7c-506e-8742-601f59afa88b",
+        "question": "A diploid cell has 12 chromosomes before S phase. What changes during S?",
+        "answer": "It still has 12 chromosomes but now 24 chromatids and twice the DNA. Chromosome sets remain diploid until homolog separation changes the sets in each daughter cell."
+      },
+      {
+        "id": "8184bbe6-ae3f-5b7f-ae6c-b4ebcc8b6b18",
+        "question": "Why is a cell haploid after normal meiosis I even though its chromosomes are duplicated?",
+        "answer": "It has one member of each homolog pair, hence one set. Having sister chromatids does not create another set of homologs."
+      },
+      {
+        "id": "53855f1d-7923-5f44-9f44-30d7bb12a094",
+        "question": "What DNA replication occurs between normal meiosis I and II?",
+        "answer": "None. Replication before I followed by two divisions allows the final products to carry half the original diploid number of chromosomes."
+      },
+      {
+        "id": "62dc100e-e70e-5eca-aadf-a31771eadb81",
+        "question": "Which chromatids exchange DNA in a typical meiotic crossover?",
+        "answer": "Nonsister chromatids belonging to homologous chromosomes exchange corresponding segments during prophase I. This can create new combinations of existing alleles."
+      },
+      {
+        "id": "2fe6621a-50b2-50d5-9f9c-3e2a8e11dcf2",
+        "question": "Does crossing over necessarily create a new allele?",
+        "answer": "No. Ordinary reciprocal crossing over can rearrange existing alleles without changing their sequences. Mutation can create a new sequence variant."
+      },
+      {
+        "id": "36ffb102-191c-52fa-b872-397da2f86106",
+        "question": "Ignoring crossing over, how many parental-origin combinations can n = 4 produce across many meioses?",
+        "answer": "2^4 = 16 combinations from independent orientation of four homolog pairs. One complete meiosis still produces four haploid nuclei, not sixteen."
+      },
+      {
+        "id": "21842b0c-4e55-5688-8cd7-93c522be15eb",
+        "question": "How does random fertilization contribute to variation?",
+        "answer": "Different gametes can combine, bringing together different sets of alleles from two parents. It combines variation rather than directing mutations toward a needed trait."
+      },
+      {
+        "id": "591032f6-4009-542d-91b5-45edaadc7e96",
+        "question": "What does C measure when discussing meiotic DNA content?",
+        "answer": "The DNA amount of one unreplicated haploid chromosome set. A normal cell after meiosis I can be haploid with 2C DNA because each chromosome still has two chromatids."
+      },
+      {
+        "id": "aba97ec0-72a4-5acd-9850-0d89ac54e49e",
+        "question": "What is the four-product pattern for one-pair nondisjunction in meiosis I followed by normal II?",
+        "answer": "Two products have n+1 chromosomes and two have n-1. Neither first-division cell received exactly one member of the affected pair."
+      },
+      {
+        "id": "5b53d9cb-f88c-5762-addc-aee8b10196bc",
+        "question": "What is the pattern if one meiosis-II cell fails to separate sisters of one chromosome, with other events normal?",
+        "answer": "Two products have n chromosomes; one has n+1 and one n-1. The correctly dividing cell accounts for the two normal products."
+      }
+    ],
+    "questions": [
+      {
+        "id": "0278c704-edc0-5b00-bddd-20f61d3adc3d",
+        "prompt": "An organism has 2n = 14. How many tetrads are present when all homolog pairs are synapsed in prophase I?",
+        "options": [
+          "14",
+          "28",
+          "4",
+          "7"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Fourteen chromosomes make seven homolog pairs. Each paired set of two replicated homologs is one tetrad."
+      },
+      {
+        "id": "d3454020-699e-5423-a041-8da9c29583e0",
+        "prompt": "A cell with 2n = 6 has completed S phase but has not begun chromosome separation. How many chromosomes and chromatids does it have?",
+        "options": [
+          "12 chromosomes and 12 chromatids.",
+          "6 chromosomes and 12 chromatids.",
+          "6 chromosomes and 6 chromatids.",
+          "3 chromosomes and 6 chromatids."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Each of the six chromosomes has replicated into two joined sister chromatids. Replication doubles DNA but not the chromosome count at this stage."
+      },
+      {
+        "id": "c23b5ba3-a64a-5f15-90f7-f4aee36d0733",
+        "prompt": "A species has 2n = 12. After normal meiosis I and cytokinesis, what is present in EACH daughter cell?",
+        "options": [
+          "12 chromosomes and 24 chromatids.",
+          "6 chromosomes and 6 chromatids.",
+          "6 chromosomes and 12 chromatids.",
+          "3 chromosomes and 6 chromatids."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Each cell gets one replicated homolog from each of six pairs. Thus six chromosomes remain duplicated, giving twelve chromatids."
+      },
+      {
+        "id": "cc898ac3-3728-5983-8d59-132bef985d4e",
+        "prompt": "A meiotic cell has 8 picograms of nuclear DNA just before S phase. Assuming normal replication and divisions, how much does EACH final product have?",
+        "options": [
+          "4 picograms.",
+          "8 picograms.",
+          "16 picograms.",
+          "2 picograms."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "S phase raises DNA to 16. Two divisions partition it to 8 per cell after I and 4 per final product after II. The final amount is half the original pre-S amount."
+      },
+      {
+        "id": "3b51447b-d6ea-5427-b97f-61d0e4249430",
+        "prompt": "After normal meiosis I, a cell has 2C DNA. What best explains why each final product has 1C?",
+        "options": [
+          "Homologs pair again and replicate before meiosis II.",
+          "Sisters separate in meiosis II without an intervening S phase.",
+          "Half of every DNA molecule is normally destroyed during meiosis II.",
+          "The chromosome number doubles while each chromosome loses its genes."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "No S phase intervenes. Meiosis II partitions the existing sister chromatids, reducing DNA per product from 2C to 1C without deleting half of each molecule."
+      },
+      {
+        "id": "e5aecb61-d0f2-57c9-997d-9305eb6eb63d",
+        "prompt": "A tetrad starts with two AB chromatids and two ab chromatids. Exactly one reciprocal crossover occurs between A and B, involving two nonsister chromatids. Which four chromatids result?",
+        "options": [
+          "Only recombinant types: Ab, Ab, aB, aB.",
+          "Only parental types: AB, AB, ab, ab.",
+          "Two AB copies, plus Ab and aB.",
+          "Two parental types (AB, ab) and two recombinant types (Ab, aB)."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The participating nonsisters become Ab and aB; the two nonparticipating chromatids remain AB and ab. One exchange does not recombine all four."
+      },
+      {
+        "id": "715c37a3-ca24-5221-933b-00a4fc6475a8",
+        "prompt": "Ignoring crossing over, an organism has n = 5 independently orienting homolog pairs. How many parental-origin chromosome combinations are possible across many gametes?",
+        "options": [
+          "32",
+          "5",
+          "10",
+          "25"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Each of five pairs supplies one of two parental homologs: 2^5 = 32 possible combinations. This is across many meioses."
+      },
+      {
+        "id": "461c762f-6c7d-55e5-8768-952dd7a61d57",
+        "prompt": "A student says n = 3 means one meiosis makes eight gametes because 2^3 = 8. Which correction is best?",
+        "options": [
+          "A single meiosis produces eight products, but all are identical.",
+          "Independent assortment occurs only after fertilization.",
+          "Eight is the set of possible parental-origin combinations across many meioses; one completed meiosis has four products.",
+          "The expression 2^n counts sister chromatids in one chromosome."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The number of possible combinations is distinct from the four products of one completed meiosis; the formula ignores crossing over."
+      },
+      {
+        "id": "f6c5661b-e472-505f-8894-23e332103173",
+        "prompt": "One homolog pair fails to separate in meiosis I. Meiosis II is normal, and no other errors occur. Which pattern describes the four products?",
+        "options": [
+          "Four n.",
+          "Two n, one n+1, and one n-1.",
+          "Three n and one n+1.",
+          "Two n+1 and two n-1."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Both homologs reach one meiosis-I daughter and neither reaches the other. Normal sister separation preserves that excess or deficit in both products of each cell."
+      },
+      {
+        "id": "16e1487e-3185-5666-a222-cce4cd2a38d2",
+        "prompt": "Meiosis I is normal. In only one meiosis-II cell, sisters of one chromosome fail to separate. No other errors occur. Which pattern results?",
+        "options": [
+          "Two n, one n+1, and one n-1.",
+          "Two n+1 and two n-1.",
+          "Four n+1.",
+          "One n and three n-1."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The unaffected cell makes two normal products. The affected cell gives both sister copies to one product and none to the other."
+      },
+      {
+        "id": "876e5004-ddac-5081-82d0-377b410762d6",
+        "prompt": "A recombinant chromosome contains existing A and b alleles together for the first time. No DNA sequence was altered within either allele. What is supported?",
+        "options": [
+          "Recombination necessarily created a new allele sequence.",
+          "The chromosome must now have an extra centromere.",
+          "Recombination created a new allele combination.",
+          "The organism became tetraploid."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The arrangement of existing alleles changed. The stated evidence does not show mutation, an extra centromere, or a change in ploidy."
+      },
+      {
+        "id": "44264761-d22e-5138-90b7-6e653050ca5d",
+        "prompt": "To test whether a treatment disrupts homolog separation, which observation is most direct?",
+        "options": [
+          "Measure only final cell diameter.",
+          "Track differently labeled homologs during anaphase I in treated and matched control cells.",
+          "Count only offspring coat colors without chromosome information.",
+          "Measure protein concentration before treatment but not after it."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Following the two homologs tests their movement to opposite poles. Matched controls and many independent cells are needed; size or unrelated protein concentration does not directly show segregation."
+      }
+    ]
+  }
+}

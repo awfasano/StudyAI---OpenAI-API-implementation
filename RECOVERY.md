@@ -8,6 +8,8 @@ The [October 15 expansion](Backend/public-library/editorial/EXPANSION_2026_10_15
 
 Apple's public U.S. lookup on October 15 still lists **AIcademy 3.1**, released September 26 at 18:56:31 UTC. This addition uses the shipped public-library reader and required no binary, backend implementation, rules, or App Review changes. The reader caches up to twenty recently opened public packs; this does not promise the full catalog offline. Earlier checkpoints below preserve their historical status.
 
+The completed source and publication documentation are preserved at commit `69b382250c75b350ed68e7ffd9c8e3a0d5a76bef`, tag `public-library-expansion-2026-10-15`. The local backup `/Users/awfasano/StudyAI-Backups/StudyAI-october15-public-library-2026-10-15T054446Z.bundle` has SHA-256 `b2d131040cc38725826e34b93205eaff053d62f799d8e15918fe77e13f1a7648`. Bundle verification, mirror restoration, and `git fsck --full` passed; the adjacent `.verification.json` and [backup receipt](artifacts/public-library-expansion-2026-10-15/backup-verification.json) record the checks. Earlier backups remain intact. This is a local Mac backup; ignored artifacts are excluded and no off-device copy is claimed.
+
 ## Earlier content checkpoint — October 10, 2026
 
 The [October expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md) is published and verified: nine new packs add 108 cards and 108 questions, taking the live collection to **19 packs, 219 cards, and 219 questions**. All ten earlier packs remain unchanged. The reviewed source is preserved at commit `d8be5fa4011779c54ca0d96d3f1907600368017b`; exact source hashes, publication acknowledgments, and live read checks are recorded in `artifacts/public-library-expansion-2026-10-10/`.

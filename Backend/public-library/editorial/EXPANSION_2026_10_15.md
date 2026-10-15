@@ -46,3 +46,5 @@ The reader keeps up to twenty recently opened public packs for offline access. E
 - [Live reads and preservation checks](../../../artifacts/public-library-expansion-2026-10-15/verification.json)
 
 Receipts are ignored local artifacts; pack sources and editorial records are version-controlled. Future corrections must retain item IDs and use the actual stored edition through the existing publisher.
+
+The completed source and publication documentation are tagged `public-library-expansion-2026-10-15` at commit `69b382250c75b350ed68e7ffd9c8e3a0d5a76bef` and preserved in a verified local Git bundle. The [recovery record](../../../RECOVERY.md) gives its path, hash, and successful mirror-restore and fsck checks. The bundle is local to this Mac and excludes ignored artifacts.

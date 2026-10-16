@@ -14,6 +14,10 @@ Open `StudyAI.xcodeproj` in Xcode, select the **StudyAI** scheme, and run on an 
 
 The welcome screen offers **Try a sample**: an eight-card Biology session that works offline without an account. Sign in to use the existing Firebase-backed generation and saved library. Developer UI previews can launch a Debug build with `--preview-study-shell`; this changes the displayed screen only, supplies no authenticated user, and is unavailable in Release.
 
+## visionOS companion prototype
+
+The [AIcademy Vision companion](VisionCompanion/README.md) adds a native study desk and spatial lessons for Biology meiosis, Calculus accumulation, and a civil-rights timeline. It reads the same public packs and provides guides, flashcards, and full quizzes through a new Foundation-only [StudySpatialCore package](Packages/StudySpatialCore). The prototype builds and runs in the Vision Pro simulator; account/AI chat, cross-device progress, headset testing, and distribution remain separate follow-up work. It has not been submitted or released. Open the standalone `VisionCompanion/AIcademyVision.xcodeproj` project.
+
 ## AP study and shared libraries
 
 The [public library reader](PUBLIC_LIBRARY_PREPARATION.md) is available in released version 3.1. **Explore AIcademy packs** in Tests and Decks opens the collection of original notes, cards, and quizzes; choose **Refresh collection** for new material. Compatible packs can be added or corrected using the [publishing tool](Backend/PUBLIC_LIBRARY_PUBLISHING.md), without another app release. After a successful online open and save, the reader keeps up to **20 recently opened packs** for offline study.

@@ -10,3 +10,7 @@ Backend/**/firebase-debug*.log
 Backend/**/pglite-debug.log
 firebase-debug*.log
 firestore-debug*.log
+
+# Local Swift package build products
+Packages/**/.build/
+Packages/**/.swiftpm/

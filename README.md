@@ -14,9 +14,9 @@ Open `StudyAI.xcodeproj` in Xcode, select the **StudyAI** scheme, and run on an 
 
 The welcome screen offers **Try a sample**: an eight-card Biology session that works offline without an account. Sign in to use the existing Firebase-backed generation and saved library. Developer UI previews can launch a Debug build with `--preview-study-shell`; this changes the displayed screen only, supplies no authenticated user, and is unavailable in Release.
 
-## visionOS companion prototype
+## visionOS anatomy prototype
 
-The [AIcademy Vision companion](VisionCompanion/README.md) adds a native study desk and spatial lessons for Biology meiosis, Calculus accumulation, and a civil-rights timeline. It reads the same public packs and provides guides, flashcards, and full quizzes through a new Foundation-only [StudySpatialCore package](Packages/StudySpatialCore). The prototype builds and runs in the Vision Pro simulator; account/AI chat, cross-device progress, headset testing, and distribution remain separate follow-up work. It has not been submitted or released. Open the standalone `VisionCompanion/AIcademyVision.xcodeproj` project.
+The October 17 pivot makes [Anatomy Space](VisionCompanion/README.md) the active visionOS prototype: twelve selectable structures across five systems, a movable spatial model, sourced explanations, and fifteen practice checks with saved progress and missed-question review. It works offline and uses stylized procedural geometry. The previous AP companion remains preserved in Git and its [prototype record](VisionCompanion/AP_PROTOTYPE_2026_10_16.md). The iPhone app and public content are unchanged. Headset testing, detailed anatomical meshes, and distribution remain follow-up work. Open the standalone `VisionCompanion/AIcademyVision.xcodeproj` project.
 
 ## AP study and shared libraries
 

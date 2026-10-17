@@ -2,6 +2,12 @@
 
 Originally inspected September 19, 2026. The working copy is `/Users/awfasano/StudyAI`.
 
+## Anatomy pivot checkpoint — October 17, 2026
+
+The active [visionOS project](VisionCompanion/README.md) now opens **Anatomy Space**, prototype 0.2 (1): twelve selectable structures across five systems, a separate movable organ model, OpenStax-linked explanations, and fifteen practice questions. Answers and position persist locally; missed questions can form a review round, and a correct retry clears the miss. Geometry is deliberately schematic, with some pathways omitted; detailed anatomical meshes and broader body-system coverage remain future work.
+
+Debug and Release simulator builds passed, along with 20 core tests and 12 anatomy state checks. Rendered explorer, floating model, urinary back view, and practice states were reviewed. Evidence is in `artifacts/anatomy-pivot-2026-10-17/`. Native gesture/button, physical-headset, and minimum-version checks are still outstanding; no signing or App Review submission occurred. The anatomy root performs no AI or backend calls. The iOS app and published packs are unchanged, and the prior AP companion source remains preserved by its October 16 tag and backup below.
+
 ## Local visionOS prototype checkpoint — October 16, 2026
 
 The [AIcademy Vision companion](VisionCompanion/README.md) adds a separate native visionOS project and a Foundation-only shared study library. Biology leads with a chromosome/meiosis model; Calculus connects rate, signed area, and amount; History compares civil-rights milestones. It reads the existing public catalog and study packs, with a bounded offline cache. The existing iOS app and published backend/content were not changed.

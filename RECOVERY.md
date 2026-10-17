@@ -8,6 +8,8 @@ The active [visionOS project](VisionCompanion/README.md) now opens **Anatomy Spa
 
 Debug and Release simulator builds passed, along with 20 core tests and 12 anatomy state checks. Rendered explorer, floating model, urinary back view, and practice states were reviewed. Evidence is in `artifacts/anatomy-pivot-2026-10-17/`. Native gesture/button, physical-headset, and minimum-version checks are still outstanding; no signing or App Review submission occurred. The anatomy root performs no AI or backend calls. The iOS app and published packs are unchanged, and the prior AP companion source remains preserved by its October 16 tag and backup below.
 
+The anatomy source is preserved at commit `b1fca19f11771006c23b8a76e1ece8d4769cfc7a`, tag `anatomy-space-prototype-2026-10-17`. The local backup `/Users/awfasano/StudyAI-Backups/StudyAI-anatomy-space-2026-10-17T212945Z.bundle` has SHA-256 `e4673856f12f2fca39511a5c8403f4235d2b0588ce3c159237ba3c03f11fa24c`. Bundle verification, mirror restoration, and `git fsck --full` passed; the adjacent `.verification.json` and `artifacts/anatomy-pivot-2026-10-17/backup-verification.json` contain the receipt. This local Mac backup excludes ignored build and QA artifacts; earlier backups remain intact.
+
 ## Local visionOS prototype checkpoint — October 16, 2026
 
 The [AIcademy Vision companion](VisionCompanion/README.md) adds a separate native visionOS project and a Foundation-only shared study library. Biology leads with a chromosome/meiosis model; Calculus connects rate, signed area, and amount; History compares civil-rights milestones. It reads the existing public catalog and study packs, with a bounded offline cache. The existing iOS app and published backend/content were not changed.

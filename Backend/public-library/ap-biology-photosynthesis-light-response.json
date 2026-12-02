@@ -1,0 +1,157 @@
+{
+  "id": "ap-biology-photosynthesis-light-response",
+  "courseID": "ap-biology",
+  "summary": "Analyze light-response curves, leaf-disk trials and carbon uptake in a 12-question AP Biology practice test. Includes worked explanations.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "How leaves respond to light",
+    "notes": "A leaf's light budget\nA leaf both fixes and releases carbon dioxide. A chamber measuring net CO₂ uptake reports the difference. At the light compensation point, the two rates balance. The height and shape of a light-response curve can also depend on CO₂ availability, water supply and temperature.\n\nFollowing the energy\nPigments absorb light in the thylakoid membrane. Electron transfer helps establish a proton gradient, and protons flowing back into the stroma through ATP synthase can drive ATP production. The Calvin cycle uses ATP and NADPH to build organic molecules from CO₂ in the stroma.\n\nReading the evidence\nCompare equal areas and equal time intervals, or convert measurements to rates per unit area. When comparing light colors, check the number of incident photons. A leaf disk that floats sooner has accumulated gas sooner. A separate measurement is needed to estimate an absolute photosynthetic rate. All measurements and scenarios in this test are original classroom examples.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "122b438c-454e-5b58-9418-9f40b34556d3",
+        "prompt": "At light intensities of 0, 40 and 80 photon units, a leaf's net CO₂ uptake is −4, −2 and +2 units per minute. Assuming a straight line between adjacent measurements, at what intensity does carbon fixation just balance carbon release?",
+        "options": [
+          "20 photon units",
+          "60 photon units",
+          "40 photon units",
+          "80 photon units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Balance means zero net exchange. Uptake rises from −2 to +2 between 40 and 80, so it crosses zero halfway between them, at 60."
+      },
+      {
+        "id": "e4e7e3a5-0387-5688-8f44-f42be63ea766",
+        "prompt": "At low light, a leaf fixes 3 carbon units per minute at either of two CO₂ levels. At high light, it fixes 8 at the lower CO₂ level and 13 at the higher level. All other conditions match. Which conclusion best fits these data?",
+        "options": [
+          "Increasing CO₂ had the same effect at both light levels.",
+          "Increasing light raised fixation only at the higher CO₂ level.",
+          "Increasing light reduced the benefit of extra CO₂.",
+          "Increasing CO₂ had a larger effect under high light."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Extra CO₂ added 0 carbon units per minute at low light and 5 at high light. Light and CO₂ availability can interact in determining the measured rate."
+      },
+      {
+        "id": "6cf3f630-edb8-572b-b2fc-e250e6cf7687",
+        "prompt": "Leaf A takes up 36 µmol of CO₂ in 3 minutes and has an area of 6 dm². Leaf B takes up 24 µmol in 4 minutes and has an area of 2 dm². Which has the higher uptake per unit area per minute?",
+        "options": [
+          "B, at 3 µmol per dm² per minute",
+          "A, at 12 µmol per dm² per minute",
+          "A, at 6 µmol per dm² per minute",
+          "B, at 12 µmol per dm² per minute"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Divide the total by both time and area. A takes up 36/(3 × 6) = 2, while B takes up 24/(4 × 2) = 3 µmol per dm² per minute."
+      },
+      {
+        "id": "13e70698-918d-5949-83d4-c02e6ddfd8ad",
+        "prompt": "A class compares red and green light using the same kind of leaf. A meter shows that the red lamp delivers twice as many photons per second to the leaf. Which change would let the class test the effect of wavelength?",
+        "options": [
+          "Set both lamps to the same electrical wattage and keep their original positions.",
+          "Double the exposure time under the red lamp and measure total gas released.",
+          "Match the incident photon flux and leaf temperature under the two lamps.",
+          "Match the visible brightness of the lamps by eye before recording uptake."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Photosynthesis depends on photons delivered to the leaf. Matching photon flux controls dose, and matching temperature prevents lamp heating from confounding the comparison."
+      },
+      {
+        "id": "b6845848-6455-50e8-ab46-8f268e18db98",
+        "prompt": "A leaf receives CO₂ enriched in carbon-13 for a brief interval. The label first appears in a three-carbon Calvin-cycle product and later in sugar. Which interpretation is best supported?",
+        "options": [
+          "Carbon from the supplied CO₂ entered organic compounds in the leaf.",
+          "Carbon from the supplied CO₂ was the source of the oxygen gas released.",
+          "The leaf obtained the carbon in sugar by splitting water.",
+          "The labeled sugar was made directly by ATP synthase."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The tracer follows carbon atoms. Its appearance in a Calvin-cycle product and then sugar connects environmental CO₂ to organic carbon."
+      },
+      {
+        "id": "20e1dc43-ae7e-5168-837e-57277ecff911",
+        "prompt": "An intact thylakoid has a high proton concentration in the lumen and a lower concentration in the surrounding stroma. In darkness it briefly makes ATP from available ADP and phosphate. Which change best explains why this production then stops?",
+        "options": [
+          "ATP synthase uses up the chlorophyll that absorbed light earlier.",
+          "The lumen becomes progressively more acidic as protons flow out.",
+          "The Calvin cycle begins using ATP as the final electron acceptor.",
+          "The proton gradient dissipates as protons flow into the stroma."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "A preexisting gradient can drive ATP synthesis briefly. In darkness, light-driven electron transport does not keep rebuilding the gradient as protons return through ATP synthase."
+      },
+      {
+        "id": "a779dcd1-cab9-5139-ad1b-0da83db08d21",
+        "prompt": "At 2, 4, 6 and 8 minutes, respectively, 1, 3, 5 and 8 of ten leaf disks are floating under lamp A. Under lamp B the counts are 0, 1, 2 and 5. Which readings first show at least 50% of the disks floating?",
+        "options": [
+          "4 minutes under A and 6 minutes under B",
+          "6 minutes under A and 8 minutes under B",
+          "8 minutes under A and 6 minutes under B",
+          "8 minutes under A and 8 minutes under B"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Half of ten is five. The first recorded counts of at least five occur at 6 minutes under A and 8 minutes under B. Each group could have crossed the threshold between its recorded observations."
+      },
+      {
+        "id": "eea452e0-9968-56e8-879e-e3b26991bdfe",
+        "prompt": "Two groups of leaves receive the same bright light. Leaves with partly closed stomata show lower internal CO₂ and lower sugar production. Which explanation links the two observations?",
+        "options": [
+          "Reduced oxygen diffusion into the leaves deprives the Calvin cycle of its carbon source.",
+          "Closing stomata blocks protons from flowing directly into thylakoid lumens.",
+          "Reduced CO₂ diffusion into the leaves can limit carbon fixation.",
+          "Closing stomata prevents absorbed light from reaching the leaf's pigments."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Stomata provide a pathway for CO₂ entry. When less CO₂ reaches photosynthetic cells, less carbon can be incorporated into sugars under otherwise comparable conditions."
+      },
+      {
+        "id": "71ceb003-3774-5e7a-a8c6-2f9cceb85a5a",
+        "prompt": "A plant has a constant net carbon gain of 4 mg per hour for 10 hours in light. It then has a net carbon loss of 1.5 mg per hour for 14 hours in darkness. What is its net carbon change over the full day?",
+        "options": [
+          "A loss of 19 mg",
+          "A gain of 40 mg",
+          "A gain of 61 mg",
+          "A gain of 19 mg"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Daytime gain is 4 × 10 = 40 mg and nighttime loss is 1.5 × 14 = 21 mg. The full-day balance is 40 − 21 = +19 mg."
+      },
+      {
+        "id": "5f48745f-62c3-5c4f-9667-ac7043173bd6",
+        "prompt": "A plant line has normal amounts of its main green pigment but lacks an accessory pigment that absorbs blue-green light. Relative to typical plants, its carbon uptake falls mainly under blue-green illumination. What role for the accessory pigment does this support?",
+        "options": [
+          "It fixes dissolved CO₂ directly when blue-green light is present.",
+          "It extends the wavelengths that can supply excitation energy to a reaction center.",
+          "It carries protons through ATP synthase during blue-green illumination.",
+          "It supplies the carbon skeleton that becomes glucose under blue-green light."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The wavelength-specific loss links the pigment's absorption to usable light energy. Accessory pigments can transfer excitation energy to a photosystem's reaction center."
+      },
+      {
+        "id": "56417e26-8c71-5f39-9add-ae3b3efe09ef",
+        "prompt": "One shade-grown plant supplies 18 leaf disks for a trial, and one sun-grown plant supplies 18 more. Uptake differs between groups. What sampling change best tests whether the difference generalizes to plants grown under those conditions?",
+        "options": [
+          "Triple the number of disks taken from each of the two original plants.",
+          "Measure each existing disk every minute instead of every five minutes.",
+          "Randomly assign several independent plants to each light treatment and sample disks from each plant.",
+          "Use a second instrument to measure the original 36 disks."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Disks from a single plant share that plant's history. Assigning and sampling multiple plants per treatment separates variation among plants from variation among disks."
+      },
+      {
+        "id": "5d016969-9ef4-5121-ac32-ae28d0b74f32",
+        "prompt": "At high light a plant's net carbon uptake reaches a plateau. A student claims that more light at this point damages its photosystems. Which follow-up observation would most directly support lasting damage?",
+        "options": [
+          "Previously high-light leaves show lower photosystem efficiency after recovery under the same moderate light as controls.",
+          "Uptake stays constant during a second minute at the plateau intensity.",
+          "The light meter shows twice as many incident photons at the highest setting.",
+          "Leaves take up less CO₂ in complete darkness than at the plateau intensity."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A plateau alone could reflect saturation. Lower efficiency persisting when exposed and control leaves are tested after the same recovery period supports an effect on photosystem function."
+      }
+    ]
+  }
+}

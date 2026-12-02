@@ -1,5 +1,7 @@
 # Public library preparation — September 22, 2026
 
+**December 2, 2026.** Ten AP topic tests are live in the shared library. Catalog version 38 has 38 packs, 327 flashcards, and 447 multiple-choice questions. Open **Explore AIcademy packs**, refresh the collection, and choose a test. [See the ten tests and publication record](Backend/public-library/editorial/EXPANSION_2026_12_02.md).
+
 **October 15, 2026 update:** version **3.1 is publicly available**, reconfirmed through Apple’s public lookup on October 15. The [October 15 content expansion](Backend/public-library/editorial/EXPANSION_2026_10_15.md) is published: nine new packs add 108 flashcards and 108 multiple-choice questions, bringing catalog version 28 to **28 packs, 327 flashcards, and 327 multiple-choice questions**. Open **Explore AIcademy packs > Refresh collection** to load the new material. All nine new packs passed exact anonymous reads; the 19 earlier packs are unchanged. No new app binary or submission was required. See [the release record](RELEASE_3_1_STATUS.md) and [previous October 10 expansion](Backend/public-library/editorial/EXPANSION_2026_10_10.md). The preparation details below preserve the earlier local-only milestone.
 
 **Historical preparation checkpoint — September 22, 2026:** prepared locally for the next app update. That preparation did not deploy functions, publish production content, upload a build, change the version number, or submit an App Store update.

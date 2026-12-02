@@ -1,0 +1,157 @@
+{
+  "id": "ap-us-history-market-revolution-reform-practice-test",
+  "courseID": "ap-us-history",
+  "summary": "Read freight accounts, mill records, petitions, and newspapers to trace how economic change shaped antebellum reform. Includes 12 multiple-choice questions with explained answers.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Practice test · The Market Revolution and reform",
+    "notes": "Period 4 · 1800–1848\n\nStart with the unit in a document. A smaller gap between two wheat prices can show that markets became more closely linked. A worker's weekly pay can rise while the piece rate falls if she produces enough additional cloth. Compute the comparison before deciding who benefited.\n\nRead a reform petition twice. First identify what the petitioners want the recipient to do. Then ask what evidence would tell you whether the recipient acted. Petition rolls, legislative proceedings, and changes in mill payrolls answer different questions.\n\nThe practice ledgers, notices, petitions, and publication records in these questions are illustrative exhibits. Named historical documents and institutions are identified where relevant.\n\nExplore the historical sources\nLowell workers and the ten-hour movement, National Park Service\nhttps://www.nps.gov/lowe/learn/historyculture/the-mill-girls-of-lowell.htm\nThe House gag rule, U.S. House of Representatives\nhttps://history.house.gov/Records-and-Research/Listing/lfp_046/\nFreedom’s Journal, Library of Congress\nhttps://www.loc.gov/item/sn83030455/",
+    "cards": [],
+    "questions": [
+      {
+        "id": "6cb6358e-d376-5e4f-93df-909ff873e60a",
+        "prompt": "An illustrative grain ledger lists autumn wheat prices per bushel. In 1820 a western port quotes 60¢ and an eastern port $1.20. In 1835 they quote 80¢ and $1.00. Which interpretation of the changing price gap best fits the expansion of canal shipping?",
+        "options": [
+          "Western growers received the same price increase that eastern consumers paid.",
+          "The eastern market became more insulated from western harvests.",
+          "Lower freight costs made trade between the two ports more profitable.",
+          "A uniform government price replaced bargaining in the two ports."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The gap narrows from 60¢ to 20¢. When shipping gets cheaper, traders can profit from smaller price differences, which brings markets closer together. The figures alone cannot establish that canals were the sole cause."
+      },
+      {
+        "id": "0c166efa-9899-5bd0-b874-696225a8e5bd",
+        "prompt": "An 1830s farmer can sell a barrel of flour locally for $5 or at a coastal port for $6.50. Inland freight to the port falls from $2 to 75¢ per barrel. Assume the other costs and prices stay fixed. Which change in the farmer’s choices follows?",
+        "options": [
+          "Selling on the coast now nets more than selling locally.",
+          "The net return on a coastal sale rises by 75¢ per barrel.",
+          "Both markets now offer the farmer the same net return per barrel.",
+          "The local sale stays more profitable because the farmer still pays freight."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "After freight, the coastal return rises from $4.50 to $5.75. The farmer can now beat the $5 local price. The change illustrates how transport costs affect a grower’s choice of market."
+      },
+      {
+        "id": "4425f6f8-6022-5231-b855-485d02d5da80",
+        "prompt": "A researcher finds that tonnage rose on a new canal between 1825 and 1835. She wants to test whether farmers shifted from household production toward selling crops. Which additional evidence most directly addresses that question?",
+        "options": [
+          "Canal surveys comparing the carrying capacity of freight boats before and after lock improvements",
+          "State budgets recording interest paid on construction bonds during those years",
+          "Passenger diaries recording the length of journeys between canal towns",
+          "Farm accounts recording harvests and quantities sold before and after the canal opened"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Tonnage could include manufactured goods or cargo from other regions. Farm accounts allow a historian to compare the share of local harvests sold with the share retained by households."
+      },
+      {
+        "id": "09cf9966-93ba-5f93-91e0-11b4f5781b12",
+        "prompt": "Two illustrative weaving accounts describe the same town. In 1815 a merchant delivers yarn to households and collects finished cloth. In 1840 the same firm supplies yarn to power looms in one building. Which feature shows continuity across the change?",
+        "options": [
+          "Weavers can choose their work hours in both production systems.",
+          "The merchant firm supplies a key input and markets the finished product.",
+          "The same power source drives the looms in both settings.",
+          "Weavers own the machinery and negotiate its resale value in both settings."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Merchant control over materials and sale could precede the factory. Bringing looms into one powered workplace changed where workers labored and how closely the firm could supervise them."
+      },
+      {
+        "id": "0a29c47c-fc36-50eb-b8f3-43ac1f2700f4",
+        "prompt": "An illustrative Lowell pay slip pays 5¢ per piece for 100 pieces in one week. A later slip pays 4¢ for 130 pieces in a week of equal length. Which statement could a worker use to explain why a small gain in earnings still left her dissatisfied?",
+        "options": [
+          "Her paycheck fell by one fifth when piece rates fell.",
+          "She produced 30% more pieces for a weekly pay increase of only 4%.",
+          "Her earnings per piece held steady even as the number of pieces increased.",
+          "Her workweek grew by one third while her output per hour stayed fixed."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The first slip totals $5 and the second $5.20. Her output rose much faster than her pay. A weekly wage total can conceal a cut in the piece rate and a more demanding pace."
+      },
+      {
+        "id": "372b248b-91a4-5980-9e7f-a45ff1b29e39",
+        "prompt": "An 1840s mill recruiter describes company boardinghouses to the parents of prospective workers. A resident writing privately to her sister describes rent deductions and rules on evening outings. Why would a historian read these accounts together?",
+        "options": [
+          "The recruiter’s company position makes his account a measure of residents’ opinions.",
+          "The private letter measures how widespread each grievance was among mill workers.",
+          "Agreement about company ownership proves that both writers shared a purpose.",
+          "Each writer chose details with a different audience in mind."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The recruiter had reason to reassure families. A resident could describe consequences for her own money and time. Comparing their purposes makes the accounts more informative without treating either as representative of everyone."
+      },
+      {
+        "id": "639c9a64-ea7d-54f7-8a80-c28836fa50d9",
+        "prompt": "In the 1840s Lowell workers carried petitions for a ten-hour day to Massachusetts legislators. Why did appealing to the legislature offer a different strategy from striking at one mill?",
+        "options": [
+          "A statewide hours law could bind competing mills that might ignore an agreement at a single workplace.",
+          "A legislative petition gave workers an immediate vote on the directors of each corporation.",
+          "A strike required the governor’s approval before workers could make a demand.",
+          "A petition would directly transfer wage setting from mill agents to boardinghouse residents."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A strike puts pressure on an employer. A general law could set a common hours limit across employers. Petitioning gave workers a public route to pursue a demand even when it failed to secure the requested law."
+      },
+      {
+        "id": "ad4e0f24-61d9-5296-8ba9-f8acc95cb540",
+        "prompt": "An illustrative 1838 petition from women asks Congress to abolish slavery in the District of Columbia. Why did naming the District strengthen the petitioners’ argument about Congress’s authority?",
+        "options": [
+          "District voters could amend federal law by referendum.",
+          "The Missouri Compromise had delegated control of the District to northern states.",
+          "The Constitution gave Congress legislative authority over the federal district.",
+          "Congress’s authority over the District rested on an application for statehood."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Abolitionists could direct a demand about the federal district to Congress without having to establish that Congress could abolish slavery within an existing state. The venue sharpened the constitutional claim."
+      },
+      {
+        "id": "708e7b8a-9446-530b-972f-3a4c2eb8ef18",
+        "prompt": "An illustrative House clerk’s journal from the late 1830s records antislavery petitions being laid aside under the gag rule. An editor concludes that antislavery organizing had little public support because debate was rare. What does the editor overlook?",
+        "options": [
+          "The number of speeches provides a direct count of people who signed petitions.",
+          "Recording a petition signified House approval of its demand.",
+          "The rule applied to bills introduced by representatives but left petitions open to debate.",
+          "The House procedure could suppress debate even when many people submitted petitions."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The House’s automatic handling of antislavery petitions shaped what entered debate. Petition rolls and local organizing records would provide better evidence of the campaign’s reach."
+      },
+      {
+        "id": "5bca7b3c-47b0-5182-8be3-d38ca68c878e",
+        "prompt": "Freedom’s Journal began publication in New York City in 1827 under Black editors. A historian compares its editorials with commercial newspapers’ portrayals of free Black communities. Which question makes best use of the contrast?",
+        "options": [
+          "What fraction of free Black adults in each state agreed with every editorial?",
+          "How many readers switched votes after a news story?",
+          "How did control over publication shape which concerns readers encountered?",
+          "Which newspaper’s circulation figures reveal the household incomes of its readers?"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Editorial selection shows which subjects writers chose to foreground and how they framed them. Neither editorials nor comparisons of topic choice reveal precise readership, voting behavior, or individual agreement."
+      },
+      {
+        "id": "79dbea04-a4f4-59c9-8520-66e33312453d",
+        "prompt": "An illustrative reform society’s 1842 accounts show that most subscriptions paid for printing and sending pamphlets to rural auxiliaries. Which additional record would best show that those pamphlets traveled beyond the central office?",
+        "options": [
+          "Local meeting minutes from several auxiliaries discussing particular pamphlets after delivery",
+          "The printer’s inventory of unsold paper at the beginning of the year",
+          "The society’s proposed budget for expanding the print run and purchasing a second press",
+          "The list of officers who approved the society’s printing contract"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Local records of receiving and discussing identifiable pamphlets connect production to circulation. Spending and equipment records alone cannot show where copies arrived or how recipients used them."
+      },
+      {
+        "id": "e3e9cf3c-3809-5285-8fbe-beab43008b3d",
+        "prompt": "An illustrative common-school campaign asks a town to fund instruction through property taxes. An opponent agrees that children need schooling but argues that families should pay tuition. What underlying issue divides the two?",
+        "options": [
+          "Whether the town should train future artisans instead of agricultural laborers",
+          "Whether the community or each pupil’s family should pay for schooling.",
+          "Whether Washington should administer the town’s primary schools",
+          "Whether a longer school year should replace instruction during the winter months"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The two sides agree on instruction’s value and disagree over who bears its cost. Tax support could extend access to children whose families could not consistently pay fees."
+      }
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 # Publishing the public AP study library
 
+**December 2, 2026.** Ten AP topic tests are live in the shared library. Catalog version 38 has 38 packs, 327 flashcards, and 447 multiple-choice questions. Open **Explore AIcademy packs**, refresh the collection, and choose a test. [See the ten tests and publication record](public-library/editorial/EXPANSION_2026_12_02.md).
+
 This is a **developer command-line authoring tool**, not an admin website or a student publishing feature. It validates original editorial packs and can publish them using an operator's existing Firebase Admin credentials. It does not use an app login, a callable publishing endpoint, or a client admin flag.
 
-**Current status — October 15, 2026:** catalog version 28 contains **28 published packs, 327 flashcards, and 327 multiple-choice questions**. The [October 15 expansion record](public-library/editorial/EXPANSION_2026_10_15.md) documents nine new edition-1 packs adding 108 cards and 108 questions, exact anonymous reads, and preservation of all 19 earlier packs. Version **3.1 remains publicly available**, reconfirmed through Apple’s public lookup on October 15; its reader supports these additions without a new binary or submission. Students can open **Explore AIcademy packs > Refresh collection**. The [October 10 record](public-library/editorial/EXPANSION_2026_10_10.md) preserves the preceding catalog milestone. Local validation alone does not establish publication; production receipts and read verification do.
+**October 15, 2026 publication.** catalog version 28 contains **28 published packs, 327 flashcards, and 327 multiple-choice questions**. The [October 15 expansion record](public-library/editorial/EXPANSION_2026_10_15.md) documents nine new edition-1 packs adding 108 cards and 108 questions, exact anonymous reads, and preservation of all 19 earlier packs. Version **3.1 remains publicly available**, reconfirmed through Apple’s public lookup on October 15; its reader supports these additions without a new binary or submission. Students can open **Explore AIcademy packs > Refresh collection**. The [October 10 record](public-library/editorial/EXPANSION_2026_10_10.md) preserves the preceding catalog milestone. Local validation alone does not establish publication; production receipts and read verification do.
 
 ## Files and prerequisites
 

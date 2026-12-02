@@ -1,0 +1,157 @@
+{
+  "id": "ap-calculus-ab-practice-cross-sections-and-volumes",
+  "courseID": "ap-calculus-ab",
+  "summary": "A 12-question AP Calculus AB practice test on building cross sections, measuring radii from shifted axes, comparing solids, and estimating volume from measurements.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "From a slice to a solid",
+    "notes": "A slice of thickness dx and area A(x) contributes approximately A(x) dx to the volume. First sketch the segment in the base that spans the slice. For slices perpendicular to the y-axis, that segment is horizontal and its length is the right x-coordinate minus the left one.\n\nThe span can serve different purposes. A square with side s has area s², while a right isosceles triangle with hypotenuse s has area s²/4. For a semicircle with diameter s, the radius is s/2. State what the measured segment represents before integrating.\n\nFor rotation, measure distances from the axis. A segment wholly on one side of the axis sweeps out a washer if there is a gap at the center. A segment crossing the axis fills the center and sweeps out a disk. The farther endpoint determines its radius and may change from slice to slice.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "4ee37c63-2c7d-5559-ad05-24ca89ba47bd",
+        "prompt": "The base of a solid is enclosed by y = x² and y = 4. Each slice perpendicular to the x-axis is a square whose side spans the base. What is the volume?",
+        "options": [
+          "512/15 cubic units",
+          "128/15 cubic units",
+          "32/3 cubic units",
+          "256/15 cubic units"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The curves meet at x = −2 and 2. A square has side 4 − x², so its area is 16 − 8x² + x⁴. Integrating from −2 to 2 gives 2[16x − 8x³/3 + x⁵/5] from 0 to 2, or 512/15."
+      },
+      {
+        "id": "2ce2f00b-f24f-5a0e-91ab-4a6c5f57ee46",
+        "prompt": "For 0 ≤ y ≤ 2 a base extends horizontally from x = y to x = 4 − y. Slices perpendicular to the y-axis are semicircles with that horizontal span as diameter. What is the volume?",
+        "options": [
+          "2π/3 cubic units",
+          "4π/3 cubic units",
+          "8π/3 cubic units",
+          "16π/3 cubic units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The diameter is 4 − 2y, so the radius is 2 − y. Integrating (π/2)(2 − y)² from y = 0 to y = 2 gives (π/2)(8/3) = 4π/3."
+      },
+      {
+        "id": "1f249889-b277-581b-8330-0d245ebf7686",
+        "prompt": "A base lies between y = 0 and y = 2x for 0 ≤ x ≤ 3. The segment spanning the base is the hypotenuse of each right isosceles triangular cross section perpendicular to the x-axis. What is the volume?",
+        "options": [
+          "18 cubic units",
+          "27 cubic units",
+          "36 cubic units",
+          "9 cubic units"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "If the hypotenuse is 2x, each leg is 2x/√2. The triangle’s area is half the square of that leg, or x². Integrating x² over [0,3] gives 9."
+      },
+      {
+        "id": "1355458d-c0e0-5262-bbe3-98b18ec020c6",
+        "prompt": "A solid has circular base x² + y² ≤ 9. Each slice perpendicular to the x-axis is an equilateral triangle with one side spanning the base. What is the volume?",
+        "options": [
+          "18√3 cubic units",
+          "27√3 cubic units",
+          "36√3 cubic units",
+          "72√3 cubic units"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "At position x the side is 2√(9 − x²). Multiplying its square by √3/4 gives area √3(9 − x²). The integral from −3 to 3 is 36√3."
+      },
+      {
+        "id": "5d930142-c22f-5fea-a0b0-29bbc3a41622",
+        "prompt": "For 0 ≤ x ≤ 2, the region between y = x² + 1 and y = 5 is revolved around y = 6. What volume is generated?",
+        "options": [
+          "256π/15 cubic units",
+          "416π/15 cubic units",
+          "446π/15 cubic units",
+          "32π/3 cubic units"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The axis is above the region. Outer and inner radii are 5 − x² and 1. The integral of π[(5 − x²)² − 1] from 0 to 2 is π[24x − 10x³/3 + x⁵/5] from 0 to 2, or 416π/15."
+      },
+      {
+        "id": "d018c415-26f5-50c7-8211-3237d778e3a8",
+        "prompt": "For 0 ≤ y ≤ 3, the region from x = 1 to x = 1 + y is rotated about the vertical line x = 6. What volume is generated?",
+        "options": [
+          "9π cubic units",
+          "27π cubic units",
+          "36π cubic units",
+          "75π cubic units"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Horizontal washers have outer radius 5 and inner radius 5 − y. Their areas are π(10y − y²). Integrating from y = 0 to 3 gives π(45 − 9) = 36π."
+      },
+      {
+        "id": "169e5887-286b-54f9-adcd-303096cda3b0",
+        "prompt": "For 0 ≤ x ≤ 2, the vertical segment from y = −x to y = 2 − x rotates about the x-axis. What is the volume of the resulting solid?",
+        "options": [
+          "14π/3 cubic units",
+          "0 cubic units",
+          "8π/3 cubic units",
+          "8π cubic units"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Every segment touches or crosses the axis and sweeps out a disk. Its radius is 2 − x on [0,1] and x on [1,2]. The integrals of the two squared radii are both 7/3, giving volume 14π/3."
+      },
+      {
+        "id": "1dd81ddc-1ea5-58c2-9218-de0ac94079e4",
+        "prompt": "A machine cuts horizontal square slices from a solid whose base is enclosed by y = x² and y = 4. Each square’s side runs from the left to the right edge of the base at its height y. What is the volume?",
+        "options": [
+          "8 cubic units",
+          "16 cubic units",
+          "64 cubic units",
+          "32 cubic units"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "At height y the horizontal segment runs from −√y to √y and has length 2√y. Its square has area 4y. Integrating that area from y = 0 to 4 gives 32."
+      },
+      {
+        "id": "b7373b8a-e0f5-568d-86f9-ba5971d7a621",
+        "prompt": "A tapered pipe is bored straight through along its axis. At axial distances 0, 2, and 5 cm, the circular bore has radii 1, 2, and 3 cm. Use the trapezoidal rule on the measured cross-sectional areas to estimate the volume of the bore.",
+        "options": [
+          "23π/2 cm³",
+          "93π/4 cm³",
+          "29π cm³",
+          "49π/2 cm³"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The three measured areas are π, 4π, and 9π. Their trapezoidal volume is 2(π + 4π)/2 + 3(4π + 9π)/2 = 49π/2 cm³."
+      },
+      {
+        "id": "6d62ed5e-31a2-5c81-9f6f-a74291f1f943",
+        "prompt": "A solid has square slices perpendicular to its length. A new solid stretches all axial distances by a factor of 2 and triples each square’s side length at the corresponding location. How does the new volume compare to the original?",
+        "options": [
+          "It is 6 times as large.",
+          "It is 9 times as large.",
+          "It is 18 times as large.",
+          "It is 27 times as large."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Each area increases by a factor of 3² = 9, and each corresponding slice has twice the thickness. The integral of area times thickness therefore scales by 9·2 = 18."
+      },
+      {
+        "id": "50924a3c-25eb-55c9-9f57-5fffb2a6fcd2",
+        "prompt": "For 0 ≤ x ≤ 2 a solid has rectangular cross sections perpendicular to the x-axis. Each rectangle has base 1 + x and height k(1 + x), with k > 0. If its volume is 13 cubic units, what is k?",
+        "options": [
+          "3/2",
+          "1/2",
+          "2/3",
+          "3"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The volume is k times the integral of (1 + x)² from 0 to 2. That integral is (3³ − 1³)/3 = 26/3. Solving 26k/3 = 13 gives k = 3/2."
+      },
+      {
+        "id": "ff8ce11f-695c-5ee2-9ccb-1cf2803f8948",
+        "prompt": "A solid extends from x = 0 to x = 4. Its square slices have side 5 − x. What fraction of its volume lies between x = 0 and x = 2?",
+        "options": [
+          "1/2",
+          "49/62",
+          "7/10",
+          "31/49"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The first two units contribute the integral of (5 − x)² from 0 to 2, equal to (125 − 27)/3. The full volume is (125 − 1)/3. Their ratio is 98/124 = 49/62."
+      }
+    ]
+  }
+}

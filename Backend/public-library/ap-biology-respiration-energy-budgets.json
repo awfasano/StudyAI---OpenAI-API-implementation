@@ -1,0 +1,157 @@
+{
+  "id": "ap-biology-respiration-energy-budgets",
+  "courseID": "ap-biology",
+  "summary": "Use seed and yeast data to trace carbon, compare ATP yields and connect oxygen use to energy transfer in a 12-question AP Biology practice test.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Cellular respiration and energy budgets",
+    "notes": "Follow three accounts\nCarbon atoms from glucose can leave as CO₂ or remain in organic products. Electrons from fuel reach carriers such as NADH. In aerobic respiration those electrons can travel along an electron transport chain, helping build the proton gradient that powers ATP synthase. These accounts answer different questions. An oxygen reading measures gas use, while ATP production depends in part on how tightly electron transport is coupled to phosphorylation.\n\nComparing energy budgets\nA net ATP yield subtracts ATP invested from ATP formed. For rates per unit mass, correct for any change in a matched blank, then divide by elapsed time and sample mass. A percentage requires a reference amount. To find the share of fuel energy captured in ATP, divide the energy captured by the energy released.\n\nMaking a fair comparison\nUse multiple independent samples and compare samples at the same temperature and hydration when those are not the variables under study. The test supplies any yield assumptions you need. All numerical examples were created for this practice test.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "6f687e25-5a29-59f1-8df1-d60687ea819d",
+        "prompt": "For each glucose molecule entering glycolysis, a model shows two ATP consumed early and four ATP formed later. Six glucose molecules complete the pathway. How many ATP molecules have been added to the cell's ATP pool, after accounting for the investment?",
+        "options": [
+          "6",
+          "8",
+          "12",
+          "24"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The net yield is 4 − 2 = 2 ATP per glucose. Six glucose molecules therefore add 6 × 2 = 12 ATP to the pool."
+      },
+      {
+        "id": "bf821e3d-9285-5718-a8dc-b2d3b5b30037",
+        "prompt": "In 10 minutes, a chamber containing 2 g of germinating seeds shows an apparent oxygen loss of 1.6 mL. A matched blank without seeds shows an apparent loss of 0.2 mL from instrument drift. What is the corrected rate per gram?",
+        "options": [
+          "0.07 mL O₂ per gram per minute",
+          "0.08 mL O₂ per gram per minute",
+          "0.14 mL O₂ per gram per minute",
+          "0.70 mL O₂ per gram per minute"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The corrected loss is 1.6 − 0.2 = 1.4 mL. Dividing by 10 minutes and then by 2 g gives 0.07 mL per gram per minute."
+      },
+      {
+        "id": "d0291729-3495-52d5-9976-22c9b6b8ed51",
+        "prompt": "A cell completely oxidizes four glucose molecules whose carbon atoms are all labeled. No labeled carbon enters biomass or other end products. How many labeled CO₂ molecules can this account for?",
+        "options": [
+          "4",
+          "8",
+          "12",
+          "24"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Each glucose contains six carbon atoms and each CO₂ contains one. Complete oxidation therefore releases 4 × 6 = 24 labeled CO₂ molecules."
+      },
+      {
+        "id": "c616b4b5-e6ed-5c97-9cb1-0f9b5a21398b",
+        "prompt": "A respiratory quotient is the moles of CO₂ released divided by the moles of O₂ consumed. A simple model predicts 1.0 for carbohydrate alone and about 0.70 for fat alone. A resting animal releases 14 mmol CO₂ while using 20 mmol O₂. Which interpretation fits the model?",
+        "options": [
+          "The ratio is 1.43, consistent with carbohydrate as the main fuel.",
+          "The ratio is 0.70, consistent with fat as the main fuel.",
+          "The ratio is 0.70, consistent with carbohydrate as the main fuel.",
+          "The ratio is 1.43, consistent with fat as the main fuel."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The quotient is 14/20 = 0.70. Within the model that value matches fat oxidation. The calculation uses amounts in moles and the stated order of division."
+      },
+      {
+        "id": "2db3ac75-1e5e-55b5-8a8f-b5189e4f0758",
+        "prompt": "A tissue sample briefly loses its oxygen supply. NADH rises while NAD⁺ falls, and the citric acid cycle slows. Which sequence best explains the observations?",
+        "options": [
+          "The cycle consumes NAD⁺ faster because oxygen directly activates its first reaction.",
+          "Electron transport slows, less NADH is oxidized, and less NAD⁺ is available to accept electrons in the cycle.",
+          "Electron transport speeds up, producing NADH from oxygen at the end of the chain.",
+          "The cycle loses oxygen as the carbon source for the CO₂ that it releases."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Oxygen accepts electrons at the end of the respiratory chain. When electron flow slows, regeneration of NAD⁺ from NADH slows. Several cycle reactions depend on oxidized carriers."
+      },
+      {
+        "id": "4b810b33-91ef-54c5-be5e-00dc6443df63",
+        "prompt": "In a model of a eukaryotic cell, glucose is converted to two pyruvates without losing carbon. One pyruvate then enters the mitochondrial matrix and is converted to a two-carbon acetyl group. What happens to its third carbon at this step?",
+        "options": [
+          "It is added to oxygen to make water at the inner membrane.",
+          "It remains in a new glucose molecule in the cytosol.",
+          "It is added to ADP to form the terminal phosphate of ATP.",
+          "It is released from pyruvate as CO₂ in the matrix."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Pyruvate oxidation removes one carbon as CO₂. The remaining two-carbon acetyl group joins coenzyme A before entering the citric acid cycle."
+      },
+      {
+        "id": "ca45200b-6e21-577b-b5be-e411990b66ce",
+        "prompt": "A cell extract with no membranes makes ATP when an enzyme transfers a phosphate from a carbon compound directly to ADP. Which mechanism accounts for this result?",
+        "options": [
+          "Substrate-level phosphorylation",
+          "Chemiosmosis across the inner mitochondrial membrane",
+          "Light-driven phosphorylation",
+          "Proton pumping by a respiratory electron carrier"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A direct enzyme-mediated transfer of phosphate from a substrate to ADP is substrate-level phosphorylation. It can occur without the membrane gradient required for chemiosmosis."
+      },
+      {
+        "id": "735ecf81-7d7a-5d18-858a-eaa7e0710be7",
+        "prompt": "Two cells have the same mitochondrial volume and the same number of respiratory complexes per unit of inner membrane area. Cell X has twice as much inner membrane surface as cell Y. If fuel, oxygen and ADP are plentiful, which prediction follows most directly?",
+        "options": [
+          "X must produce twice as many ATP molecules from every glucose molecule.",
+          "Y must turn over its respiratory complexes twice as fast as X.",
+          "X can house more respiratory complexes and may sustain a higher maximum rate of electron transport.",
+          "Y can store a larger fraction of each glucose molecule's carbon in oxygen gas."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Folding increases membrane area available for complexes. That can raise total processing capacity. Surface area alone cannot determine the ATP yield per glucose."
+      },
+      {
+        "id": "0dd16633-be91-56e0-ae2c-d20cf5bc8fd8",
+        "prompt": "Isolated mitochondria have fuel, oxygen and phosphate. They use little oxygen once available ADP has been converted to ATP, then use oxygen faster immediately after more ADP is added. Which mechanism explains the change?",
+        "options": [
+          "Added ADP acts as the terminal electron acceptor for the respiratory chain.",
+          "Added ADP becomes a new carbon fuel that is converted directly to oxygen.",
+          "ATP synthase uses the added ADP to stop protons from returning to the matrix.",
+          "ATP synthase can use the added ADP, allowing proton flow that supports continued electron transport."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "In coupled mitochondria, ATP synthesis allows protons to flow down their gradient. Additional ADP can increase this flow and ease the gradient opposing continued proton pumping and electron transfer."
+      },
+      {
+        "id": "604a64b2-f581-5805-94ff-19e868053b49",
+        "prompt": "A class compares respiration in dry seeds at 12°C with respiration in hydrated seeds at 22°C. Hydrated seeds use more oxygen per gram. Which additional groups would best separate the effects of temperature and hydration?",
+        "options": [
+          "Two more groups of hydrated seeds at 22°C",
+          "Dry seeds at 12°C tested twice as long",
+          "Dry seeds at 22°C and hydrated seeds at 12°C",
+          "Hydrated seeds at 22°C with two different sample masses"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The two additional groups complete both combinations of temperature and hydration. The class can compare temperatures within one hydration state and hydration states at one temperature."
+      },
+      {
+        "id": "c740522c-1016-5b12-86ec-5e9b6b9734cd",
+        "prompt": "A model of alcoholic fermentation assigns all six carbons of each glucose to ethanol (two carbons per molecule) and CO₂ (one carbon per molecule). When 5 mmol glucose produces 10 mmol ethanol, how much CO₂ must also form?",
+        "options": [
+          "10 mmol",
+          "5 mmol",
+          "15 mmol",
+          "20 mmol"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The glucose supplies 5 × 6 = 30 mmol carbon atoms. The ethanol contains 10 × 2 = 20 mmol carbon atoms. The remaining 10 mmol carbon atoms give 10 mmol CO₂."
+      },
+      {
+        "id": "32eac002-5ab6-5d0a-b43d-95b607f06054",
+        "prompt": "A simplified budget for one mole of oxidized glucose lists 2,800 kJ of energy released and 1,050 kJ captured as usable energy in ATP. Using these values, what fraction of the released energy was captured in ATP?",
+        "options": [
+          "26.7%",
+          "37.5%",
+          "62.5%",
+          "73.3%"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Divide the energy captured by the energy released. The result is 1,050/2,800 = 0.375, or 37.5%. The remaining energy includes energy dissipated as heat."
+      }
+    ]
+  }
+}

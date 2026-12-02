@@ -1,0 +1,157 @@
+{
+  "id": "ap-biology-field-sampling-community-ecology",
+  "courseID": "ap-biology",
+  "summary": "Work through 12 AP Biology questions on field sampling, population estimates, species interactions and ecological evidence. Includes explanations for each answer.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Counting communities in the field",
+    "notes": "From a sample to a population\nA quadrat is a frame enclosing a known area. Density is the number of individuals per unit area. Frequency is the fraction of sampling units in which a species occurs. Random placement reduces the risk of selecting unusually busy or empty sites. If habitats occupy different fractions of a site, weight habitat-specific estimates by those fractions.\n\nReading a community\nRichness counts species. Evenness describes how individuals are distributed among those species. Pair simple counts with a comparison that distinguishes competing explanations. A change after a disturbance is easier to interpret when similar undisturbed sites are tracked over the same interval.\n\nReading an estimate\nRepeated visits may detect organisms that were missed previously. In a simple two-sample mark-recapture estimate, the fraction marked in the second sample represents the marked fraction in the whole population. This inference depends on mixing, retained marks, a stable population and similar capture probabilities. The field records in this test are invented for practice.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "11855f22-7285-5cf4-9dea-1e3871fa4850",
+        "prompt": "A meadow is 75% open grass and 25% shaded edge by area. Random quadrats average 4 seedlings/m² in open grass and 16 seedlings/m² at the edge. What is the estimated seedling density for the whole meadow?",
+        "options": [
+          "7 seedlings/m²",
+          "10 seedlings/m²",
+          "13 seedlings/m²",
+          "20 seedlings/m²"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The larger habitat contributes more to the meadow average. The area-weighted density is (0.75 × 4) + (0.25 × 16) = 7 seedlings/m²."
+      },
+      {
+        "id": "c972fe64-169f-5188-8c24-f0d4f45c567f",
+        "prompt": "A field team marks 30 snails and returns them to a closed pond. After mixing, 8 of 48 snails in a second random sample are marked. Using the observed marked fraction, what is the estimated pond population?",
+        "options": [
+          "80 snails",
+          "144 snails",
+          "180 snails",
+          "240 snails"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The marked fraction in the second sample is 8/48 = 1/6. If the 30 marked animals represent one-sixth of the population, the estimate is 30 × 6 = 180."
+      },
+      {
+        "id": "b47f4098-32db-57f8-a981-d0dcbc75e818",
+        "prompt": "Researchers mark lizards, release them and later estimate population size as (number originally marked × total caught in the second sample) divided by the number recaptured with visible marks. Some marks wear off. If all other assumptions hold, what bias is expected?",
+        "options": [
+          "The estimate will tend to be too low because the second sample will contain fewer lizards in total.",
+          "The estimate will tend to be too high because fewer marked lizards will be recognized.",
+          "The estimate will tend to be too low because the first sample size must fall.",
+          "The estimate will be unchanged because a worn mark has no effect on survival."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Worn marks reduce the observed count in the denominator, while the original marked count stays in the numerator. This raises the estimated population size."
+      },
+      {
+        "id": "bd842071-fdc9-5de1-a572-4d00e6b49697",
+        "prompt": "Four randomly placed quadrats each cover 0.25 m² of a rocky shore. They contain 2, 4, 5 and 1 sea stars. At this level of sampling, what density should the field team report?",
+        "options": [
+          "3 sea stars/m²",
+          "4 sea stars/m²",
+          "48 sea stars/m²",
+          "12 sea stars/m²"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Together the quadrats cover 1 m² and contain 12 animals. The average count of three per quadrat is the count per quarter square meter."
+      },
+      {
+        "id": "d7f23c5f-e2ff-5b1a-9808-416a64c92404",
+        "prompt": "Two pond samples each contain 40 insect larvae from four species. Counts by species are 10, 10, 10, 10 in pond X and 34, 2, 2, 2 in pond Y. Which comparison is supported?",
+        "options": [
+          "X has greater observed richness, and they have equal evenness.",
+          "Y has greater observed richness and greater evenness.",
+          "They have equal observed richness, and X has greater evenness.",
+          "They have equal observed richness, and Y has greater evenness."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Both samples contain four species. In X, individuals are spread equally among those species. Most individuals in Y belong to one species."
+      },
+      {
+        "id": "c66c7c1d-2e64-59ba-9535-5501f4bb545f",
+        "prompt": "To test habitat use, observers count 80 independent landings by a bird species. Shrubs cover one-quarter of the available area. Under a null model of use proportional to area, how many landings on shrubs are expected before comparison with the observations?",
+        "options": [
+          "20 landings",
+          "25 landings",
+          "40 landings",
+          "60 landings"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Multiply the number of independent landings by the shrub fraction under the null model. The expected count is 80 × 0.25 = 20."
+      },
+      {
+        "id": "7b28de79-fb8a-5782-9950-a462e5d15f85",
+        "prompt": "A biologist wants to test whether crab grazing limits algal cover. An enclosed cage excludes crabs but can also change water flow. Which design best separates these effects?",
+        "options": [
+          "Place full cages at one sheltered site and compare them with open plots at one exposed site.",
+          "Use one large cage and treat twenty measurements inside it as independent cages.",
+          "Compare algal cover in full cages in summer with open plots sampled in winter.",
+          "Randomly assign replicated plots to full cages, partial cages that admit crabs, or open plots."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Open plots give a baseline, while partial cages help reveal effects of the cage structure. Replication and random assignment reduce the influence of local site differences."
+      },
+      {
+        "id": "1cf82465-fa39-582b-a8b8-b34301da0d8a",
+        "prompt": "In a grassland experiment, plants of species M produce more seeds after neighbors of species N are removed. Adding neutral shade cloth to the removal plots reduces M's seed output to the level seen with N present. Water and soil nutrients are similar across treatments. Which mechanism do these results support?",
+        "options": [
+          "N increases the number of pollinators visiting M.",
+          "N reduces the light available to M.",
+          "M depends on N to release a growth hormone.",
+          "M benefits from the soil nutrients that N removes."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Restoring shade also restores the lower seed output. That pattern supports competition for light as a mechanism for the observed effect of N on M."
+      },
+      {
+        "id": "0331ddfc-7ad7-57a9-afe2-fe6dbed207ee",
+        "prompt": "Recorders detect a frog species at 9 of 20 ponds in one visit. On a second visit they detect that same species at the original 9 and at 4 additional ponds. Assuming all identifications are correct and the set of occupied ponds remains the same between visits, what follows?",
+        "options": [
+          "At least 13 ponds are occupied, and some occupied ponds went undetected on the first visit.",
+          "Exactly 9 ponds are occupied because repeat surveys use the first detection count.",
+          "Exactly 7 ponds are empty because the species was never heard there.",
+          "The species colonized four new ponds between visits."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Detection in 13 distinct ponds confirms occupancy there. Silence at the remaining ponds cannot establish absence when surveys can miss the species."
+      },
+      {
+        "id": "39cd2eae-ecc8-5ab4-b91f-7666391db841",
+        "prompt": "A flower species sets more seed when visited by moths than when moths are excluded. Moths that can feed on these flowers also produce more offspring than moths without access to flower nectar, with other conditions matched. Which relationship best fits this evidence?",
+        "options": [
+          "Parasitism",
+          "Competition",
+          "Commensalism",
+          "Mutualism"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Seed production increases for the plant, and offspring production increases for the moth. These measured reproductive benefits to both species support mutualism."
+      },
+      {
+        "id": "7dff5b86-4673-5130-8e36-9576a6672642",
+        "prompt": "A flood affects one group of stream reaches. Mean species richness falls from 18 to 11 in flooded reaches and from 16 to 14 in comparable unflooded reaches over the same interval. How much greater was the decline in the flooded reaches?",
+        "options": [
+          "2 species per reach",
+          "5 species per reach",
+          "7 species per reach",
+          "9 species per reach"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Flooded reaches lost an average of seven species and comparison reaches lost two. Subtracting those declines gives an additional five species lost per flooded reach on average."
+      },
+      {
+        "id": "c95cea7b-dc4e-59c7-a3cb-7653248eb4b7",
+        "prompt": "Field volunteers count 24 individuals of a plant in 12 equal quadrats. All 24 individuals occur in three of the quadrats. What is the observed frequency of this plant across the sampled quadrats?",
+        "options": [
+          "12.5%",
+          "50%",
+          "25%",
+          "200%"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Frequency counts quadrats where the species occurs, regardless of how many individuals occupy each one. It is 3/12 = 25%. The 24 individuals are used for abundance or density."
+      }
+    ]
+  }
+}

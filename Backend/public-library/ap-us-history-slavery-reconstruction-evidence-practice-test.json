@@ -1,0 +1,157 @@
+{
+  "id": "ap-us-history-slavery-reconstruction-evidence-practice-test",
+  "courseID": "ap-us-history",
+  "summary": "Use census entries, marriage registers, petitions, and election returns to investigate freedom and citizenship. Includes 12 evidence-based questions with explained answers.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Practice test · Slavery and Reconstruction in the records",
+    "notes": "Period 5 · Civil War and Reconstruction\n\nAsk who created a record and for what purpose. An 1860 slave schedule usually lists enslaved people under an enslaver’s name, often giving ages and sexes but omitting personal names. Reconstructing a life across emancipation often requires several records. A name or approximate age is a starting point for a search.\n\nLook at the verb in each kind of evidence. A petition requests a change. A statute establishes a rule. Testimony describes an experience. Returns record counted votes. Each supports a different part of an argument about freedom.\n\nThe account entries, contracts, and election figures labeled illustrative are practice documents. The census schedules, Reconstruction amendments, Freedmen’s Bureau marriage records, and South Carolina petition are historical sources.\n\nExplore the historical sources\n1860 census schedules, National Archives\nhttps://www.archives.gov/research/census/1860\nFreedmen’s Bureau marriage registers and contracts, National Archives\nhttps://www.archives.gov/education/lessons/freedmen\nSouth Carolina citizens’ petition, Library of Congress\nhttps://www.loc.gov/resource/mss33555.OV1/\nFifteenth Amendment, National Archives\nhttps://www.archives.gov/milestone-documents/15th-amendment",
+    "cards": [],
+    "questions": [
+      {
+        "id": "5f7e443f-07bf-514f-8bca-0d0ce67b7529",
+        "prompt": "An 1860 slave schedule gives the age and sex of a child beside an enslaver’s name. A named person of approximately the right age appears nearby in 1870. Which discovery would most strengthen the proposed identification?",
+        "options": [
+          "A county report showing population growth between censuses",
+          "A family record linking the named person and kin to that enslaver",
+          "A county tax roll confirming that the enslaver owned property near the 1870 address",
+          "A second transcription repeating the same age from the original 1860 schedule"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "A separate record linking relatives and the former enslaver adds identifying facts across the two censuses. Shared location and approximate age alone can match more than one person."
+      },
+      {
+        "id": "0b01f0c2-106f-583d-9494-d6e85a72ec68",
+        "prompt": "An illustrative 1850s notice offers a reward for the return of an enslaved carpenter who has left a plantation. The advertiser says he may look for his wife in another county. Which use of the notice is most defensible?",
+        "options": [
+          "It establishes that the carpenter had reached his wife’s county before the reward was offered.",
+          "It records the carpenter’s own explanation for deciding to leave.",
+          "It establishes that the carpenter was legally free to choose his employer.",
+          "It suggests a kinship tie and shows how the advertiser tried to secure recapture."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The advertiser supplied a lead to encourage recapture. That reveals the advertiser’s aim and knowledge or assumptions about kinship. Establishing the carpenter’s destination or exact motives requires other evidence."
+      },
+      {
+        "id": "d5377f0c-602f-5548-9c3a-2fc6f619f042",
+        "prompt": "Illustrative Union camp records from 1862 list newly arrived people escaping slavery as teamsters, cooks, and guides. What argument about the relationship between slavery and the war do the entries most directly support?",
+        "options": [
+          "The arrivals owed their freedom to a nationwide constitutional amendment already in force.",
+          "Military employment meant the new arrivals received the same status as enlisted officers.",
+          "People leaving slavery could deprive enslavers of labor and supply the Union with labor and local knowledge.",
+          "The entries show that civilian households throughout the Confederacy had already stopped using enslaved labor."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The move changed who could draw on these workers’ skills. Its timing also shows how actions by enslaved people affected the war before the 1863 Emancipation Proclamation and 1865 Thirteenth Amendment."
+      },
+      {
+        "id": "e5dc79d2-4514-5416-b404-7414b2bd203b",
+        "prompt": "A newspaper printing the Emancipation Proclamation in January 1863 lists a Confederate county covered by its terms. An illustrative 1864 diary there describes laborers still held in slavery. How can a historian account for both records?",
+        "options": [
+          "The proclamation declared freedom in designated areas, while enforcement there depended on wartime conditions.",
+          "The diary shows that the county had to be a loyal border jurisdiction outside the proclamation.",
+          "A local newspaper had authority to postpone a presidential order by a year.",
+          "The proclamation specified that it would take effect after the Thirteenth Amendment was ratified."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A county could fall within the proclamation while remaining under Confederate control. A legal declaration and the moment people could exercise freedom often had different dates."
+      },
+      {
+        "id": "38df39ef-e781-5994-9c41-1c9d6a32ec1d",
+        "prompt": "A North Carolina Freedmen’s Bureau register records marriages in 1865. An illustrative entry says a couple had lived as spouses for fifteen years. What change does the gap between the two dates best reveal?",
+        "options": [
+          "Most freed couples first met through a federal agency after the fighting ended.",
+          "The Bureau’s record proves that the couple’s children had remained with them throughout slavery.",
+          "Each state had given enslaved spouses equal legal protection before the Civil War.",
+          "Emancipation opened a path to legal recognition for an existing marriage."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The earlier date concerns the relationship and the later date its registration. The distinction makes prewar family ties visible while showing how legal recognition changed."
+      },
+      {
+        "id": "63325eef-b523-5557-b99b-8374dd5e63b2",
+        "prompt": "A South Carolina petition to Congress in 1865 requested equal rights before the law and access to the vote. Which later change most directly addressed the petitioners’ demand concerning elections?",
+        "options": [
+          "Creation of an agency that could witness contracts between freed workers and employers",
+          "Ratification of a ban on racial discrimination in voting",
+          "Ratification of a national ban on slavery except as punishment after criminal conviction",
+          "Establishment of birthright citizenship for people born in the United States and subject to its jurisdiction"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The Fifteenth Amendment in 1870 specifically addressed racial restrictions on voting. The Fourteenth Amendment’s citizenship guarantee mattered to the petition’s broader aims, but citizenship alone did not prevent racial exclusion from the polls."
+      },
+      {
+        "id": "4fabe072-cbdc-5522-8b61-177658f5e1db",
+        "prompt": "An illustrative 1866 labor agreement names two freed workers, lists wages due after harvest, and bears a Bureau officer’s signature. What would best help a historian establish whether the workers received the agreed sum?",
+        "options": [
+          "A receipt or dated complaint about wages when the balance fell due",
+          "A printed blank contract showing the form the officer used",
+          "The order appointing the officer to witness agreements in that district",
+          "A county map showing the rail line nearest the place of employment"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The agreement records promised terms. Payment records or a dispute about nonpayment give evidence about performance. The officer’s signature alone cannot settle that question."
+      },
+      {
+        "id": "4515b8af-5f2a-5710-bb21-61dfb228db4d",
+        "prompt": "An illustrative postwar contract gives a family half the proceeds of a cotton crop and charges $90 in supplies against its share. The same quantity of cotton sells for $240 one season and $160 the next. With the same terms, how does the family’s position change?",
+        "options": [
+          "Its $60 surplus drops to $20 because the cotton buyer must cover the family’s expenses.",
+          "Its receipts remain $90 because the supply advance functions as a fixed wage.",
+          "Its $30 surplus becomes a $10 unpaid balance, showing its exposure to the crop’s sale price.",
+          "Its $150 surplus becomes a $70 surplus because the family keeps the entire sale price."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Half of $240 is $120, leaving $30 after supplies. Half of $160 is $80, which leaves $10 unpaid. Crop sharing gave the family a stake in the sale but exposed it to shortfalls whenever receipts fell."
+      },
+      {
+        "id": "ef869193-a107-5283-a3ea-00037d21b603",
+        "prompt": "An illustrative 1866 school ledger records subscriptions from freed families for a classroom. A Bureau report credits the same school with receiving a federal allotment. Which account of institution building best fits both records?",
+        "options": [
+          "The federal allotment demonstrates that families paid no cost to establish the school.",
+          "Local Black organizing could supply resources alongside federal support for schools.",
+          "The subscriptions show that the school belonged to a prewar public system for enslaved children.",
+          "Separate records of spending establish that two different schools occupied the site."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The entries trace distinct contributions to the same institution. Community initiative and outside aid could both help create a school, and each source may foreground its own contributor."
+      },
+      {
+        "id": "39b20d78-a84a-5548-8e06-d6a18b6af91e",
+        "prompt": "A hypothetical Reconstruction suit challenges a state official who denies Black residents the same protection in court as white residents. Which legal argument best matches the official’s conduct?",
+        "options": [
+          "The Fourteenth Amendment requires state officials to provide equal protection.",
+          "The Fifteenth Amendment transfers jurisdiction over trials involving freedpeople to federal courts.",
+          "The Thirteenth Amendment makes citizenship depend on military service.",
+          "The Fourteenth Amendment assigns the appointment of county judges to Congress."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Discriminatory treatment by a state official raises a question about state action and equal protection. The voting amendment speaks to access to the ballot, a different issue from treatment in court."
+      },
+      {
+        "id": "d3e83007-c157-5639-9f34-e2a209095431",
+        "prompt": "Illustrative county returns show that 760 of 1,000 registered voters cast ballots in 1870 and 420 of 1,000 in 1872. Witnesses separately describe threats at several polling sites in 1872. Which interpretation uses the two sources most carefully?",
+        "options": [
+          "The returns identify 340 individual voters who received threats at polling sites.",
+          "A stable registration total establishes that the same people were on both rolls.",
+          "The testimony suggests a cause of the turnout decline that precinct records could test.",
+          "Testimony from several polling places accounts for the decisions of all registered voters who stayed home."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Turnout fell from 76% to 42%. Testimony identifies intimidation as a possible cause. Neither source identifies all the people who stayed home or explains every absence."
+      },
+      {
+        "id": "59099c56-823b-5fb3-988d-b954108d2c7f",
+        "prompt": "A museum exhibit ends Reconstruction with two records. One lists Black officials elected during the era. A later petition asks for federal protection against political intimidation in the same region. Which concluding claim does the pairing support?",
+        "options": [
+          "Black officeholding in one region made federal election enforcement elsewhere unnecessary.",
+          "Petitioning for protection meant that Black residents had lost U.S. citizenship.",
+          "The officials’ election proves that political participation was secure for a full generation.",
+          "Black officeholding demonstrated real political gains whose exercise could still require protection."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "An officeholder list records political authority that people exercised. A protection petition documents a threat to the conditions needed to sustain it. Together they show how gain and vulnerability could coexist."
+      }
+    ]
+  }
+}

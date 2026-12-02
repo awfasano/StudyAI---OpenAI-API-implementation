@@ -1,0 +1,157 @@
+{
+  "id": "ap-us-history-postwar-migration-suburbs-practice-test",
+  "courseID": "ap-us-history",
+  "summary": "Interpret neighborhood maps, mortgage records, and census counts to explain who moved after World War II and who could buy a home. Includes 12 questions with explained answers.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Practice test · Postwar migration and the suburbs",
+    "notes": "Period 8 · United States after World War II\n\nDraw the route first. A move from the rural South to a western industrial city and a move from a central city to its suburbs describe different patterns. Both can occur while the total metropolitan population rises. Check city boundaries and denominators before comparing two dates.\n\nFollow the money in housing records. A federal guarantee reduced the lender’s risk on eligible loans. A private lender still decided whether to lend, a builder could restrict sales, and a local government could shape where housing was built. Evidence about one decision rarely resolves the whole chain.\n\nThe neighborhood figures, housing advertisements, applications, and plans labeled illustrative are original practice exhibits. Named federal laws and court decisions are historical.\n\nExplore the historical sources\nThe Great Migration in census data, U.S. Census Bureau\nhttps://www.census.gov/library/visualizations/time-series/demo/the-great-migration.html\nServicemen’s Readjustment Act and the 1956 highway act, National Archives\nhttps://www.archives.gov/milestone-documents/servicemens-readjustment-act\nhttps://www.archives.gov/milestone-documents/national-interstate-and-defense-highways-act\nShelley v. Kraemer, U.S. Reports\nhttps://www.govinfo.gov/app/details/USREPORTS-334/USREPORTS-334-1",
+    "cards": [],
+    "questions": [
+      {
+        "id": "10511a9b-e970-569a-b94e-bddd5d1f44f8",
+        "prompt": "In an illustrative 1944 letter, a Black shipyard worker in California tells her family in Louisiana about regular pay and a vacant room. A cousin follows the next year. Which explanation places the moves in their broader historical setting?",
+        "options": [
+          "Defense work and kinship ties drew Black southerners to western cities.",
+          "Suburban commuting brought western factory jobs within reach.",
+          "The moves chiefly reflect the relocation of defense plants to small southern towns.",
+          "An overseas contract-labor program recruited the family for seasonal farm work."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "These were moves within the United States from the South to a western city. Federal defense orders helped expand wartime employment, and migrants passed news and practical help to relatives."
+      },
+      {
+        "id": "9f4ff499-9e22-564b-b5b7-f276ede16c7c",
+        "prompt": "Two illustrative censuses use the same boundaries. In 1950 a central city has 400,000 residents and its suburbs have 100,000. In 1970 the city has 360,000 and the suburbs 240,000. Which statement follows from these figures?",
+        "options": [
+          "The metropolitan region lost residents because the central city’s population fell.",
+          "Every person added to the suburbs came from the central city.",
+          "The region grew, and the suburban share rose from one fifth to two fifths.",
+          "The central city lost one fifth of its population during the period."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The suburban share rises from 100,000 of 500,000 (20%) to 240,000 of 600,000 (40%). Counts alone cannot separate city-to-suburb moves from births or migration into the region."
+      },
+      {
+        "id": "7370b622-de8d-5012-ae10-bc9b487630e4",
+        "prompt": "An illustrative county report finds that the number of residents born in another state rose between 1950 and 1960. A historian wants to distinguish recent arrivals from families that had lived there for decades. Which record would help most?",
+        "options": [
+          "The 1960 total acreage zoned for residential construction",
+          "Census answers giving each person’s residence five years earlier",
+          "The number of streets with names referring to other states",
+          "The number of residents who owned their homes rather than rented them"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Birthplace identifies an origin but gives no date for the move. An earlier-place-of-residence question can identify people who lived elsewhere at a specified recent date, although it will miss some moves within the interval."
+      },
+      {
+        "id": "017c784d-1147-59d8-8497-0370e92b900d",
+        "prompt": "In an illustrative 1949 file, a bank approves an eligible veteran’s mortgage after confirmation that part of the loan will be federally guaranteed. How did this provision of the GI Bill encourage home purchases?",
+        "options": [
+          "The federal government purchased homes and turned over title once a veteran applied.",
+          "Local property-tax revenue guaranteed a federal construction loan to the builder.",
+          "The government set one sale price for every house offered to veterans.",
+          "A partial guarantee let banks offer mortgages with less risk of loss."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The veteran borrowed and remained responsible for repayment. A federal guaranty on part of an eligible loan reduced lender exposure and could make credit easier to obtain."
+      },
+      {
+        "id": "79f3c4f4-1a8a-5079-9169-5011b1c1569e",
+        "prompt": "At a postwar subdivision, one crew lays foundations on many lots, another frames each house, and buyers choose from a few standard plans. Why could this approach expand the housing supply quickly?",
+        "options": [
+          "A developer could dispense with paying crews whenever a floor plan was reused.",
+          "Buyers supplied the parcels, sparing developers the land-assembly costs.",
+          "Repeating specialized tasks and buying standard materials in bulk shortened construction time.",
+          "Each family hired a separate architect and construction team to coordinate the entire project."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The crews moved along a sequence of similar sites. Repetition reduced setup time, and standard plans and materials let a developer coordinate many homes at once."
+      },
+      {
+        "id": "d1af8acf-8561-5263-979e-cd6eb5c1c39d",
+        "prompt": "Two equally qualified veterans approach a builder’s sales office with loan eligibility papers in an illustrative 1951 case. A sales ledger records that the Black applicant was turned away because of race before a lender opened a file. What does the sequence establish?",
+        "options": [
+          "The benefit’s statute explicitly reserved all housing guarantees for white applicants.",
+          "The lender had already rejected the Black applicant’s credit history.",
+          "The federal agency had assigned each applicant to a particular residential lot.",
+          "Federal eligibility could coexist with racial exclusion by private sellers."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The ledger identifies the seller’s action and when it occurred. Federal eligibility alone could not ensure access to a particular home, and this file supplies no evidence of a lender’s credit decision."
+      },
+      {
+        "id": "befb5fa8-4e72-5e2f-b6c0-57fb20606510",
+        "prompt": "A neighborhood association seeks a state court order in 1951 to enforce a private deed covenant restricting sales by race. Which aspect of Shelley v. Kraemer (1948) most directly bears on its request?",
+        "options": [
+          "Recording a private covenant gave the association the authority of a state court.",
+          "A state court enforcing the racial covenant would exercise state power in violation of equal protection.",
+          "Private sellers had already become subject to a federal ban on racial discrimination in housing sales.",
+          "The court could enforce the covenant so long as the mortgage carried no federal guarantee."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Shelley addressed judicial enforcement as state action under the Fourteenth Amendment. That ruling removed one means of enforcing housing exclusion while other discriminatory practices continued."
+      },
+      {
+        "id": "b927f9b6-66f8-5a00-a387-04f0742109c7",
+        "prompt": "An illustrative 1958 highway plan predicts shorter driving times from new subdivisions to downtown. The property-acquisition map shows the route crosses an occupied city neighborhood. Which interpretation takes both documents into account?",
+        "options": [
+          "A highway could shorten commutes yet cost city residents their homes.",
+          "Projected travel times establish that households facing removal would gain the most.",
+          "The map shows that suburban commuters took part in choosing the parcels that the city had to acquire.",
+          "The plan shows that federal highway money was restricted to roads outside city boundaries."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The travel estimates identify a potential mobility benefit. The acquisition map locates a cost borne by particular households. Tracing both helps explain why different communities experienced highway construction differently."
+      },
+      {
+        "id": "c2f42f83-e3e5-56a8-918b-7d5b2f38b1c1",
+        "prompt": "Illustrative records show that many new suburban houses opened beside an interchange in 1962. A student claims that the interchange caused the entire building boom. Which evidence would most strengthen a comparison for testing that claim?",
+        "options": [
+          "Building permits before and after the opening in this area and in similar areas without a new interchange",
+          "A construction schedule comparing the expected opening dates of interchanges along the entire route",
+          "A national map of highway routes planned after the subdivision was complete",
+          "A count of the bedrooms in houses already occupied beside the interchange in 1962"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Before-and-after permits and comparable areas can help distinguish a local highway effect from broader population and housing growth. A single cluster of new houses documents association but provides no comparison."
+      },
+      {
+        "id": "01679bc9-e97a-5f91-a0e7-5265ff461fab",
+        "prompt": "An illustrative metropolitan map shows factories relocating to suburban sites while frequent bus routes still end near the old downtown plants. For central-city workers who depend on those routes, which consequence is most directly supported?",
+        "options": [
+          "The relocation would cut the region’s labor force by one person for every job moved.",
+          "Regional job totals could hold steady as work moved beyond bus riders’ reach.",
+          "Residential segregation would end as soon as jobs crossed a city boundary.",
+          "The map shows that suburban factory wages had fallen below central-city wages."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The relevant change is the distance between workers and jobs relative to the transit network. A regional employment total can therefore hide a loss of access for particular workers."
+      },
+      {
+        "id": "d92785e2-e0c6-5521-a42f-babef375cf8c",
+        "prompt": "An illustrative 1950s newspaper describes families flying from Puerto Rico to New York City for work. Why would counting those arrivals as newly admitted foreign nationals misstate the movement?",
+        "options": [
+          "Congress had designated Puerto Rican workers as seasonal migrants under the Mexican bracero agreement.",
+          "Puerto Rico became a state when commercial air routes to New York expanded.",
+          "The Immigration and Nationality Act of 1965 first gave these travelers U.S. citizenship.",
+          "Most Puerto Ricans moving to the mainland were already U.S. citizens."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Congress extended U.S. citizenship to Puerto Ricans in 1917. Postwar island-to-mainland migration therefore differed legally from immigration by foreign nationals, even though newcomers could face language barriers and discrimination."
+      },
+      {
+        "id": "f9752ff9-e702-5a12-8191-a4ec305fc18c",
+        "prompt": "A historian finds that a suburban municipality adopted a large minimum lot size just after demand for low-cost homes rose. Which additional evidence would best test whether the rule restricted entry for lower-income buyers?",
+        "options": [
+          "The number of council members who already owned a detached house when they voted",
+          "The number of applications to renovate existing houses in the municipality during the same decade",
+          "Lot prices and low-cost construction in comparable towns before and after the rule",
+          "Census counts identifying neighboring counties that grew during the decade"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Larger minimum lots can raise the land cost per home. Comparing prices and construction across places and dates tests that mechanism, while the adoption date alone does not establish its effect."
+      }
+    ]
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "id": "ap-calculus-ab-practice-inflow-and-outflow",
+  "courseID": "ap-calculus-ab",
+  "summary": "A 12-question AP Calculus AB practice test on tracking a changing quantity, locating its extremes, and interpreting rate measurements.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "What is in the tank? Rates in and out",
+    "notes": "Choose a positive direction and keep the units attached. If I and O are nonnegative rates of arrival and departure, the amount changes at rate I − O. The amount at the end equals the amount at the start plus the integral of that difference. For two connected containers, transfer between them cancels when counting their combined contents.\n\nTo find the largest amount, examine where the net rate changes from positive to negative and also check the endpoints. To find when a quantity returns to its starting amount, look for zero accumulated change. At that instant, the current net rate might be far from zero.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "b0325ae2-4be6-5600-af16-f80ad85d491f",
+        "prompt": "A tank starts with 40 L. For the next four minutes water enters at (3 + t) L/min and leaves at (1 + t/2) L/min, with t measured in minutes from the start. How much does the tank contain after four minutes?",
+        "options": [
+          "12 L",
+          "48 L",
+          "60 L",
+          "52 L"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The net rate is 2 + t/2. Its integral from 0 to 4 is 8 + 4 = 12 L. Add this change to the starting 40 L."
+      },
+      {
+        "id": "83fbaf44-4b0d-5c7f-a341-82c4f0076fc5",
+        "prompt": "For 0 ≤ t ≤ 5 hours, snow arrives at a depot at (10 + 2t) tons/hour and leaves at (4 + t²) tons/hour. The depot has enough snow to maintain both rates. When is the stored amount greatest?",
+        "options": [
+          "t = 1 + √7 hours",
+          "t = 1 hour",
+          "t = √6 hours",
+          "t = 5 hours"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The net rate 6 + 2t − t² changes from positive to negative at 1 + √7. The other root is negative. Storage increases before the positive root and decreases afterward."
+      },
+      {
+        "id": "16729847-c2ad-5778-9944-33fabbac0242",
+        "prompt": "A pond starts at its usual level. During the next seven hours its volume changes at a signed rate of (6 − 2t) m³/hour. At what positive time does it first return to its starting volume?",
+        "options": [
+          "3 hours",
+          "6 hours",
+          "4 hours",
+          "7 hours"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The volume change from 0 to t is 6t − t² = t(6 − t). Its first positive zero is 6. At hour 3 the volume peaks, so that is not yet the return."
+      },
+      {
+        "id": "01208726-edf5-5953-a09a-e1bfc5ed486f",
+        "prompt": "A bin holds 100 kg at hour 0. The net inflow is positive throughout (0,1), negative throughout (1,4), and positive throughout (4,6). Its signed integrals on those intervals are +8, −13, and +7 kg. Which is the minimum stored amount and when does it occur?",
+        "options": [
+          "87 kg at hour 4",
+          "100 kg at hour 0",
+          "95 kg at hour 4",
+          "102 kg at hour 6"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The successive amounts are 100, 108, 95, and 102 kg. The rate signs make the amount monotone on each interval, so checking those four times finds the minimum."
+      },
+      {
+        "id": "bf696f6f-93ed-5092-9d67-ec2f05ebc794",
+        "prompt": "A cistern contains 61 L at minute 2 and 55 L at minute 8. During those six minutes a drain releases 25 L. What is the average inflow rate over the interval?",
+        "options": [
+          "−1 L/min",
+          "19/6 L/min",
+          "25/6 L/min",
+          "31/6 L/min"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The volume changes by −6 L, so inflow minus 25 L equals −6 L. The total inflow is 19 L. Dividing by 6 minutes gives 19/6 L/min."
+      },
+      {
+        "id": "ad856815-c9dd-5edc-bb0f-d1ab7b7e3dad",
+        "prompt": "For 0 ≤ t ≤ 8 hours, arrivals at a station occur at 60 + 12 sin(πt/4) people/hour while departures occur at 64 people/hour. Under this continuous model, when is the number at the station falling fastest?",
+        "options": [
+          "Hour 6",
+          "Hour 0",
+          "Hour 2",
+          "Hour 4"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The signed rate of change is −4 + 12 sin(πt/4). It is most negative when the sine equals −1, which occurs at t = 6 in this interval."
+      },
+      {
+        "id": "984e032a-75d8-54e7-bea9-a58b0b391e14",
+        "prompt": "A tank initially contains 120 L of water. It loses water during its first three minutes at a constant 4 L/min. From minute 3 to minute 7 the net inflow rate is (t − 3) L/min. What is its volume at minute 7?",
+        "options": [
+          "104 L",
+          "108 L",
+          "124 L",
+          "116 L"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The tank first loses 3(4) = 12 L. On [3,7] the net gain is the area of a triangle with base and height 4, or 8 L. The final volume is 120 − 12 + 8 = 116 L."
+      },
+      {
+        "id": "cfe39cd2-0b42-55ce-9087-a759e5f16636",
+        "prompt": "Two storage ponds start with a combined 70 m³. Rain adds 9 m³/hour to pond A and evaporation removes 2 m³/hour from pond B. A pump moves water from A to B at (3 + t) m³/hour. If these are the only flows, what is the combined volume after four hours?",
+        "options": [
+          "78 m³",
+          "90 m³",
+          "98 m³",
+          "118 m³"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The pump decreases A by exactly the amount it adds to B. Only 9 − 2 = 7 m³/hour changes the combined amount, giving 70 + 4(7) = 98 m³."
+      },
+      {
+        "id": "6eba8103-51e6-5ace-8c18-eb20deac8906",
+        "prompt": "A tank gains 24 L over four minutes. During that time its inlet delivers k(1 + t) L/min and its outlet removes 3 L/min, where t is minutes since the start. What is k?",
+        "options": [
+          "1",
+          "3",
+          "2",
+          "4"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Integrating gives inflow k(4 + 8) = 12k liters and outflow 12 liters. The equation 12k − 12 = 24 gives k = 3."
+      },
+      {
+        "id": "f975dcc4-d6f5-5ef7-9aa2-d6ff94f5dd73",
+        "prompt": "A printer has 80 mL of ink at hour 2. From hour 2 to hour 4 its refill line is closed and it uses 3 mL/hour. From hour 4 to hour 7, ink enters at 7 mL/hour and is used at 4 mL/hour. How much ink was used over [2,7], and how much remains at hour 7?",
+        "options": [
+          "18 mL used and 62 mL remaining",
+          "3 mL used and 83 mL remaining",
+          "18 mL used and 83 mL remaining",
+          "21 mL used and 80 mL remaining"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Ink used is 2(3) + 3(4) = 18 mL. Only the last three hours add ink, for 3(7) = 21 mL. The ending amount is 80 + 21 − 18 = 83 mL."
+      },
+      {
+        "id": "e0bf5dc1-86fe-52bf-96b3-fdf8f3ba812c",
+        "prompt": "At minute 5, inlet and outlet rates are 12 and 10 L/min. Their derivatives at that instant are −3 and −1 L/min², respectively. Which description applies to the volume at that instant?",
+        "options": [
+          "It is increasing, and its rate of increase is decreasing.",
+          "It is increasing, and its rate of increase is increasing.",
+          "It is decreasing, and its rate of decrease is increasing.",
+          "It is decreasing, and its rate of decrease is decreasing."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The first derivative of volume is 12 − 10 = 2 L/min. Its second derivative is −3 − (−1) = −2 L/min², so the positive net flow is getting smaller."
+      },
+      {
+        "id": "b349ec54-e54c-58d8-827a-bf4db2a42444",
+        "prompt": "Let W(t) be the total water delivered by a pump during the two hours immediately preceding time t. Its continuous delivery rate r is 11 L/hour at t = 3, 7 at t = 4, and 5 at t = 5. At what signed rate is W changing at t = 5?",
+        "options": [
+          "−3 L/hour",
+          "5 L/hour",
+          "16 L/hour",
+          "−6 L/hour"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "W(t) integrates r from t − 2 to t. At t = 5, the window adds current water at 5 L/hour and loses the oldest water at 11 L/hour. Thus W′(5) = r(5) − r(3) = −6 L/hour."
+      }
+    ]
+  }
+}

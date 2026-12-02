@@ -1,0 +1,157 @@
+{
+  "id": "ap-calculus-ab-practice-tables-and-estimates",
+  "courseID": "ap-calculus-ab",
+  "summary": "A 12-question AP Calculus AB practice test on estimating slopes, reconstructing missing measurements, and using tables to justify conclusions.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Reading a table like a calculus student",
+    "notes": "When a table gives irregularly spaced measurements, mark the widths first. A secant uses change in output divided by change in input. A midpoint sum uses the measured value at the midpoint of each interval, multiplied by that interval’s width.\n\nFor a trapezoidal estimate, average the two endpoint heights on each interval before multiplying by its width. Divide total estimated area by total interval length if the question asks for an average value. An increasing function gives a lower left sum and an upper right sum. A graph that is concave down lies above its secant lines, so a trapezoidal estimate falls below its integral.\n\nRead the row label before using a number. A table of rates can estimate an amount by integration. A table of amounts can estimate a rate by taking a difference quotient.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "e691b83b-a8c3-5334-a94f-1b5506413a5d",
+        "prompt": "At t = 1, 3, and 5 minutes, a cooling plate measures 91, 74, and 63 °C, respectively. Using the secant through the measurements on either side of t = 3, estimate the instantaneous rate of temperature change there.",
+        "options": [
+          "−14 °C/min",
+          "−7 °C/min",
+          "−8.5 °C/min",
+          "−5.5 °C/min"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The surrounding readings are 91 °C at minute 1 and 63 °C at minute 5. Their slope is (63 − 91)/(5 − 1) = −7 °C/min."
+      },
+      {
+        "id": "0f60c2cd-3515-562f-a3ed-1324c8f7bf45",
+        "prompt": "A sensor reports f(3.8) = 9.4, f(4.0) = 10.0, and f(4.2) = 11.0. Estimate f′(4) using the two surrounding readings, then use that slope and f(4) to predict f(4.05) by local linearity.",
+        "options": [
+          "10.05",
+          "10.40",
+          "10.20",
+          "10.80"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The secant slope is (11.0 − 9.4)/0.4 = 4. Starting at x = 4, the linear prediction is 10.0 + 4(0.05) = 10.20."
+      },
+      {
+        "id": "98609871-37ae-5304-a561-394117387fab",
+        "prompt": "A pump is sampled at the midpoints of the intervals [0,2], [2,6], and [6,7] minutes. Its rates there are 5, 8, and 12 L/min, respectively. What midpoint estimate does this give for the volume pumped?",
+        "options": [
+          "54 L",
+          "25 L",
+          "58⅓ L",
+          "67 L"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Each reading represents its own interval. The estimate is 2(5) + 4(8) + 1(12) = 54 liters."
+      },
+      {
+        "id": "973d4d97-d572-5530-bd0f-66367c43588c",
+        "prompt": "At t = 0, 2, and 5 minutes, a flow meter reads 4, k, and 10 L/min, respectively. A technician’s trapezoidal estimate over these two intervals is 39 liters. What was the missing reading k?",
+        "options": [
+          "4 L/min",
+          "6 L/min",
+          "10 L/min",
+          "8 L/min"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The estimate is 2(4 + k)/2 + 3(k + 10)/2 = 19 + 2.5k. Setting this equal to 39 gives k = 8."
+      },
+      {
+        "id": "eaf97bb1-1667-5d03-ba9d-a272170bbd5e",
+        "prompt": "An increasing continuous rate has readings r(0) = 2, r(1) = 5, and r(4) = 7. Which pair gives the left-sum lower estimate and the right-sum upper estimate, in that order, for the integral on [0,4] using these subintervals?",
+        "options": [
+          "7 and 12",
+          "20 and 24",
+          "26 and 17",
+          "17 and 26"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The interval widths are 1 and 3. Left endpoints give 1(2) + 3(5) = 17. Right endpoints give 1(5) + 3(7) = 26. Monotonicity determines which estimate is lower."
+      },
+      {
+        "id": "d4974d21-e5d3-597b-9aa4-c96731806b19",
+        "prompt": "A positive rate is decreasing and strictly concave down throughout [0,6]. Two analysts use the same partition. One uses right endpoints and one uses trapezoids. How do their estimates compare with the exact integral?",
+        "options": [
+          "Both estimates are above the exact integral.",
+          "Both estimates are below the exact integral.",
+          "Only the right-endpoint estimate is above the integral.",
+          "Only the trapezoidal estimate is above the integral."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "A decreasing graph lies above each right-endpoint rectangle. A strictly concave-down graph also lies above each secant segment, so the trapezoids underestimate as well."
+      },
+      {
+        "id": "7179d2c9-627e-5e94-adbb-fa5cd44bf8b2",
+        "prompt": "Define H(x) as the integral of the continuous function r(u) from u = 1 to u = x² + 1. A table gives r(2) = 3, r(4) = 6, and r(5) = 7. What is H′(2)?",
+        "options": [
+          "28",
+          "7",
+          "12",
+          "24"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The Fundamental Theorem of Calculus and the chain rule give H′(x) = r(x² + 1)·2x. At x = 2 this is r(5)·4 = 28."
+      },
+      {
+        "id": "fe8f494d-4f8e-5bc7-b9a8-6fa1eba3b094",
+        "prompt": "An invertible differentiable calibration function gives g(2) = 7, g(3) = 11, g′(2) = 5, and g′(3) = 3. Its inverse h is differentiable near 7. Use a tangent approximation at 7 to estimate h(7.2).",
+        "options": [
+          "2.20",
+          "3.00",
+          "2.04",
+          "2.07"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "From g(2) = 7 we get h(7) = 2, and h′(7) = 1/g′(2) = 1/5. The estimate is 2 + (0.2)/5 = 2.04."
+      },
+      {
+        "id": "1c57c3f2-9cf6-53a7-a301-c99877f961d4",
+        "prompt": "A function is continuous on [0,6] and differentiable on (0,6). Its values at x = 0, 2, 3, and 6 are 1, 7, 8, and 17. Which statement must be true?",
+        "options": [
+          "The derivative equals 3 at x = 2.",
+          "The derivative equals 3 at exactly one input.",
+          "The derivative is positive everywhere in (0,6).",
+          "There are at least two distinct inputs where the derivative equals 3."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The secant slopes on [0,2] and [3,6] are both 3. The Mean Value Theorem gives a point with slope 3 in each open interval. Those intervals are disjoint."
+      },
+      {
+        "id": "fda948d2-fe34-551a-9856-043a1444c691",
+        "prompt": "At t = 0, 2, 6, and 8 hours, a greenhouse records temperatures of 14, 18, 22, and 18 °C. Use trapezoids on the three intervals to estimate the average temperature over the full eight hours.",
+        "options": [
+          "19 °C",
+          "18 °C",
+          "20 °C",
+          "152 °C"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The trapezoidal temperature integral is 2(16) + 4(20) + 2(20) = 152 degree-hours. Dividing by 8 hours gives an average of 19 °C."
+      },
+      {
+        "id": "d9402b96-4189-5611-abeb-ef0e8a4b7f50",
+        "prompt": "f(1) = 10. Its derivative is increasing on [1,5] and takes the values −2, 1, and 4 at x = 1, 3, and 5. What lower and upper bounds for f(5) come from left and right sums for f′ on these two intervals?",
+        "options": [
+          "−2 and 10",
+          "8 and 20",
+          "9 and 15",
+          "12 and 22"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Left and right sums for the change in f are 2(−2) + 2(1) = −2 and 2(1) + 2(4) = 10. Adding the starting value of 10 gives bounds of 8 and 20."
+      },
+      {
+        "id": "bd54fb65-9f82-586b-af9a-39786e57a7cd",
+        "prompt": "A vehicle’s speed is linear on each of [0,1] and [1,4] seconds. The measured speeds at 0, 1, and 4 seconds are 2, 8, and 5 m/s. By how much does a single trapezoid over [0,4] underestimate the distance traveled?",
+        "options": [
+          "3.5 m",
+          "7 m",
+          "10.5 m",
+          "14 m"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The two linear segments give exact areas of (2 + 8)/2 = 5 and 3(8 + 5)/2 = 19.5, totaling 24.5 m. The single trapezoid gives 4(2 + 5)/2 = 14 m, which is 10.5 m short."
+      }
+    ]
+  }
+}

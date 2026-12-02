@@ -1,0 +1,157 @@
+{
+  "id": "ap-calculus-ab-practice-motion-and-distance",
+  "courseID": "ap-calculus-ab",
+  "summary": "A 12-question AP Calculus AB practice test on signed velocity, speed, reversals, average speed, and the distance between two moving objects.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Tracking motion through a change of direction",
+    "notes": "Choose an origin and a positive direction. The signed area under velocity gives displacement. For total distance, split the interval where velocity changes sign and add the magnitudes of the signed areas. A velocity of zero marks a possible reversal. Check its signs on both sides.\n\nWhen a position is given, differentiate to find velocity. When an acceleration is given, integrate and use the initial velocity to fix the constant. Speed is |v|. Where velocity is nonzero, speed increases when velocity and acceleration have the same sign.\n\nFor two objects on one straight track, subtract their positions to get a signed separation. They meet where that difference is zero. For ordinary distance between them, take the absolute value of the separation.",
+    "cards": [],
+    "questions": [
+      {
+        "id": "68203bf2-f31d-52da-a933-9f1a79a96191",
+        "prompt": "A cart’s velocity graph consists of line segments joining (0,4), (2,−2), and (5,−2), with seconds on the horizontal axis and m/s on the vertical axis. What total distance does it travel from t = 0 to t = 5?",
+        "options": [
+          "4 m",
+          "8 m",
+          "28/3 m",
+          "10 m"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The first segment crosses v = 0 at t = 4/3. The two distance triangles there have areas (4/3)(4)/2 = 8/3 and (2/3)(2)/2 = 2/3. The last three seconds contribute 6 m, for a total of 28/3 m."
+      },
+      {
+        "id": "16c8c3d4-e801-5e12-ba6b-be10766ad637",
+        "prompt": "A particle starts at x = 6 m and has v(t) = 2t − 8 m/s for 0 ≤ t ≤ 7. What is the farthest distance from the origin it reaches during this interval?",
+        "options": [
+          "10 m",
+          "6 m",
+          "8 m",
+          "16 m"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The position is x(t) = 6 + t² − 8t. Check the endpoints and the turning time t = 4. The positions are 6, −10, and −1 m at t = 0, 4, and 7. The greatest magnitude is 10 m."
+      },
+      {
+        "id": "d2c136f8-9ecb-5406-885f-16ac3fdb9bc7",
+        "prompt": "A runner on a straight track has v(t) = (t − 2)²(t − 5) for 0 ≤ t ≤ 7. At which times in the interior of the interval does the runner reverse direction?",
+        "options": [
+          "Only at t = 2",
+          "At both t = 2 and t = 5",
+          "At neither t = 2 nor t = 5",
+          "Only at t = 5"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The squared factor has the same sign on either side of 2. The factor t − 5 changes sign at 5, so the velocity switches from negative to positive only there."
+      },
+      {
+        "id": "ededfe72-e225-5407-ad48-87bacbf3cd29",
+        "prompt": "A sled starts with velocity 6 m/s and has acceleration a(t) = −3t m/s². What distance does it cover from t = 0 until it first comes to rest?",
+        "options": [
+          "4 m",
+          "8 m",
+          "6 m",
+          "12 m"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Integrating acceleration gives v(t) = 6 − 3t²/2. The first positive zero is t = 2. Velocity stays positive until then, and its integral is [6t − t³/2] from 0 to 2, or 8 m."
+      },
+      {
+        "id": "39f3f3cf-1a94-50ce-bea4-4e77ef09518c",
+        "prompt": "A camera records a skater’s positions at t = 0, 2, 5, and 9 s as 4, −2, 7, and 3 m. The skater moves in one direction on each open interval between recordings. What is the skater’s average speed over all nine seconds?",
+        "options": [
+          "1/9 m/s",
+          "19/9 m/s",
+          "−1/9 m/s",
+          "19/3 m/s"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The distances on the three legs are 6, 9, and 4 m. Their sum is 19 m, and the total time is 9 s. Average speed is 19/9 m/s."
+      },
+      {
+        "id": "627a0f4c-63eb-5d4a-b37f-72b383896c1d",
+        "prompt": "A bead has velocity v(t) = 3 cos(t) for 0 < t < 2π, with angles in radians. On which pair of open intervals is its speed increasing?",
+        "options": [
+          "(π/2, π) and (3π/2, 2π)",
+          "(0, π/2) and (π, 3π/2)",
+          "(0, π/2) and (3π/2, 2π)",
+          "(π/2, π) and (π, 3π/2)"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Acceleration is −3 sin(t). Velocity and acceleration are both negative on (π/2, π) and both positive on (3π/2, 2π). Their matching signs indicate increasing speed."
+      },
+      {
+        "id": "1ec79a52-c35d-5161-9b96-543ccc97ee15",
+        "prompt": "Two carts move along the same straight track. At t = 0, cart A is at x = 0 m and cart B at x = 12 m. Their velocities are v_A(t) = 2t and v_B(t) = 4 m/s. At what positive time do they meet?",
+        "options": [
+          "2 s",
+          "3 s",
+          "4 s",
+          "6 s"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Their positions are t² and 12 + 4t. Set them equal and factor t² − 4t − 12 = (t − 6)(t + 2). Only t = 6 is positive."
+      },
+      {
+        "id": "f63de7d3-d848-5932-b8ec-0130eb7348af",
+        "prompt": "A delivery robot moves left throughout the first four seconds of a trip and right throughout the last two. Its total distance is 18 m and its signed displacement is +6 m, taking right as positive. How far does it travel during the last two seconds?",
+        "options": [
+          "6 m",
+          "9 m",
+          "12 m",
+          "15 m"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Let R and L be the positive rightward and leftward distances. Then R + L = 18 and R − L = 6. Adding the equations gives 2R = 24, so the last leg covers 12 m."
+      },
+      {
+        "id": "a1d82195-c6a2-5607-bea2-9c675fec7893",
+        "prompt": "A particle’s measured velocity is v(t) = kt − 3 m/s. Its signed displacement from t = 0 to t = 4 is 4 m. For which time in that interval is the particle at rest?",
+        "options": [
+          "1.5 s",
+          "0.5 s",
+          "2 s",
+          "3 s"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Integrating the velocity over [0,4] gives 8k − 12 = 4, so k = 2. Setting the resulting velocity 2t − 3 equal to zero gives t = 1.5."
+      },
+      {
+        "id": "59f0cccc-91b7-59d4-91d7-dcf99dc1c52c",
+        "prompt": "A marker’s position is x(t) = 2 sin(t) meters. What total distance does it travel from t = 0 to t = 3π/2, with angles in radians?",
+        "options": [
+          "2 m",
+          "4 m",
+          "6 m",
+          "3π m"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The marker starts at 0, reaches 2 m at π/2, and then moves continuously back to −2 m by 3π/2. Its two leg lengths are 2 m and 4 m."
+      },
+      {
+        "id": "fc49a71a-4a40-5cf9-a0f5-64d289cb325a",
+        "prompt": "For 0 ≤ t ≤ 7 s, a particle’s velocity is v(t) = 6t − t² − 5 m/s. What is its greatest speed on this interval?",
+        "options": [
+          "4 m/s",
+          "5 m/s",
+          "7 m/s",
+          "12 m/s"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The velocity parabola peaks at t = 3. At t = 0, 3, and 7 the velocities are −5, 4, and −12 m/s. The greatest absolute value is 12 m/s. The interior zeros of velocity give speed zero."
+      },
+      {
+        "id": "2499cb1e-1337-5288-a324-e69593fa6bf7",
+        "prompt": "A cart starts 5 m to the right of the origin and moves with v(t) = −(2 + 2t) m/s for t ≥ 0. At what speed does it cross the origin?",
+        "options": [
+          "√6 m/s",
+          "2√6 m/s",
+          "2√5 m/s",
+          "2(√6 − 1) m/s"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Its position is 5 − 2t − t². At the crossing, (t + 1)² = 6 and t = √6 − 1. The speed there is 2 + 2t = 2√6 m/s."
+      }
+    ]
+  }
+}

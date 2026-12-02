@@ -1,4 +1,20 @@
-# AP practice tests published December 2, 2026
+# AP practice published December 2, 2026
+
+## Three mixed practice packs
+
+Each pack includes eight recall cards, twelve multiple-choice questions with explanations, and a written problem followed by a worked self-check. Open **Explore AIcademy packs**, tap **Refresh collection**, then search the title. The written problem appears in the guide.
+
+| Course | Pack | Written problem |
+| --- | --- | --- |
+| AP Biology | [Do the offspring fit the prediction?](../ap-biology-testing-inheritance-models.json) | Use offspring counts from two pink flowers to test an inheritance model and explain what survival to flowering could change. |
+| AP Calculus AB | [Undoing the chain rule](../ap-calculus-ab-antiderivatives-substitution.json) | Find how much dye entered a cup, when a target amount was reached, and how much the cup contains. |
+| AP U.S. History | [Who decides? Tribal sovereignty and federal policy](../ap-us-history-tribal-sovereignty-federal-policy.json) | Use Menominee accounts and the restoration law to explain who made land decisions and what records could show whether they changed. |
+
+The three packs were published as first editions in catalog versions 39–41. Each anonymous pack response matched its source, including the notes, cards, answer choices, and explanations. The live collection now contains **41 packs, 351 flashcards, and 483 quiz questions**. [Publication receipts](../../../artifacts/public-library-mixed-practice-2026-12-02/publication.json) · [Verified public reads](../../../artifacts/public-library-mixed-practice-2026-12-02/verification.json)
+
+On an iPad simulator, a signed-out reader flipped and rated a genetics card and answered a live quiz question. On a visionOS simulator, the calculus guide, card reveal, and quiz worked together. A deliberately missed question displayed its explanation, and the completed quiz scored 11/12. All three packs reopened from the native offline cache. [App walkthroughs](../../../artifacts/public-library-mixed-practice-2026-12-02/app-checks.json) · [Offline reader check](../../../artifacts/public-library-mixed-practice-2026-12-02/native-reader.log)
+
+## Ten topic tests
 
 The shared library gained ten topic tests with 120 original multiple-choice questions. Each test includes a short review guide, twelve questions, four choices per question, and an explanation for each answer. On iPhone, open **Explore AIcademy packs**, tap **Refresh collection**, select a title, then tap **Take 12-question quiz**. On visionOS, open **Study pack library**, choose a pack, then select **Quiz**.
 

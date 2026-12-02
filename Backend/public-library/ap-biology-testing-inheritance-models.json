@@ -1,0 +1,198 @@
+{
+  "id": "ap-biology-testing-inheritance-models",
+  "courseID": "ap-biology",
+  "summary": "Use offspring counts to test inheritance models. Interpret chi-square results, detect biased sampling, and explain what a cross can reveal. Includes a 12-question quiz, 8 flashcards, and a worked flower-color investigation.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Do the offspring fit the prediction?",
+    "notes": "From a cross to a prediction\n\nIn a cross between two heterozygotes (Aa × Aa), each parent passes on A or a with equal probability under simple segregation. Offspring genotypes then have probabilities 1/4 AA, 1/2 Aa, and 1/4 aa. Which genotypes can you actually distinguish by looking? With complete dominance, AA and Aa make a single phenotype class. If the heterozygote has its own visible phenotype, all three classes can be counted.\n\nTest the fit\n\nDecide on the model before opening the envelope of results. For each class, multiply the total number scored by its model probability to find the expected count E. Call the observed count O. Add (O − E)²/E across classes to get χ². For k classes with probabilities specified in advance, use k − 1 degrees of freedom. The chi-square approximation needs independent observations and sufficiently large expected counts. In these exercises, each expected count used for a test is at least five.\n\nAt a chosen significance level, a statistic above the supplied critical value is evidence against the model under the sampling assumptions. A small statistic leaves the model compatible with the data. To explain an unexpected result, consider what happened between fertilization and the moment the class scored each plant.\n\nTry a written response\n\nIn an illustrative flower cross, two pink plants produce 160 flowering offspring. A one-gene model predicts red, pink and white in a 1:2:1 ratio. The class records 44 red, 80 pink and 36 white. (a) Calculate the three expected counts and χ². (b) Give the degrees of freedom and decide whether to reject this model at the 5% level. Use the two-degree critical value of 5.99. (c) A classmate also wants to infer the ratio at fertilization. What assumption about survival would that require?\n\nWorked self-check\n\n(a) The 160 offspring give expected counts of 40, 80 and 40. The contributions are 16/40, 0/80 and 16/40, for χ² = 0.80. (b) Three classes give two degrees of freedom. Since 0.80 is below 5.99, the observed flowering plants are consistent with the proposed ratio. Other mechanisms could yield a similar ratio. (c) The flowering plants should represent zygotes without preferential loss of one genotype. If one genotype rarely survived to flowering, counting only flowers could distort the original ratio.\n\nAll counts are original classroom examples. This topic draws on AP Biology Unit 5 (Heredity) and science practice 5.C.\nhttps://apcentral.collegeboard.org/courses/ap-biology",
+    "cards": [
+      {
+        "id": "d8450e4f-ff2c-583b-acc6-e32201783e50",
+        "question": "Which number should you multiply by a model probability to get an expected count?",
+        "answer": "Use the total number of offspring scored across all classes. The total stays the same in the observed and expected columns."
+      },
+      {
+        "id": "34d7e7ec-fe79-5c91-87b5-334ab28a39c5",
+        "question": "In a cross of Aa × aa, why can the two phenotypes reveal the gametes made by the Aa parent under complete dominance?",
+        "answer": "The aa parent always contributes a. An offspring with the dominant phenotype must have received A from the other parent, while a recessive offspring must have received a."
+      },
+      {
+        "id": "a7b5f070-b813-597a-806a-fffd956258a8",
+        "question": "A four-class model predicts 5/16 of 100 offspring will enter one class. What should you do with the expected count of 31.25?",
+        "answer": "Keep 31.25 in the calculation. An expected count is a model average and can have a fractional part."
+      },
+      {
+        "id": "2d544d6d-fe1e-5e34-a4d4-4d67e6d4fcb4",
+        "question": "Why square the difference between the observed and expected counts in each class?",
+        "answer": "Deficits and surpluses should both contribute to disagreement. Squaring also gives larger departures more weight."
+      },
+      {
+        "id": "510eba9c-9324-5136-a186-e3b795f4f8f9",
+        "question": "With the total and all but one of four class counts known, what can you infer about the last count?",
+        "answer": "Subtract the three known counts from the total. That constraint leaves three independently variable counts when the model probabilities were fixed beforehand."
+      },
+      {
+        "id": "51f1f7f1-6985-59ee-9725-efc7106b679a",
+        "question": "An unusually large χ² leads you to question a predicted plant ratio. What does the test tell you about the cause?",
+        "answer": "It measures disagreement with the specified ratio. To distinguish causes such as biased scoring, unequal survival or inheritance at linked loci, collect evidence about those possibilities."
+      },
+      {
+        "id": "93ce693b-a45e-50f8-ae97-974ec968e863",
+        "question": "What record could reveal whether scoring at maturity has changed an observed inheritance ratio?",
+        "answer": "Track the same set of offspring across stages, identifying genotype early and recording which individuals of each genotype survive to maturity."
+      },
+      {
+        "id": "aececf8f-fcd7-58c9-81b6-1293b79002ed",
+        "question": "How does scoring a second, independently collected sample help after choosing a model from several candidate ratios?",
+        "answer": "It tests the prediction on data that played no part in choosing it. Selecting a ratio because it fit the first sample can make that original fit look unusually good."
+      }
+    ],
+    "questions": [
+      {
+        "id": "aa575aa6-d6e8-5365-914f-e6b1da1f9ecc",
+        "prompt": "A cross of two purple-flowered heterozygotes follows complete dominance for purple over white. All 96 offspring flower and are scored. Which pair gives the expected counts for purple and white, in that order?",
+        "options": [
+          "48 and 48",
+          "72 and 24",
+          "24 and 72",
+          "64 and 32"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Each recessive allele has a 1/2 chance of transmission from its parent. White requires both, so its expected fraction is 1/4. That gives 24 white and 72 purple."
+      },
+      {
+        "id": "0088b2ff-ecf3-51ad-8ff1-c404b13d1c77",
+        "prompt": "A model for a pea cross assumes independent assortment of shape and color. For one offspring it predicts a 1/4 chance of wrinkled shape and a 3/4 chance of yellow color. Among 192 offspring, how many are expected to be both wrinkled and yellow?",
+        "options": [
+          "12",
+          "48",
+          "144",
+          "36"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Multiply the two independent probabilities to get 3/16. Multiplying 192 by 3/16 gives 36 offspring in the joint class."
+      },
+      {
+        "id": "2ad459ad-1b91-502d-b4d4-0e35de7425f5",
+        "prompt": "A preselected 3:1 model for 160 pea seeds gives expected counts of 120 smooth and 40 wrinkled. Observed counts are 112 and 48. Using Pearson’s χ², what is the total statistic?",
+        "options": [
+          "0.53",
+          "1.60",
+          "2.13",
+          "8.00"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Both counts differ from expectation by eight. Their contributions are 64/120 and 64/40. Adding them gives approximately 2.13."
+      },
+      {
+        "id": "f20cb4b4-ae1d-54b9-934e-1525fc6373ec",
+        "prompt": "A three-color model specifies proportions of 1/4, 1/2 and 1/4 before any flowers are counted. The fixed total is 200. Which number of degrees of freedom and explanation fit the goodness-of-fit test?",
+        "options": [
+          "2, because two category counts determine the third",
+          "3, because each flower color enters the sum",
+          "1, because a single gene is proposed to control color",
+          "199, because the count includes 200 individual flowers"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "With the total fixed, the last of three counts is determined once two are known. No model probabilities were estimated from the observed counts."
+      },
+      {
+        "id": "86433cd3-f39e-524d-8330-56db17a69834",
+        "prompt": "For a particular outcome class a team expects 12 seedlings and observes 18. For another class it expects 48 and observes 54. How do these two classes contribute to χ²?",
+        "options": [
+          "Both contribute 6 because each exceeds expectation by six.",
+          "The second contributes more because it includes more seedlings.",
+          "The first contributes four times as much as the second.",
+          "Their contributions cancel because the two departures match."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The squared departure is 36 in both cases. Dividing by 12 gives 3.0 for the first class. Dividing by 48 gives 0.75 for the second."
+      },
+      {
+        "id": "5ac7acd5-8cfe-5653-8cf1-969bc6315737",
+        "prompt": "Group A collects 60 purple and 40 white offspring under a model predicting equal numbers. Group B collects 240 purple and 160 white under the same model. How will the two χ² statistics compare?",
+        "options": [
+          "They will be equal because both purple fractions are 60%.",
+          "B’s statistic will be four times A’s statistic.",
+          "A’s statistic will be four times B’s statistic.",
+          "B’s statistic will be sixteen times A’s statistic."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Scaling every count by four scales each squared departure by sixteen and each expected count by four. The net result is four times the statistic, 16 for B versus 4 for A."
+      },
+      {
+        "id": "4121748b-c207-56b9-9759-c12674379c56",
+        "prompt": "A class tests a prespecified 1:1 ratio. Its software reports p = 0.18. Which interpretation of 0.18 is appropriate?",
+        "options": [
+          "The tested ratio has an 18% probability of being correct.",
+          "Exactly 18% of the offspring were assigned to the wrong class.",
+          "There is an 18% probability that chance caused the observed difference.",
+          "With the model true, a departure at least this large has about an 18% chance."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The p-value concerns possible counts under the assumed model and sampling conditions. The comparison includes χ² values equal to or larger than the one observed."
+      },
+      {
+        "id": "ffc2cbe9-55e5-54d6-893f-72e458db0a03",
+        "prompt": "A maize class predicts equal numbers of two visible seedling types. The paler type usually emerges later. Only seedlings visible on day three enter the tally. What change most directly addresses this source of bias?",
+        "options": [
+          "Follow the planted kernels over a window long enough for both types to emerge.",
+          "Plant twice as many kernels and keep the original day-three cutoff.",
+          "Count day-three seedlings twice and average the two observers’ totals.",
+          "Repeat the same day-three sampling in two more trays of the same cross."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "A fixed early cutoff can systematically miss late seedlings. Following the planted cohort and recording emergence through time addresses differential timing."
+      },
+      {
+        "id": "59ec48ec-aaf7-57b9-8d3f-b7e2d9b16462",
+        "prompt": "In an illustrative testcross, an AaBb plant from an AABB × aabb cross is crossed with aabb. Offspring genotypes identify 89 AB, 91 ab, 11 Ab and 9 aB gametes from the heterozygote. Assume equal survival and reliable scoring. Which explanation best fits the pattern?",
+        "options": [
+          "The two loci are linked, and crossing over produces some recombinant gametes.",
+          "The two loci assort independently, giving equal expected counts for all four classes.",
+          "Dominance of A over a prevents heterozygotes from transmitting the a allele.",
+          "Each locus segregates 1:1, so their combinations must also be equally frequent."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "The parental combinations AB and ab together account for 180 of 200 gametes. Recombination between linked loci can yield the two less common combinations while each allele still transmits about half the time."
+      },
+      {
+        "id": "1c3dd9d9-80a2-53f1-a203-bb0ccc674e56",
+        "prompt": "A student obtains χ² = 9.10 for a model with four phenotype classes and probabilities specified in advance. At a 5% significance level the critical value for three degrees of freedom is 7.81. Which conclusion follows?",
+        "options": [
+          "Retain the model because 9.10 is within three units of 7.81.",
+          "Reject only the class with the largest individual contribution.",
+          "Reject the proposed ratio at the stated significance level.",
+          "Conclude that one specific pair of genes must be linked."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The statistic exceeds 7.81. Under the model, a discrepancy at least this large is uncommon. The test challenges the predicted set of proportions as a whole."
+      },
+      {
+        "id": "6c4faaed-91a4-5958-b2a4-9921550d8f9c",
+        "prompt": "Two students each classify the same 75 seeds as smooth or wrinkled. Their recorded labels agree perfectly. How should the class use the two sheets to test the inheritance ratio?",
+        "options": [
+          "Pool both sheets to obtain a more powerful test with 150 observations.",
+          "Use one agreed label per seed, giving 75 observations.",
+          "Keep a random half of each sheet even if the same seed appears twice.",
+          "Analyze 150 observations using twice the usual degrees of freedom."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Agreement shows that the scorers were consistent. Each seed represents one offspring, so copying its label into the analysis twice would treat repeated scores as independent offspring."
+      },
+      {
+        "id": "c88a6c91-cc55-59cd-bb0e-19860e5a4274",
+        "prompt": "Two inheritance models both predict a 3:1 ratio of dark to light seeds in an initial cross. Which next step would best distinguish the models?",
+        "options": [
+          "Repeat the same cross and stop when exactly 75% of the seeds are dark.",
+          "Combine a larger set of dark and light observations from that cross.",
+          "Choose the model with the smaller χ² for the original two classes.",
+          "Score offspring from a cross for which the two models predict different ratios."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "For the same counts and identical predicted probabilities, both models give the same χ². Contrasting predictions for another cross would let its outcome favor one explanation over the other."
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Publishing the public AP study library
 
-**December 2, 2026.** Ten AP topic tests are live in the shared library. Catalog version 38 has 38 packs, 327 flashcards, and 447 multiple-choice questions. Open **Explore AIcademy packs**, refresh the collection, and choose a test. [See the ten tests and publication record](public-library/editorial/EXPANSION_2026_12_02.md).
+**December 2, 2026.** Catalog version 41 contains 41 packs, 351 flashcards, and 483 multiple-choice questions. The latest biology, calculus, and history packs each include a written exercise and worked answer. Open **Explore AIcademy packs** and tap **Refresh collection**. [See the new packs and ten earlier topic tests](public-library/editorial/EXPANSION_2026_12_02.md).
 
 This is a **developer command-line authoring tool**, not an admin website or a student publishing feature. It validates original editorial packs and can publish them using an operator's existing Firebase Admin credentials. It does not use an app login, a callable publishing endpoint, or a client admin flag.
 

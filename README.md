@@ -1,6 +1,6 @@
 # StudyAI / AIcademy
 
-**December 2, 2026.** Ten AP topic tests are live in the shared library. Catalog version 38 has 38 packs, 327 flashcards, and 447 multiple-choice questions. Open **Explore AIcademy packs**, refresh the collection, and choose a test. [See the ten tests and publication record](Backend/public-library/editorial/EXPANSION_2026_12_02.md).
+**December 2, 2026.** Catalog version 41 contains 41 packs, 351 flashcards, and 483 multiple-choice questions. The latest biology, calculus, and history packs each include a written exercise and worked answer. Open **Explore AIcademy packs** and tap **Refresh collection**. [See the new packs and ten earlier topic tests](Backend/public-library/editorial/EXPANSION_2026_12_02.md).
 
 **October 15, 2026 release checkpoint.** AIcademy **3.1 is publicly available**, reconfirmed through Apple’s public lookup on October 15. The [October 15 content expansion](Backend/public-library/editorial/EXPANSION_2026_10_15.md) adds nine packs; catalog version 28 now contains **28 packs, 327 flashcards, and 327 multiple-choice questions**. Open **Explore AIcademy packs > Refresh collection** to load the additions. No new app binary or App Store submission was needed. See [the release record](RELEASE_3_1_STATUS.md) and [Apple lookup receipt](artifacts/public-library-expansion-2026-10-15/app-store-lookup.json).
 

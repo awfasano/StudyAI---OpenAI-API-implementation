@@ -1,0 +1,198 @@
+{
+  "id": "ap-us-history-tribal-sovereignty-federal-policy",
+  "courseID": "ap-us-history",
+  "summary": "Read treaty terms, allotment records, and a Menominee account of restoration. Use 8 flashcards, 12 evidence-based questions, and a written exercise to trace who could make decisions about land and services.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Who decides? Tribal sovereignty and federal policy",
+    "notes": "Who decides about land, government, and services?\n\nTribal nations governed before the United States existed. For each source, name the nation, the decision at stake, and who had authority to make it.\n\nOglala Lakota leader Red Cloud and Arapaho leader Black Coal were among those who signed the 1868 Fort Laramie treaty. It set aside a reservation that included the Black Hills. The 1887 Dawes Act authorized individual allotments on covered reservations, with exceptions. The 1934 Indian Reorganization Act halted new allotments where it applied and offered a process for adopting tribal constitutions.\n\nTry it on paper\n\nA. Menominee tribal history describes organizers protesting land sales and winning seats on bodies overseeing tribal assets. B. In 1973 Congress restored federal recognition to the Menominee of Wisconsin. Both records are paraphrased.\n\n(1) Use A to explain one way Menominee people shaped the campaign. (2) Use B to identify a change in the federal relationship. (3) Name one kind of evidence that could show whether land-use decisions changed in practice.\n\nWorked self-check\n\n(1) Organizers challenged sales and sought seats where those decisions were made. (2) Restoration reversed the federal termination policy for the Menominee and restored eligibility for federal services tied to tribal status. (3) Compare decisions about one tract before and after restoration. Who approved a sale or decided to keep it?\n\nRead the records\nFort Laramie treaty and Dawes Act, National Archives\nhttps://www.archives.gov/milestone-documents/fort-laramie-treaty\nhttps://www.archives.gov/milestone-documents/dawes-act\nMenominee Indian Tribe of Wisconsin, tribal history (pp. 7–8)\nhttps://www.menominee-nsn.gov/CulturePages/Documents/FactsFigureswithSupplement.pdf\nIndian Self-Determination and Education Assistance Act, 1975\nhttps://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg2203.pdf",
+    "cards": [
+      {
+        "id": "309b0dd2-150a-5018-884e-eb923c0bba18",
+        "question": "What is one question to ask before using a treaty as evidence about a particular Native nation?",
+        "answer": "Identify the parties, then find the land or rights covered by the relevant clause."
+      },
+      {
+        "id": "ec8b4c6c-a355-5060-b1ea-2b970b941ed8",
+        "question": "What two maps might show a reservation as both a single area and a patchwork?",
+        "answer": "A boundary map shows its outline. A parcel map keyed to title records shows different holdings inside it."
+      },
+      {
+        "id": "0c04c1a0-d0ab-535b-917d-c56feddbb260",
+        "question": "Why would an allotment agent and a family using shared grazing land describe a parcel differently?",
+        "answer": "The agent might record acreage and the allottee. A family might record seasonal grazing or water access that crossed parcel lines."
+      },
+      {
+        "id": "f9ea98e1-cb33-5626-8d69-41d2e7ce69f8",
+        "question": "What distinction matters when you encounter the word “surplus” in an allotment-era report?",
+        "answer": "Federal officials used it for land remaining after allotment. Look separately for evidence of community use."
+      },
+      {
+        "id": "191f8caf-f4d7-5b84-9211-1e8f039d3090",
+        "question": "What did a trust period mean for an original Dawes allottee’s ability to sell the land?",
+        "answer": "The original act generally placed land in federal trust for 25 years and restricted sale during the trust period."
+      },
+      {
+        "id": "6ca81c03-1e49-5a76-a352-68713f871bc3",
+        "question": "If a government kept minutes for decades before adopting a written constitution, what can the minutes help establish?",
+        "answer": "Minutes can document governing institutions that predated the constitution. Compare who decided similar issues before and after adoption."
+      },
+      {
+        "id": "d05a79c1-e04c-5c90-94cf-0d4da7766e4b",
+        "question": "How does a citizenship record differ from a record of federal recognition?",
+        "answer": "One concerns an individual’s political status. The other documents a relationship between governments."
+      },
+      {
+        "id": "159a7965-8329-5b85-97ac-5795cef0a858",
+        "question": "How could a historian check whether council control changed what a federally funded program delivered?",
+        "answer": "Compare budgets and staffing decisions across the transfer. Ask service users what changed in everyday practice."
+      }
+    ],
+    "questions": [
+      {
+        "id": "2dc3e46b-c310-5345-b69e-bcac83088efc",
+        "prompt": "The 1868 Fort Laramie treaty reserved the Black Hills for the Native parties. A later account describes miners entering after gold was found. Which evidence would best test whether federal officials upheld the treaty’s restriction on entry?",
+        "options": [
+          "Gold prices in eastern cities during the first year of the rush",
+          "Maps showing the elevation of the routes miners could take west",
+          "Removal orders and field reports on their enforcement",
+          "Newspaper estimates of how much ore each mining claim contained"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Orders show federal instructions. Field reports can show whether officers carried them out. Gold prices address the incentive to enter."
+      },
+      {
+        "id": "8155d4eb-4182-5448-8d6f-4f17c0bd6771",
+        "prompt": "Article XII of the Fort Laramie treaty required signatures from at least three-fourths of the adult men occupying or interested in the common reservation land for a treaty ceding it. In an illustrative case, 290 of 400 eligible men sign. Which reading fits the clause?",
+        "options": [
+          "The proposal falls ten signatures short of the treaty threshold.",
+          "A majority signed, so the requirement for cession has been met.",
+          "The denominator should include only those attending the signing.",
+          "The proposal falls short by one-fourth of the 290 signatures."
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Three-fourths of the 400 eligible men is 300. The clause specifies the eligible group, so counting only people who showed up would change the denominator."
+      },
+      {
+        "id": "d7650e70-6665-5465-b97a-c68c5eb79e93",
+        "prompt": "Congress ended the making of new federal treaties with tribes in 1871 and expressly preserved obligations under earlier treaties. How should a historian approach an 1880 petition invoking an 1860s treaty?",
+        "options": [
+          "Date the treaty from the year the petition was presented to Congress.",
+          "Look for a new treaty ratified in 1880 before interpreting the petition.",
+          "Assume the petition asks Congress to reinstate an expired instrument.",
+          "Examine the earlier treaty and any later action affecting its terms."
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The change in 1871 left existing obligations in place. Whether a specific provision still applied in 1880 requires checking its terms and the intervening record."
+      },
+      {
+        "id": "012a584d-22fb-5b04-998f-406d6521be84",
+        "prompt": "An illustrative agent’s book lists a reservation resident beside a plot number. A student concludes the resident could immediately sell that parcel to any buyer. Which document would most directly test the claim?",
+        "options": [
+          "A map showing neighboring households’ distances from a railroad",
+          "The patent setting out the allottee’s rights to sell the land",
+          "A census giving the allottee’s age, occupation, and household size",
+          "A receipt showing that the resident purchased fencing for the plot"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The entry links a person to a parcel. The patent can establish the legal terms of the holding, including whether federal trust restrictions limited a sale."
+      },
+      {
+        "id": "504c1582-a997-5adf-bd86-946fdec8ecd9",
+        "prompt": "An illustrative map starts with 80,000 acres held in common. A later ledger for exactly the same area lists 28,000 acres in Native individual trust allotments, 32,000 in tribal holdings, and 20,000 sold to non-Native buyers. What share of the original area had passed to those buyers?",
+        "options": [
+          "25%",
+          "35%",
+          "40%",
+          "60%"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Outside buyers acquired 20,000 of 80,000 acres, or one-quarter. Individual trust allotments are a separate category in this ledger."
+      },
+      {
+        "id": "aba64080-8cc5-5277-87ad-a591fd8ae566",
+        "prompt": "The original 1887 Dawes Act excluded territory occupied by the Cherokee Nation in Indian Territory. A historian later finds Cherokee allotment records. Which approach would best explain the apparent discrepancy?",
+        "options": [
+          "Apply the earliest national survey date to the Cherokee parcels.",
+          "Treat the later records as evidence that the exemption was a clerical error.",
+          "Trace the later agreements and laws governing Cherokee allotment.",
+          "Use the date the 1887 law passed as the date of every Cherokee allotment."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The original exemption concerned that law. Later agreements and legislation authorized allotment among the Cherokee in Indian Territory."
+      },
+      {
+        "id": "333c2743-9cbc-5120-9882-c2ab26c08b55",
+        "prompt": "Under the 1934 Indian Reorganization Act, tribal members could ratify a constitution in an authorized election, subject to federal approval. What does this process show about power?",
+        "options": [
+          "The tribal vote recommended a draft for ratification by Congress.",
+          "Tribal ratification and federal approval both mattered.",
+          "Ratification finished adoption, with federal review limited to amendments.",
+          "The Secretary adopted the constitution and voters then elected officers."
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Ratification gave tribal voters a decision about their governing document. The federal approval step also placed a limit on the process that Congress offered."
+      },
+      {
+        "id": "92e51917-b3c4-5c02-97a5-6bfa9a1ab5f2",
+        "prompt": "A researcher claims the 1934 act brought back every acre previously lost through allotment. Which finding would most directly challenge the claim?",
+        "options": [
+          "An account listing fewer new land surveys after 1934 than before it",
+          "A copy of an earlier treaty with a description of the original boundary",
+          "A 1930s speech urging officials to protect remaining tribal land",
+          "A post-1934 deed showing a previously sold parcel still in outside ownership"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "One parcel remaining in outside ownership challenges a claim about every acre. Ending new allotments did not reverse every earlier transfer."
+      },
+      {
+        "id": "4025cef4-50be-5ee5-8630-f68e1fe02a02",
+        "prompt": "The Menominee tribal history recounts that DRUMS organizers opposed land sales and won seats on the bodies overseeing tribal assets under termination. Which additional source would best connect the election victories to a change in land policy?",
+        "options": [
+          "Minutes recording how the new directors voted on a proposed sale",
+          "Election rules stating when shareholders could begin casting ballots",
+          "County road maps showing how far voters traveled to the polls",
+          "Earlier newspaper estimates of how many candidates might run"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Election records identify who gained seats. Votes on sales show how the directors used those seats."
+      },
+      {
+        "id": "2d3212b3-f86e-50f6-99ed-202b23a23fda",
+        "prompt": "Federal termination took effect for the Menominee in 1961. Menominee people secured restoration in 1973. A historian interviews organizers who took part in both land-sale protests and the restoration campaign. Which question are their accounts best suited to answer?",
+        "options": [
+          "What changes did Congress make between its first and final bill texts?",
+          "How much federal funding did agencies allocate each year after termination?",
+          "What share of all Menominee households supported each proposed land sale?",
+          "How did organizers connect a local land dispute to a campaign in Congress?"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Participants can describe how they built a coalition and chose a strategy. Draft bills, budget records, and broader measures of opinion would better address the other questions."
+      },
+      {
+        "id": "0bc0bb3f-ddff-585b-b329-91bce4c9f367",
+        "prompt": "An illustrative clinic file from 1978 shows continued federal funding but new tribal control over hiring and daily operations. Which additional document would most directly link the shift to the 1975 self-determination law?",
+        "options": [
+          "Federal minutes inviting local residents to advise the regional health director",
+          "A federal contract with a tribal organization to administer the clinic",
+          "A tribal council resolution endorsing a county hospital’s construction grant",
+          "A federal payroll listing tribal members among the agency’s new employees"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The 1975 act enabled an authorized tribal organization to operate an eligible program by contract. Local consultation and employment can occur while a federal agency still runs the clinic."
+      },
+      {
+        "id": "803d6718-82a0-5df9-826f-005136924aa6",
+        "prompt": "A timeline groups the 1868 Fort Laramie treaty, the 1887 allotment law, and the 1973 Menominee Restoration Act. Which revision best helps readers compare them?",
+        "options": [
+          "Treat the Menominee as a signatory to the treaty because it concerns Native land.",
+          "Use the three dates to reconstruct one nation’s sequence of land transactions.",
+          "Label the nations and issues, then compare how federal policy changed across cases.",
+          "Read each change in federal policy as evidence of agreement among all Native nations."
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The treaty concerned particular Plains peoples, the allotment law had exceptions, and restoration concerned the Menominee. These documents describe distinct cases."
+      }
+    ]
+  }
+}

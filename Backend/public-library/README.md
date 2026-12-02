@@ -1,10 +1,14 @@
 # Original AP study packs
 
+## December 2, 2026
+
+Catalog version 41 has 41 packs, 351 flashcards, and 483 quiz questions. Three mixed practice packs cover testing inheritance models, integration by substitution, and tribal sovereignty. Each combines a guide, a written exercise, a deck, and a quiz. Ten topic tests were also added earlier in the day. [December packs and publication checks](editorial/EXPANSION_2026_12_02.md).
+
 ## October 15, 2026 expansion
 
 **Nine more packs are published**, adding **108 flashcards, 108 multiple-choice questions, nine study guides, and nine written exercises with model self-checks**. Each new pack has 12 cards and a 12-question quiz, with worked reasoning and common mistakes in the notes.
 
-The live catalog is version **28**, with **28 packs, 327 cards, and 327 questions**. All nine additions are edition 1; anonymous reads matched the reviewed sources exactly, and all nineteen earlier packs are unchanged. See the [October 15 expansion record](editorial/EXPANSION_2026_10_15.md).
+The October 15 catalog was version **28**, with **28 packs, 327 cards, and 327 questions**. All nine additions are edition 1; anonymous reads matched the reviewed sources exactly, and all nineteen earlier packs are unchanged. See the [October 15 expansion record](editorial/EXPANSION_2026_10_15.md).
 
 AIcademy **3.1 is available on the U.S. App Store**, confirmed by Apple's public lookup on October 15. In the app, open **Library > Decks or Tests > Explore AIcademy packs**, then **Refresh collection**. Compatible new packs arrive through the existing reader and need no new app submission. The [release record](../../RELEASE_3_1_STATUS.md) preserves the original build and submission evidence.
 

@@ -1,0 +1,198 @@
+{
+  "id": "ap-calculus-ab-antiderivatives-substitution",
+  "courseID": "ap-calculus-ab",
+  "summary": "Undo the chain rule, change both bounds and use a starting measurement to recover a total. Eight recall cards, a written dye-dispenser problem and twelve practice questions cover substitution and antiderivatives.",
+  "content": {
+    "schemaVersion": 1,
+    "title": "Undoing the chain rule",
+    "notes": "Reversing the chain rule\n\nAn antiderivative F of f satisfies F′(x) = f(x) throughout the interval in question. A useful first move is to underline an inner expression and write its derivative beside it. A constant factor is easy to adjust. If a variable factor is left over, express it in terms of the new variable before integrating.\n\nFor a definite integral, make a tiny two-row table: the x endpoint and its corresponding u value. Keep the endpoints in their original order. For an initial-value problem, find the family of functions first and use the known measurement to select one member.\n\nTry it on paper\n\nA dye dispenser starts with 18 mL in its collection cup. At t minutes, dye enters the cup at 12t/(t² + 4) mL/min for 0 ≤ t ≤ 3. No dye leaves.\n(a) Use a substitution to find the amount added from minute 0 to minute t.\n(b) At what time has the dispenser added 6 ln(2) mL?\n(c) A classmate says the cup contains 6 ln(13/4) mL at minute 3. Explain what that number measures and give the cup's volume.\n\nWorked self-check\n\n(a) Use s for the running time and set u = s² + 4. Then 12s ds = 6 du. As s goes from 0 to t, u goes from 4 to t² + 4. The amount added is 6 ln((t² + 4)/4) mL.\n(b) The log arguments must agree, so (t² + 4)/4 = 2. The time in the stated interval is t = 2 minutes.\n(c) At minute 3 the integral gives the dye added. Including the starting dye gives 18 + 6 ln(13/4) mL. At t = 0 the same model returns the initial 18 mL.\n\nCourse scope: AP Calculus AB, Unit 6, topics 6.8 and 6.9. https://apcentral.collegeboard.org/courses/ap-calculus-ab",
+    "cards": [
+      {
+        "id": "4cb5c04d-b554-5233-8af5-343aaa821068",
+        "question": "If F′(x) = f(x), why does F(x) + 17 also have derivative f(x)?",
+        "answer": "The derivative of the added constant is zero. On one interval, all antiderivatives of f differ by constants."
+      },
+      {
+        "id": "06d945aa-9ab2-59e3-89ca-1e29f1e0195d",
+        "question": "In ∫ x³ cos(x⁴) dx, how would you rewrite x³ dx after setting u = x⁴?",
+        "answer": "Since du = 4x³ dx, x³ dx = du/4. The transformed integral is one fourth of ∫ cos(u) du."
+      },
+      {
+        "id": "a42d4d08-b59f-51d0-a0fd-023b8092582a",
+        "question": "Set u = 8 − x for an integral with x running from 2 to 7. What happens to dx and the endpoints?",
+        "answer": "dx = −du. The u endpoints are 6 and 1, in that order. Swapping them to run from 1 to 6 absorbs the minus sign."
+      },
+      {
+        "id": "db85cbda-ecc5-5797-addb-1c136ede47d9",
+        "question": "What happens to the integration constant when you evaluate F(b) − F(a)?",
+        "answer": "It cancels because the same constant appears in both endpoint values."
+      },
+      {
+        "id": "f0af6797-f23a-585d-8489-95994302b65d",
+        "question": "On an interval where h(x) is differentiable and never zero, what derivative checks the answer ln|h(x)|?",
+        "answer": "Its derivative is h′(x)/h(x). The absolute value allows h to be negative as well as positive."
+      },
+      {
+        "id": "96c7946c-a4f5-53be-9e98-cddf19823682",
+        "question": "A cart's velocity is measured in centimeters per second. What does integrating that signed velocity over seconds give?",
+        "answer": "Displacement in centimeters. Adding it to the starting position gives the ending position in the same coordinate system."
+      },
+      {
+        "id": "9e713e38-4518-508a-8306-62c1ddafb604",
+        "question": "Why does substituting u = x + 5 still work in ∫ x(x + 5)⁴ dx even though a factor x remains?",
+        "answer": "The substitution also gives x = u − 5 and dx = du. Every factor can be written in u, giving ∫ (u − 5)u⁴ du."
+      },
+      {
+        "id": "a414e836-6f5a-50c1-abdd-73bb993537b0",
+        "question": "You know y(4) = 11 and a formula for y′. How can you write y(x) without solving for an unknown constant?",
+        "answer": "Start with 11 and add the definite integral of y′(s) from 4 to x. At x = 4 the integral is zero."
+      }
+    ],
+    "questions": [
+      {
+        "id": "622977b0-20b7-5e8e-b28f-5133320eb538",
+        "prompt": "A student wants a function F whose derivative is 8 sin(4x − 1). Which expression works for every real x?",
+        "options": [
+          "2 cos(4x − 1)",
+          "−8 cos(4x − 1)",
+          "−2 cos(4x − 1)",
+          "−2 sin(4x − 1)"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Differentiating −2 cos(4x − 1) gives (−2)(−sin(4x − 1))(4). The negative sign from cosine and the inner derivative both matter."
+      },
+      {
+        "id": "597208da-b1bb-54fc-bd6f-c9d377d5604b",
+        "prompt": "For x < −2, which real-valued function has derivative 1/(x + 2) everywhere on that interval?",
+        "options": [
+          "ln(−x − 2)",
+          "ln(x + 2)",
+          "−ln(−x − 2)",
+          "1/ln(−x − 2)"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "Here −x − 2 is positive. The chain rule gives (−1)/(−x − 2) = 1/(x + 2). Writing ln(x + 2) would take the real logarithm of a negative number."
+      },
+      {
+        "id": "c5e95c2c-b9de-5ce6-94ff-eb07a4a56904",
+        "prompt": "Use u = 5 − 2x to evaluate the integral of 4(5 − 2x)³ from x = 1 to x = 2. What value results?",
+        "options": [
+          "−40",
+          "20",
+          "80",
+          "40"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "The u bounds are 3 and 1, and 4 dx = −2 du. The integral becomes 2 times the integral of u³ from 1 to 3, which gives (81 − 1)/2 = 40."
+      },
+      {
+        "id": "c3fe5a2e-b066-5d1e-b58f-e646d4beb2d8",
+        "prompt": "A function satisfies F′(x) = 4x e^(x²) and F(0) = 5. What is F(√ln(3))?",
+        "options": [
+          "6",
+          "9",
+          "11",
+          "7"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The antiderivatives are 2e^(x²) + C. At x = 0 this is 2 + C = 5, so C = 3. At the requested input, e^(x²) = 3 and F = 9."
+      },
+      {
+        "id": "54feecba-5f4c-5849-a705-1ce4ff24789b",
+        "prompt": "A differentiable function H has continuous derivative h. A table gives H(1) = 2, H(2) = 7 and H(4) = −3. What is the integral of x h(x²) from x = 1 to x = 2?",
+        "options": [
+          "−5/2",
+          "5/2",
+          "−5",
+          "−10"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "With u = x², x dx = du/2 and the new bounds are 1 and 4. The result is [H(4) − H(1)]/2 = (−3 − 2)/2."
+      },
+      {
+        "id": "3f586db2-ab2a-533b-8c8f-e60724e8cb50",
+        "prompt": "A ribbon has linear density x√(x + 1) grams per centimeter at position x centimeters along a 3-centimeter strip, measured from x = 0. With u = x + 1, which integral gives its mass?",
+        "options": [
+          "Integral of u√u from 1 to 4",
+          "Integral of (u − 1)√u from 0 to 3",
+          "Integral of (u − 1)√u from 1 to 4",
+          "Integral of (u + 1)√u from 1 to 4"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "Mass is the integral of density over length. The substitution gives x = u − 1 and dx = du. The original endpoints 0 and 3 become 1 and 4."
+      },
+      {
+        "id": "45baac51-d621-5d7a-a758-89af8e45bbea",
+        "prompt": "On an interval containing [1,3], A and B are differentiable and A′(x) = B′(x). You know A(1) = −2, B(1) = 4 and A(3) = 5. What is B(3)?",
+        "options": [
+          "−1",
+          "11",
+          "7",
+          "5"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "The derivative of B − A is zero throughout the interval, so B − A is constant. Its value at 1 is 4 − (−2) = 6. Thus B(3) = 5 + 6."
+      },
+      {
+        "id": "067d8cef-0e72-5882-ba7e-de9d782ece9c",
+        "prompt": "As a marking cart moves down a straight track, paint use at position x meters is modeled by 6/(1 + 9x²) milliliters per meter. How much paint does it use between x = 0 and x = 1/3?",
+        "options": [
+          "π/6 mL",
+          "π/4 mL",
+          "3π/2 mL",
+          "π/2 mL"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Let u = 3x. Then 6 dx = 2 du and the bounds become 0 and 1. This gives 2[arctan(1) − arctan(0)] = π/2. Integrating milliliters per meter over meters gives milliliters."
+      },
+      {
+        "id": "024062e4-d959-5837-a683-b64054279b72",
+        "prompt": "A positive number b is greater than 1. If the integral of 3/x from 1 to b equals ln(8), what is b?",
+        "options": [
+          "8/3",
+          "4",
+          "2",
+          "8"
+        ],
+        "correctOptionIndex": 2,
+        "explanation": "The integral is 3 ln(b), since ln(1) = 0. Hence ln(b³) = ln(8), so b³ = 8 and b = 2."
+      },
+      {
+        "id": "7025b2bc-e21e-58b4-8b7a-6ed4b9f072ac",
+        "prompt": "A positive differentiable function q has a continuous derivative, q(0) = 16 and q(3) = 9. It rises and falls between those times. What is the integral of q′(t)/√q(t) from t = 0 to t = 3?",
+        "options": [
+          "−2",
+          "2",
+          "−7",
+          "−1"
+        ],
+        "correctOptionIndex": 0,
+        "explanation": "An antiderivative is 2√q(t), as its derivative is q′(t)/√q(t). The endpoint difference is 2(3 − 4) = −2. The intermediate turns leave this net change intact."
+      },
+      {
+        "id": "b863ba46-1b10-5c88-b36c-225687b3928c",
+        "prompt": "For x > −1, which expression gives all antiderivatives of (2x + 4)/(x + 1)?",
+        "options": [
+          "2x + 4 ln(x + 1) + C",
+          "2x − 2 ln(x + 1) + C",
+          "2 ln(x + 1) + C",
+          "2x + 2 ln(x + 1) + C"
+        ],
+        "correctOptionIndex": 3,
+        "explanation": "Rewrite the numerator as 2(x + 1) + 2. Integrating 2 + 2/(x + 1) gives 2x + 2 ln(x + 1) + C on this interval."
+      },
+      {
+        "id": "2c3b7ff5-e841-55b4-a98d-cf41cb6fb68b",
+        "prompt": "Fine sand is deposited at 16/(2t + 1)³ grams per minute, where t is minutes since a timer started. How many grams are deposited during the first minute?",
+        "options": [
+          "16/27 g",
+          "32/9 g",
+          "64/9 g",
+          "4/9 g"
+        ],
+        "correctOptionIndex": 1,
+        "explanation": "Set u = 2t + 1. The integral becomes 8 times the integral of u^(−3) from 1 to 3. An antiderivative is −4/u² after including the 8, giving −4/9 + 4 = 32/9 grams."
+      }
+    ]
+  }
+}

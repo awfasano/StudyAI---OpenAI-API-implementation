@@ -18,11 +18,33 @@ const requestIdentity = require("./lib/request-identity")(HttpsError);
 const appCheckOptions = require("./lib/app-check-policy")();
 function onCall(options, handler) {
   return firebaseOnCall({...appCheckOptions, ...options}, async (request) => {
-    if (request.auth?.uid) {
-      requestIdentity.expected(request.auth.uid, request.data?.expectedUserID, false);
-      await accountAccess.check(request.auth.uid);
+    try {
+      if (request.auth?.uid) {
+        requestIdentity.expected(request.auth.uid, request.data?.expectedUserID, false);
+        await accountAccess.check(request.auth.uid);
+      }
+      return await handler(request);
+    } catch (error) {
+      logCallableFailure(error);
+      throw error;
     }
-    return handler(request);
+  });
+}
+// Callable errors otherwise reach Cloud Logging only as a bare HTTP status.
+// Log the code and machine-readable reason, never request content or identity.
+function logCallableFailure(error) {
+  const details = error?.details && typeof error.details === "object" ? error.details : {};
+  const pick = (value) => typeof value === "string" || typeof value === "number" ? value : undefined;
+  require("firebase-functions/logger").warn("callable_failed", {
+    function: process.env.FUNCTION_TARGET,
+    code: pick(error?.code) ?? "unknown",
+    reason: pick(details.reason),
+    providerStatus: pick(details.status),
+    providerCode: pick(details.code),
+    providerType: pick(details.type),
+    providerParam: pick(details.param),
+    providerRequestId: pick(details.requestId),
+    message: error instanceof HttpsError ? error.message : "unexpected",
   });
 }
 function registerAI(name, options, handler) {

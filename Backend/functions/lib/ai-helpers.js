@@ -69,10 +69,17 @@ function buildResponseInputMessages(messages) {
     return [];
   }
 
-  return messages.filter((message) => message && typeof message === "object").map((message) => ({
-    role: normalizeResponseRole(message.role),
-    content: buildResponseInputContent(message.content),
-  })).filter((message) => message.content.length > 0);
+  return messages.filter((message) => message && typeof message === "object").map((message) => {
+    const role = normalizeResponseRole(message.role);
+    const content = buildResponseInputContent(message.content);
+    // The Responses API rejects input_text (and images) in assistant turns:
+    // earlier replies must be output_text. Send them as plain text instead.
+    if (role === "assistant") {
+      const text = content.filter((part) => part.type === "input_text").map((part) => part.text).join("\n\n");
+      return {role, content: text.trim() ? [{type: "output_text", text}] : []};
+    }
+    return {role, content};
+  }).filter((message) => message.content.length > 0);
 }
 
 function extractResponseContentText(contentItem) {
@@ -174,6 +181,8 @@ function buildOpenAIErrorDetails(operation, error) {
     status: typeof error?.status === "number" ? error.status : null,
     code: typeof error?.code === "string" ? error.code : null,
     type: typeof error?.type === "string" ? error.type : null,
+    // A parameter name (for example "reasoning.effort"), never a value.
+    param: typeof error?.param === "string" && error.param.length <= 120 ? error.param : null,
     requestId: typeof error?.requestID === "string" ?
       error.requestID :
       (typeof error?.request_id === "string" ? error.request_id : null),

@@ -62,8 +62,26 @@ test("buildResponseInputMessages drops empty messages and normalizes roles", () 
         {role: "user", content: []},
       ]),
       [
-        {role: "assistant", content: [{type: "input_text", text: "ready"}]},
+        {role: "assistant", content: [{type: "output_text", text: "ready"}]},
         {role: "user", content: [{type: "input_text", text: "question"}]},
+      ],
+  );
+});
+
+test("buildResponseInputMessages sends earlier assistant replies as output_text only", () => {
+  assert.deepEqual(
+      __testing.buildResponseInputMessages([
+        {role: "system", content: "Be brief."},
+        {role: "user", content: "Q1"},
+        {role: "assistant", content: [{type: "text", text: "A1"}, {type: "image_url", image_url: {url: "data:image/png;base64,AAAA"}}]},
+        {role: "assistant", content: [{type: "image_url", image_url: {url: "data:image/png;base64,AAAA"}}]},
+        {role: "user", content: "Q2"},
+      ]),
+      [
+        {role: "system", content: [{type: "input_text", text: "Be brief."}]},
+        {role: "user", content: [{type: "input_text", text: "Q1"}]},
+        {role: "assistant", content: [{type: "output_text", text: "A1"}]},
+        {role: "user", content: [{type: "input_text", text: "Q2"}]},
       ],
   );
 });
@@ -147,6 +165,7 @@ test("sanitizeErrorMessage and buildOpenAIErrorDetails redact secrets", () => {
         status: 429,
         code: "rate_limit",
         type: "invalid_request_error",
+        param: "reasoning.effort",
         requestID: "req_123",
       }),
       {
@@ -157,6 +176,7 @@ test("sanitizeErrorMessage and buildOpenAIErrorDetails redact secrets", () => {
         status: 429,
         code: "rate_limit",
         type: "invalid_request_error",
+        param: "reasoning.effort",
         requestId: "req_123",
       },
   );

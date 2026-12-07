@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0623E4C09A89A7856B2199D3 /* PublicPackProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AD042B154DA35F685FC4D8 /* PublicPackProgressTests.swift */; };
+		5F805598C2B5B9F34B725D77 /* ReviewPrompterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC1F9BCC4501EE372B7B71E /* ReviewPrompterTests.swift */; };
+		B55C313C68D3D89B8FDADEA3 /* ReviewPrompter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14BBF6BF75099D5FDE473202 /* ReviewPrompter.swift */; };
+		4407717D1CF9B42C4B9F1555 /* PublicPackProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91B6BEE7F13FB46231BF4B1B /* PublicPackProgress.swift */; };
 		5F900A2CE0E31924F4A5F772 /* PublicStudyLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DA6F750A344889F27DBA06; };
 		F01B6EC8F4BB12E14B15DE8A /* PublicStudyLibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73ED367E526805337923B49B; };
 		F5E5D8DE159AF544F8CEE266 /* PublicStudyLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7A8AC7776C949C90A880BB; };
@@ -150,6 +154,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A4AD042B154DA35F685FC4D8 /* PublicPackProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/PublicPackProgressTests.swift"; sourceTree = SOURCE_ROOT; };
+		FDC1F9BCC4501EE372B7B71E /* ReviewPrompterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/ReviewPrompterTests.swift"; sourceTree = SOURCE_ROOT; };
+		14BBF6BF75099D5FDE473202 /* ReviewPrompter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPrompter.swift; sourceTree = "<group>"; };
+		91B6BEE7F13FB46231BF4B1B /* PublicPackProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PublicPackProgress.swift"; sourceTree = SOURCE_ROOT; };
 		86DA6F750A344889F27DBA06 /* PublicStudyLibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAITests/PublicStudyLibraryTests.swift"; sourceTree = SOURCE_ROOT; };
 		73ED367E526805337923B49B /* PublicStudyLibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PublicStudyLibraryViews.swift"; sourceTree = SOURCE_ROOT; };
 		4E7A8AC7776C949C90A880BB /* PublicStudyLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StudyAI/PublicStudyLibrary.swift"; sourceTree = SOURCE_ROOT; };
@@ -331,6 +339,9 @@
 		9E4B869D29C0F32A0041C047 = {
 			isa = PBXGroup;
 			children = (
+				A4AD042B154DA35F685FC4D8 /* PublicPackProgressTests.swift */,
+				FDC1F9BCC4501EE372B7B71E /* ReviewPrompterTests.swift */,
+				91B6BEE7F13FB46231BF4B1B /* PublicPackProgress.swift */,
 				86DA6F750A344889F27DBA06 /* PublicStudyLibraryTests.swift */,
 				73ED367E526805337923B49B /* PublicStudyLibraryViews.swift */,
 				4E7A8AC7776C949C90A880BB /* PublicStudyLibrary.swift */,
@@ -503,6 +514,7 @@
 		9EFE9AD729D2BF3B000E1C24 /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
+				14BBF6BF75099D5FDE473202 /* ReviewPrompter.swift */,
 				9E84F94929FB3F0000556621 /* objects.swift */,
 				9E9E0D3029DB6D59003BAE4C /* BaseTabBarController.swift */,
 				9EFE9AD929D2BF7F000E1C24 /* objects.swift */,
@@ -715,6 +727,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B55C313C68D3D89B8FDADEA3 /* ReviewPrompter.swift in Sources */,
+				4407717D1CF9B42C4B9F1555 /* PublicPackProgress.swift in Sources */,
 				F01B6EC8F4BB12E14B15DE8A /* PublicStudyLibraryViews.swift in Sources */,
 				F5E5D8DE159AF544F8CEE266 /* PublicStudyLibrary.swift in Sources */,
 				19B2CF840F94D7531A341E2C /* TestPrepViews.swift in Sources */,
@@ -781,6 +795,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0623E4C09A89A7856B2199D3 /* PublicPackProgressTests.swift in Sources */,
+				5F805598C2B5B9F34B725D77 /* ReviewPrompterTests.swift in Sources */,
 				5F900A2CE0E31924F4A5F772 /* PublicStudyLibraryTests.swift in Sources */,
 				75D20C815B062894D9F0F5A5 /* TestPrepTests.swift in Sources */,
 				6E1D185A083CA1FC04D6271A /* SourceEvidenceTests.swift in Sources */,
@@ -965,7 +981,7 @@
 				CODE_SIGN_ENTITLEMENTS = StudyAI/StudyAI.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = P2HHS9CUR6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = StudyAI/Info.plist;
@@ -980,7 +996,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.1;
+				MARKETING_VERSION = 3.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.waitedco.StudyAI;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1002,7 +1018,7 @@
 				CODE_SIGN_ENTITLEMENTS = StudyAI/StudyAI.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = P2HHS9CUR6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = StudyAI/Info.plist;
@@ -1017,7 +1033,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.1;
+				MARKETING_VERSION = 3.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.waitedco.StudyAI;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

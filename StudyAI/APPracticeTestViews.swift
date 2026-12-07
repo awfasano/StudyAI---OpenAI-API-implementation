@@ -136,6 +136,15 @@ struct APPracticeTestLibraryView: View {
         .sheet(item: $chat) { material in MaterialChatView(context: material) }
         .onAppear { saveProgress() }
         .onChange(of: session) { _ in saveProgress() }
+        .onChange(of: session.isSubmitted) { submitted in
+            // Only a fresh submission (false -> true) counts; reopening a finished round does not.
+            guard submitted, progress.errorMessage == nil,
+                  ReviewPrompter().recordRoundAndShouldPrompt(score: session.score, total: session.questions.count) else { return }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                ReviewPrompter.requestInActiveScene()
+            }
+        }
         .onChange(of: progress.accountRevision) { _ in dismiss() }
 
     }

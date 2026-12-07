@@ -4,9 +4,11 @@ import FirebaseFunctions
 @testable import StudyAI
 
 @MainActor final class PaywallAccessibilityTests: XCTestCase {
+    private func planButton() -> UIButton { PlanOptionButton(type: .system) }
+
     func testLoadedPlansDoNotKeepTheLoadingDisabledTrait() {
         for selected in [true, false] {
-            let button = UIButton(type: .system)
+            let button = planButton()
             button.isEnabled = false
             PayWallViewController.updatePlanAccessibility(button, selected: selected)
             button.isEnabled = true
@@ -20,7 +22,7 @@ import FirebaseFunctions
     }
 
     func testPlanAvailabilityTracksBillingAndSelectionChanges() {
-        let button = UIButton(type: .system)
+        let button = planButton()
         PayWallViewController.updatePlanAccessibility(button, selected: true)
         button.isEnabled = false
         XCTAssertTrue(button.accessibilityTraits.contains(.notEnabled))

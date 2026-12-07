@@ -36,6 +36,8 @@ struct PublicStudyLibraryLink: View {
     @State private var courseID: String
     @State private var focus: PublicLibraryFocus
     @State private var search = ""
+    @State private var openedIDs = PublicPackOpenedStore.shared.openedIDs
+    @ObservedObject private var progress = StudyProgressStore.shared
     private let isPreview: Bool
 
     init(initialCourseID: String = "all", focus: PublicLibraryFocus = .all,
@@ -104,9 +106,10 @@ struct PublicStudyLibraryLink: View {
                                 Text(pack.courseTitle).font(.caption.weight(.bold)).foregroundColor(Color(uiColor: AIcademyTheme.cyan))
                                 Text(pack.title).font(.system(.title2, design: .rounded).weight(.bold))
                                 Text(pack.summary).font(.subheadline).foregroundColor(.secondary)
-                                HStack {
-                                    Text("\(pack.cardCount) cards · \(pack.questionCount) questions").font(.caption.weight(.semibold))
+                                HStack(spacing: 8) {
+                                    Text(pack.contentsLabel).font(.caption.weight(.semibold))
                                     Spacer()
+                                    PublicPackBadges(pack: pack, openedIDs: openedIDs, attempts: progress.attempts)
                                     Image(systemName: "arrow.right")
                                 }
                                 if store.isAvailableOffline(pack) {
@@ -126,13 +129,36 @@ struct PublicStudyLibraryLink: View {
             }.background(AIcademySwiftUIBackground()).navigationTitle("AIcademy packs").navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
                 .task { await store.refresh() }
+                .onAppear { openedIDs = PublicPackOpenedStore.shared.openedIDs }
         }.navigationViewStyle(.stack).foregroundColor(Color(uiColor: AIcademyTheme.ink)).tint(Color(uiColor: AIcademyTheme.cyan))
     }
 }
 
-@MainActor private struct PublicStudyPackView: View {
+/// "New" until opened, then the best quiz score once one is saved.
+struct PublicPackBadges: View {
+    let pack: PublicStudyPackSummary
+    let openedIDs: Set<String>
+    let attempts: [StudyAttempt]
+
+    var body: some View {
+        if let score = PublicPackProgress.bestScore(packID: pack.id, attempts: attempts) {
+            Label(score.label, systemImage: score.isMastered ? "star.fill" : "checkmark.circle")
+                .font(.caption.weight(.bold)).labelStyle(.titleAndIcon)
+                .accessibilityIdentifier("publicLibrary.score.\(pack.id)")
+        } else if PublicPackProgress.isNew(pack, opened: openedIDs) {
+            Text("NEW").font(.caption2.weight(.heavy)).foregroundColor(.white)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(Color(uiColor: AIcademyTheme.cyan), in: Capsule())
+                .accessibilityLabel("New pack").accessibilityIdentifier("publicLibrary.new.\(pack.id)")
+        }
+    }
+}
+
+@MainActor struct PublicStudyPackView: View {
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject var store: PublicStudyLibraryStore
     let summary: PublicStudyPackSummary
+    var showsDone = false
     @State private var practice: PracticeDeckRoute?
     @State private var quiz: APPracticeTest?
     @State private var chat: StudyMaterialContext?
@@ -179,7 +205,13 @@ struct PublicStudyLibraryLink: View {
                 }
             }.padding(22).frame(maxWidth: 650).frame(maxWidth: .infinity)
         }.background(AIcademySwiftUIBackground()).navigationTitle("Study pack").navigationBarTitleDisplayMode(.inline)
-            .task { await store.open(summary) }
+            .toolbar {
+                if showsDone { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
+            }
+            .task {
+                PublicPackOpenedStore.shared.markOpened(summary.id)
+                await store.open(summary)
+            }
             .onDisappear { store.cancelPending() }
             .sheet(item: $practice) { deck in StudyPracticeSessionView(cards: deck.cards, title: deck.title, subtitle: deck.subtitle) }
             .sheet(item: $quiz) { test in APPracticeTestView(test: test, sourceNotice: "Original AIcademy study pack. Practice guidance, not an official AP exam.") }

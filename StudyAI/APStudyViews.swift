@@ -23,6 +23,11 @@ struct APStudyHomeView: View {
     @State private var showingTestPrep = false
     @State private var topic = ""
     @FocusState private var topicFocused: Bool
+    @StateObject private var packStore = PublicStudyLibraryStore()
+    @ObservedObject private var progress = StudyProgressStore.shared
+    @State private var openedPackIDs = PublicPackOpenedStore.shared.openedIDs
+    @State private var openPack: PublicStudyPackSummary?
+    @State private var showingAllPacks = false
     private var course: APStudyCourse { APStudyCatalog.course(id: courseID) ?? APStudyCatalog.biology }
 
     var body: some View {
@@ -49,6 +54,18 @@ struct APStudyHomeView: View {
         }
         .sheet(isPresented: $showingProgress) { StudyProgressHubView(initialCourseID: course.id) }
         .sheet(isPresented: $showingCoach) { FreeResponseCoachView(courseID: course.id) }
+        .sheet(item: $openPack, onDismiss: { openedPackIDs = PublicPackOpenedStore.shared.openedIDs }) { pack in
+            NavigationView { PublicStudyPackView(store: packStore, summary: pack, showsDone: true) }.navigationViewStyle(.stack)
+        }
+        .sheet(isPresented: $showingAllPacks, onDismiss: { openedPackIDs = PublicPackOpenedStore.shared.openedIDs }) {
+            PublicStudyLibraryView(initialCourseID: course.id)
+        }
+        .task {
+            // The Study tab is rebuilt on every visit; avoid refetching the catalog each time.
+            guard !packStore.isLoading, HomePackRefresh.isDue() else { return }
+            await packStore.refresh()
+            if packStore.errorMessage == nil { HomePackRefresh.last = Date() }
+        }
         .sheet(isPresented: $showingTestPrep) {
             SourceStudyView(selection: SourceStudySelection(subject: course.subject, field: course.field, courseID: course.id), prepMode: true)
         }
@@ -85,6 +102,7 @@ struct APStudyHomeView: View {
                             .font(.subheadline.weight(.bold)).frame(minHeight: 44)
                     }.accessibilityIdentifier("ap.takeTest")
                 }.padding(22).background(course.accent, in: RoundedRectangle(cornerRadius: 26))
+                packsSection
 
                 VStack(alignment: .leading, spacing: 14) {
                     Label("WORK THROUGH A TOPIC", systemImage: "sparkles").font(.caption.weight(.bold)).foregroundColor(Color(uiColor: AIcademyTheme.cyan))
@@ -136,6 +154,50 @@ struct APStudyHomeView: View {
                 APSourceNote(course: course)
             }.padding(22).frame(maxWidth: 650).frame(maxWidth: .infinity)
         }.foregroundColor(Color(uiColor: AIcademyTheme.ink))
+    }
+}
+
+@MainActor private enum HomePackRefresh {
+    static var last: Date?
+    static func isDue(now: Date = Date()) -> Bool { last.map { now.timeIntervalSince($0) > 15 * 60 } ?? true }
+}
+
+private extension APStudyHomeView {
+    var packsSection: some View {
+        let picks = PublicPackProgress.recommended(packStore.summaries, courseID: course.id, opened: openedPackIDs, attempts: progress.attempts)
+        let total = packStore.summaries.filter { $0.courseID == course.id }.count
+        return VStack(alignment: .leading, spacing: 14) {
+            Label("FRESH PRACTICE PACKS", systemImage: "sparkles.rectangle.stack.fill")
+                .font(.caption.weight(.bold)).foregroundColor(Color(uiColor: AIcademyTheme.cyan))
+            Text("Read a little, then quiz yourself.").font(.system(.title2, design: .rounded).weight(.bold))
+            if picks.isEmpty {
+                if packStore.isLoading { ProgressView("Checking for new practice…") }
+                else {
+                    Text("\(course.shortTitle) packs will appear here. Open the collection to check for new ones.")
+                        .font(.subheadline).foregroundColor(.secondary)
+                }
+            }
+            ForEach(picks) { pack in
+                Button { openPack = pack } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(pack.title).font(.headline).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            Text(pack.contentsLabel).font(.caption.weight(.semibold)).foregroundColor(.secondary)
+                            Spacer(minLength: 4)
+                            PublicPackBadges(pack: pack, openedIDs: openedPackIDs, attempts: progress.attempts)
+                            Image(systemName: "arrow.right")
+                        }
+                    }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(uiColor: AIcademyTheme.softSurface), in: RoundedRectangle(cornerRadius: 18))
+                }.buttonStyle(.plain).accessibilityIdentifier("home.pack.\(pack.id)")
+            }
+            Button { showingAllPacks = true } label: {
+                HStack {
+                    Text(total > picks.count ? "See all \(total) \(course.shortTitle) packs" : "Explore all AIcademy packs")
+                    Spacer(); Image(systemName: "arrow.right")
+                }.font(.subheadline.weight(.bold)).frame(minHeight: 44)
+            }.accessibilityIdentifier("home.allPacks")
+        }.padding(22).background(Color.white, in: RoundedRectangle(cornerRadius: 26))
     }
 }
 

@@ -9,8 +9,8 @@ final class PayWallViewController: UIViewController {
     private let header = PayWallHeaderView()
     private let headlineLabel = UILabel()
     private let heroView = PayWallDescriptionView()
-    private let monthlyButton = UIButton(type: .system)
-    private let annualButton = UIButton(type: .system)
+    private let monthlyButton = PlanOptionButton(type: .system)
+    private let annualButton = PlanOptionButton(type: .system)
     private let packageStatusLabel = UILabel()
     private let retryButton = UIButton(type: .system)
     private let renewalLabel = UILabel()
@@ -235,8 +235,8 @@ final class PayWallViewController: UIViewController {
 
     static func updatePlanAccessibility(_ button: UIButton, selected: Bool) {
         button.accessibilityValue = selected ? "Selected" : nil
-        // Let UIKit derive both .selected and .notEnabled from control state.
-        // Assigning custom traits freezes the enabled state at that moment.
+        // PlanOptionButton reports .selected and .notEnabled from live control
+        // state; fixed custom traits would freeze the enabled state.
         button.isSelected = selected
     }
 
@@ -330,5 +330,20 @@ final class PayWallViewController: UIViewController {
         if let segueID { performSegue(withIdentifier: segueID, sender: self) }
         else if navigationController?.presentingViewController != nil { navigationController?.dismiss(animated: true) }
         else if presentingViewController != nil { dismiss(animated: true) }
+    }
+}
+
+/// A plan choice whose accessibility traits always follow its current state.
+/// Newer iOS versions no longer derive these traits for every UIButton, and a
+/// stored trait value would go stale when billing enables or disables a plan.
+final class PlanOptionButton: UIButton {
+    override var accessibilityTraits: UIAccessibilityTraits {
+        get {
+            var traits = super.accessibilityTraits.union(.button)
+            if isSelected { traits.insert(.selected) } else { traits.remove(.selected) }
+            if isEnabled { traits.remove(.notEnabled) } else { traits.insert(.notEnabled) }
+            return traits
+        }
+        set { super.accessibilityTraits = newValue }
     }
 }
